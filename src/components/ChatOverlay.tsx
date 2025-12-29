@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Send } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ChatMessage {
   id: string;
@@ -16,9 +17,10 @@ const mockMessages: ChatMessage[] = [
 
 interface ChatOverlayProps {
   isActive: boolean;
+  variant?: "mobile" | "desktop";
 }
 
-const ChatOverlay = ({ isActive }: ChatOverlayProps) => {
+const ChatOverlay = ({ isActive, variant = "mobile" }: ChatOverlayProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>(mockMessages);
   const [inputValue, setInputValue] = useState("");
 
@@ -41,7 +43,7 @@ const ChatOverlay = ({ isActive }: ChatOverlayProps) => {
       const randomUsername = `User_${Math.floor(Math.random() * 1000)}`;
       
       setMessages(prev => [
-        ...prev.slice(-4),
+        ...prev.slice(-9),
         {
           id: Date.now().toString(),
           username: randomUsername,
@@ -58,7 +60,7 @@ const ChatOverlay = ({ isActive }: ChatOverlayProps) => {
     if (!inputValue.trim()) return;
     
     setMessages(prev => [
-      ...prev.slice(-4),
+      ...prev.slice(-9),
       {
         id: Date.now().toString(),
         username: "Moi",
@@ -69,8 +71,62 @@ const ChatOverlay = ({ isActive }: ChatOverlayProps) => {
     setInputValue("");
   };
 
+  // Desktop variant - full sidebar
+  if (variant === "desktop") {
+    return (
+      <div className="h-full w-full flex flex-col bg-background/80 backdrop-blur-md border-l border-border/30">
+        {/* Header */}
+        <div className="p-4 border-b border-border/30">
+          <h2 className="font-serif text-lg font-medium text-gold-soft">Chat en direct</h2>
+          <p className="text-xs text-muted-foreground mt-1">{messages.length} messages</p>
+        </div>
+
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {messages.map((msg, index) => (
+            <div 
+              key={msg.id}
+              className="animate-fade-in"
+              style={{ animationDelay: `${index * 50}ms` }}
+            >
+              <div className="bg-background/50 rounded-lg px-3 py-2 border border-border/20">
+                <span className="text-xs font-medium text-gold-soft block mb-1">
+                  {msg.username}
+                </span>
+                <span className="text-sm text-foreground/90">
+                  {msg.message}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Input */}
+        <div className="p-4 border-t border-border/30">
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              placeholder="Écris un message..."
+              className="flex-1 bg-background/60 border border-border/50 rounded-lg px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
+            />
+            <button
+              onClick={handleSend}
+              className="p-2.5 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+            >
+              <Send className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Mobile variant - overlay (hidden on desktop)
   return (
-    <div className="absolute bottom-4 left-4 right-20 z-10">
+    <div className="absolute bottom-4 left-4 right-20 z-10 lg:hidden">
       {/* Messages */}
       <div className="space-y-2 mb-4">
         {messages.slice(-5).map((msg, index) => (
