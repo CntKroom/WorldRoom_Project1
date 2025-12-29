@@ -6,13 +6,22 @@ import FocusModeToggle from "@/components/FocusModeToggle";
 import TagsFilter from "@/components/TagsFilter";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
+import AgeVerificationModal from "@/components/AgeVerificationModal";
 
 const Index = () => {
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isRulesOpen, setIsRulesOpen] = useState(false);
+  const [isAgeVerified, setIsAgeVerified] = useState(() => {
+    return sessionStorage.getItem("age-verified") === "true";
+  });
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleAgeConfirm = () => {
+    sessionStorage.setItem("age-verified", "true");
+    setIsAgeVerified(true);
+  };
 
   const filteredLives = selectedTags.length > 0
     ? mockLives.filter(live => live.tags.some(tag => selectedTags.includes(tag)))
@@ -91,6 +100,11 @@ const Index = () => {
           isOpen={isRulesOpen} 
           onClose={() => setIsRulesOpen(false)} 
         />
+
+        {/* Age Verification Modal */}
+        {!isAgeVerified && (
+          <AgeVerificationModal onConfirm={handleAgeConfirm} />
+        )}
       </main>
     </>
   );
