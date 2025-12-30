@@ -188,11 +188,11 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
         <div className="absolute bottom-0 left-0 right-0 h-40 gradient-fade-up pointer-events-none" />
       </div>
 
-      {/* Desktop Left Panel - Profile, Info, Tags in black area */}
+      {/* Desktop Right Panel - Profile, Info, Tags in black area */}
       {!isFocusMode && (
-        <div className="hidden lg:flex absolute left-[calc(50%-45vh+1rem)] xl:left-[calc(50%-45vh)] top-4 flex-col items-start gap-4 z-10 -translate-x-full pr-6">
+        <div className="hidden lg:flex absolute right-[calc(50%-45vh+1rem)] xl:right-[calc(50%-45vh)] top-4 flex-col items-end gap-4 z-10 translate-x-full pl-6">
           {/* Profile & Info */}
-          <div className="flex flex-col items-start gap-3">
+          <div className="flex flex-col items-end gap-3">
             <button 
               onClick={(e) => {
                 e.stopPropagation();
@@ -206,7 +206,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
                 className="w-14 h-14 rounded-full border-2 border-crimson object-cover"
               />
             </button>
-            <div className="text-left">
+            <div className="text-right">
               <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
               <p className="text-sm text-muted-foreground">{live.title}</p>
             </div>
@@ -218,7 +218,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           </div>
 
           {/* Tags - vertical on desktop */}
-          <div className="flex flex-col items-start gap-2 max-h-40 overflow-y-auto hide-scrollbar">
+          <div className="flex flex-col items-end gap-2 max-h-40 overflow-y-auto hide-scrollbar">
             {live.tags.map((tag) => (
               <span 
                 key={tag}
