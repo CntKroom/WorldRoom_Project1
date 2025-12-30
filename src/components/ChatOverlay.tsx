@@ -200,7 +200,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     </div>
   );
 
-  // Desktop variant - horizontal layout (messages left, input right)
+  // Desktop variant - full sidebar
   if (variant === "desktop") {
     return (
       <>
@@ -217,69 +217,65 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
             )}
           </div>
 
-          {/* Main content - horizontal layout */}
-          <div className="flex-1 min-h-0 flex">
-            {/* Messages column (left) */}
-            <div className="flex-1 min-w-0 relative border-r border-border/20">
-              <div 
-                ref={messagesContainerRef}
-                onScroll={handleScroll}
-                className="absolute inset-0 overflow-y-auto p-4 space-y-3 scrollbar-styled"
-              >
-                {messages.length === 0 ? (
-                  <div className="flex items-center justify-center h-full">
-                    <p className="text-sm text-muted-foreground/50 italic">Aucun message pour le moment</p>
-                  </div>
-                ) : (
-                  messages.map((msg) => (
-                    <MessageItem key={msg.id} msg={msg} isDesktop />
-                  ))
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-
-              {/* New messages indicator */}
-              {hasNewMessages && (
-                <button
-                  onClick={() => scrollToBottom(true)}
-                  className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-1.5 rounded-full bg-crimson/90 text-white text-xs font-medium shadow-lg hover:bg-crimson transition-colors animate-fade-in"
-                >
-                  <ChevronDown className="w-3 h-3" />
-                  Nouveaux messages
-                </button>
+          {/* Messages container */}
+          <div className="flex-1 min-h-0 relative">
+            <div 
+              ref={messagesContainerRef}
+              onScroll={handleScroll}
+              className="absolute inset-0 overflow-y-auto p-4 space-y-3 scrollbar-styled"
+            >
+              {messages.length === 0 ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-sm text-muted-foreground/50 italic">Aucun message pour le moment</p>
+                </div>
+              ) : (
+                messages.map((msg) => (
+                  <MessageItem key={msg.id} msg={msg} isDesktop />
+                ))
               )}
+              <div ref={messagesEndRef} />
             </div>
 
-            {/* Input column (right) */}
-            <div className="w-48 shrink-0 flex flex-col justify-end p-3 bg-background/40">
-              <div className="space-y-2">
-                <textarea
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSend();
-                    }
-                  }}
-                  placeholder={user ? "Écris un message..." : "Connectez-vous..."}
-                  rows={3}
-                  className="w-full bg-background/60 border border-border/50 rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all resize-none"
-                />
-                <button
-                  onClick={handleSend}
-                  className="w-full p-2 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson flex items-center justify-center gap-2"
-                >
-                  <Send className="w-4 h-4" />
-                  <span className="text-sm font-medium">Envoyer</span>
-                </button>
-                {!user && (
-                  <p className="text-xs text-muted-foreground text-center">
-                    Inscription requise
-                  </p>
-                )}
-              </div>
+            {/* New messages indicator */}
+            {hasNewMessages && (
+              <button
+                onClick={() => scrollToBottom(true)}
+                className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-1.5 rounded-full bg-crimson/90 text-white text-xs font-medium shadow-lg hover:bg-crimson transition-colors animate-fade-in"
+              >
+                <ChevronDown className="w-3 h-3" />
+                Nouveaux messages
+              </button>
+            )}
+          </div>
+
+          {/* Input */}
+          <div className="px-3 py-2 border-t border-border/30 shrink-0">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+                placeholder={user ? "Écris un message..." : "Connectez-vous..."}
+                className="flex-1 bg-background/60 border border-border/50 rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
+              />
+              <button
+                onClick={handleSend}
+                className="p-2 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+              >
+                <Send className="w-4 h-4" />
+              </button>
             </div>
+            {!user && (
+              <p className="text-xs text-muted-foreground mt-1 text-center">
+                Inscription requise
+              </p>
+            )}
           </div>
         </div>
       </>
