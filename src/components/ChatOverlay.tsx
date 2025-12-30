@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, type TouchEvent } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Send, Eye, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,13 +28,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const { user } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
-  const mobileMessagesRef = useRef<HTMLDivElement>(null);
   const isUserScrolledUp = useRef(false);
   const isInitialLoad = useRef(true);
-  const touchStartY = useRef<number>(0);
-  const wasAtBottomOnTouchStart = useRef(false);
-  const feedScrollTopOnTouchStart = useRef<number>(0);
-  const prevFeedOverflowY = useRef<string | null>(null);
 
   const isNearBottom = useCallback(() => {
     const container = messagesContainerRef.current;
@@ -52,111 +47,6 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     }
   }, [isNearBottom]);
 
-  // Check if mobile container is at bottom
-  const isMobileAtBottom = useCallback(() => {
-    const container = mobileMessagesRef.current;
-    if (!container) return true;
-    const threshold = 40;
-    return container.scrollHeight - container.scrollTop - container.clientHeight <= threshold;
-  }, []);
-
-  const setMobileOverscrollBehavior = useCallback((behavior: "contain" | "auto") => {
-    const container = mobileMessagesRef.current;
-    if (!container) return;
-    container.style.setProperty("overscroll-behavior-y", behavior);
-  }, []);
-
-  const lockFeedScroll = useCallback(() => {
-    const feed = document.querySelector<HTMLElement>(".snap-mandatory");
-    if (!feed) return;
-    if (prevFeedOverflowY.current === null) {
-      prevFeedOverflowY.current = feed.style.overflowY;
-    }
-    feed.style.overflowY = "hidden";
-  }, []);
-
-  const unlockFeedScroll = useCallback(() => {
-    const feed = document.querySelector<HTMLElement>(".snap-mandatory");
-    if (!feed) return;
-    if (prevFeedOverflowY.current !== null) {
-      feed.style.overflowY = prevFeedOverflowY.current;
-      prevFeedOverflowY.current = null;
-    } else {
-      feed.style.overflowY = "";
-    }
-  }, []);
-
-  // Safety cleanup (avoid leaving the feed locked)
-  useEffect(() => {
-    return () => unlockFeedScroll();
-  }, [unlockFeedScroll]);
-
-  // Handle touch start to track initial position
-  const handleMobileTouchStart = useCallback(
-    (e: TouchEvent<HTMLDivElement>) => {
-      touchStartY.current = e.touches[0].clientY;
-
-      const feed = document.querySelector<HTMLElement>(".snap-mandatory");
-      feedScrollTopOnTouchStart.current = feed?.scrollTop ?? 0;
-
-      wasAtBottomOnTouchStart.current = isMobileAtBottom();
-
-      // Default: prevent scroll chaining to the live feed
-      setMobileOverscrollBehavior("contain");
-
-      // If we're NOT at the bottom, lock the feed to avoid accidental live switching.
-      // If we ARE at the bottom, keep it unlocked so a swipe can switch live.
-      if (wasAtBottomOnTouchStart.current) {
-        unlockFeedScroll();
-      } else {
-        lockFeedScroll();
-      }
-    },
-    [isMobileAtBottom, lockFeedScroll, setMobileOverscrollBehavior, unlockFeedScroll]
-  );
-
-  // Handle touch move with smart scroll priority
-  const handleMobileTouchMove = useCallback(
-    (e: TouchEvent<HTMLDivElement>) => {
-      const currentY = e.touches[0].clientY;
-      const deltaY = touchStartY.current - currentY;
-      const isSwipingUp = deltaY > 0;
-
-      // If user started at bottom and is swiping up: allow global scroll to chain
-      if (wasAtBottomOnTouchStart.current && isSwipingUp) {
-        unlockFeedScroll();
-        setMobileOverscrollBehavior("auto");
-        return;
-      }
-
-      // Otherwise: keep scroll inside the comments
-      setMobileOverscrollBehavior("contain");
-      lockFeedScroll();
-      e.stopPropagation();
-    },
-    [lockFeedScroll, setMobileOverscrollBehavior, unlockFeedScroll]
-  );
-
-  const handleMobileTouchEnd = useCallback(
-    (e: TouchEvent<HTMLDivElement>) => {
-      const endY = e.changedTouches?.[0]?.clientY ?? touchStartY.current;
-      const deltaY = touchStartY.current - endY;
-      const isSwipingUp = deltaY > 30;
-
-      const feed = document.querySelector<HTMLElement>(".snap-mandatory");
-      const feedDidNotMove = Math.abs((feed?.scrollTop ?? 0) - feedScrollTopOnTouchStart.current) < 4;
-
-      // Fallback: if chaining didn't happen, manually move to next live.
-      if (wasAtBottomOnTouchStart.current && isSwipingUp && feedDidNotMove) {
-        feed?.scrollBy({ top: window.innerHeight, behavior: "smooth" });
-      }
-
-      wasAtBottomOnTouchStart.current = false;
-      setMobileOverscrollBehavior("contain");
-      unlockFeedScroll();
-    },
-    [setMobileOverscrollBehavior, unlockFeedScroll]
-  );
   // Auto-scroll to bottom
   const scrollToBottom = useCallback((force = false) => {
     if (messagesEndRef.current) {
@@ -401,15 +291,9 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
       <div className="absolute bottom-20 left-4 right-4 z-10 lg:hidden flex flex-col pointer-events-none">
-        {/* Messages - scrollable independently with smart propagation */}
+        {/* Messages - no scrollbar visible */}
         <div 
-          ref={mobileMessagesRef}
-          className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto overscroll-contain"
-          style={{ WebkitOverflowScrolling: "touch" }}
-          onTouchStart={handleMobileTouchStart}
-          onTouchMoveCapture={handleMobileTouchMove}
-          onTouchEnd={handleMobileTouchEnd}
-          onTouchCancel={handleMobileTouchEnd}
+          className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto hide-scrollbar"
         >
           {messages.map((msg, index) => (
             <div
