@@ -356,8 +356,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       {/* Input bar - fixed above nav bar */}
       <div 
         className={cn(
-          "fixed left-4 right-4 z-20 lg:hidden pointer-events-auto transition-all duration-300",
-          isInverted ? "bottom-36" : "bottom-20"
+          "fixed bottom-20 z-20 lg:hidden pointer-events-auto transition-all duration-300",
+          isInverted ? "left-20 right-4" : "left-4 right-4"
         )}
         onClick={(e) => e.stopPropagation()}
       >
@@ -392,8 +392,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
 
       {/* Messages - above input bar */}
       <div className={cn(
-        "fixed left-4 right-20 z-10 lg:hidden pointer-events-none transition-all duration-300",
-        isInverted ? "bottom-52" : "bottom-36"
+        "fixed bottom-36 z-10 lg:hidden pointer-events-none transition-all duration-300",
+        isInverted ? "left-20 right-4" : "left-4 right-20"
       )}>
         <div 
           ref={messagesContainerRef}
