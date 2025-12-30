@@ -197,11 +197,11 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
             <p className="text-xs text-muted-foreground mt-1">{messages.length} messages</p>
           </div>
 
-          {/* Messages */}
+          {/* Messages - scrollbar on left */}
           <div 
             ref={messagesContainerRef}
             onScroll={handleScroll}
-            className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0"
+            className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0 scrollbar-left"
           >
             {messages.map((msg, index) => (
               <div
