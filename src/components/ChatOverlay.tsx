@@ -191,10 +191,9 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
       <>
         <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
         <div className="h-full w-full flex flex-col bg-background/80 backdrop-blur-md border-l border-border/30">
-          {/* Header */}
-          <div className="p-4 border-b border-border/30">
+          {/* Header - compact */}
+          <div className="px-4 py-2 border-b border-border/30">
             <h2 className="font-serif text-lg font-medium text-gold-soft">Chat en direct</h2>
-            <p className="text-xs text-muted-foreground mt-1">{messages.length} messages</p>
           </div>
 
           {/* Messages - scrollbar on left */}
