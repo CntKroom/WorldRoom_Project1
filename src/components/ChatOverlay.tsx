@@ -322,13 +322,17 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
       
       {/* Input bar - fixed above nav bar */}
-      <div className="fixed bottom-20 left-4 right-4 z-20 lg:hidden pointer-events-auto">
+      <div 
+        className="fixed bottom-20 left-4 right-4 z-20 lg:hidden pointer-events-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
             <input
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
+              onClick={(e) => e.stopPropagation()}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
@@ -340,7 +344,10 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
             />
           </div>
           <button
-            onClick={handleSend}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSend();
+            }}
             className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
           >
             <Send className="w-5 h-5" />
