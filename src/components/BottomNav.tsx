@@ -11,11 +11,11 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
   const location = useLocation();
 
   const navItems = [
-    { icon: Home, label: "Accueil", path: "/" },
+    { icon: User, label: "Profil", path: "/profile" },
     { icon: Heart, label: "Favoris", path: "/favorites" },
+    { icon: Home, label: "Accueil", path: "/" },
     { icon: Bell, label: "Notifications", path: "/notifications" },
     { icon: Shield, label: "Règles", onClick: onRulesClick },
-    { icon: User, label: "Profil", path: "/profile" },
   ];
 
   const handleClick = (item: typeof navItems[0]) => {
