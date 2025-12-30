@@ -189,9 +189,9 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
                 e.stopPropagation();
                 chatOverlayRef.current?.handleSend();
               }}
-              className="p-3 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson active:scale-90"
+              className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson active:scale-90"
             >
-              <Send className="w-6 h-6" />
+              <Send className="w-5 h-5" />
             </button>
           )}
           <button 
