@@ -188,7 +188,7 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
 
 
         {/* Chat Overlay - Mobile only */}
-        {!isFocusMode && <ChatOverlay isActive={isActive} variant="mobile" />}
+        {!isFocusMode && <ChatOverlay isActive={isActive} variant="mobile" liveId={live.id} />}
 
         {/* Bottom Gradient */}
         <div className="absolute bottom-0 left-0 right-0 h-40 gradient-fade-up pointer-events-none" />
