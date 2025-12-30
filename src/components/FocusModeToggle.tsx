@@ -9,7 +9,7 @@ interface FocusModeToggleProps {
 
 const FocusModeToggle = ({ isFocusMode, onToggle, viewers }: FocusModeToggleProps) => {
   return (
-    <div className="fixed top-4 right-4 z-50 flex items-center gap-3">
+    <div className="flex items-center gap-3">
       {/* Viewers count - desktop only */}
       {viewers !== undefined && (
         <div className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-full bg-background/40 backdrop-blur-sm border border-border/50">

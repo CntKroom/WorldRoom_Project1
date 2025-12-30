@@ -51,18 +51,21 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           id: string
+          koi_coins: number
           username: string
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
           id: string
+          koi_coins?: number
           username: string
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
           id?: string
+          koi_coins?: number
           username?: string
         }
         Relationships: []
