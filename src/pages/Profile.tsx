@@ -124,19 +124,16 @@ const Profile = () => {
                   <p className="text-2xl font-semibold text-foreground">{userData.stats.livesFollowed}</p>
                   <p className="text-xs text-muted-foreground">Lives suivis</p>
                 </div>
-                <Button 
-                  variant="ghost"
+                <button 
                   onClick={() => navigate("/favorites")}
-                  className="bg-card/50 backdrop-blur-sm border border-border/30 rounded-xl p-4 text-center h-auto hover:bg-card/70 transition-colors"
+                  className="bg-card/50 backdrop-blur-sm border border-border/30 rounded-xl p-4 text-center hover:bg-card/70 transition-colors cursor-pointer"
                 >
-                  <div className="flex flex-col items-center">
-                    <div className="flex items-center justify-center mb-2">
-                      <Heart className="w-5 h-5 text-rose" />
-                    </div>
-                    <p className="text-2xl font-semibold text-foreground">{userData.stats.favoriteCreators}</p>
-                    <p className="text-xs text-muted-foreground">Créateurs favoris</p>
+                  <div className="flex items-center justify-center mb-2">
+                    <Heart className="w-5 h-5 text-rose" />
                   </div>
-                </Button>
+                  <p className="text-2xl font-semibold text-foreground">{userData.stats.favoriteCreators}</p>
+                  <p className="text-xs text-muted-foreground">Créateurs favoris</p>
+                </button>
               </div>
             )}
           </section>
