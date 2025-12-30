@@ -88,7 +88,7 @@ export default {
           },
           "100%": { 
             opacity: "0",
-            transform: "translate(calc(50vw - 150px), calc(-50vh + 100px)) scale(0.3)"
+            transform: "translate(calc(-50vw + 200px), calc(-50vh + 150px)) scale(0.5)"
           },
         },
       },
