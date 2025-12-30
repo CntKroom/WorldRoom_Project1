@@ -87,24 +87,29 @@ const CreatorDashboard = () => {
     avgEngagement: 78,
   });
 
-  // Fetch profile
+  // Fetch profile and check creator status
   useEffect(() => {
     if (!user) return;
     
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("username, avatar_url, koi_coins")
+        .select("username, avatar_url, koi_coins, is_creator")
         .eq("id", user.id)
         .maybeSingle();
       
       if (data) {
+        // Redirect if not a creator
+        if (!data.is_creator) {
+          navigate("/profile");
+          return;
+        }
         setProfile(data);
       }
     };
     
     fetchProfile();
-  }, [user]);
+  }, [user, navigate]);
 
   // Redirect if not authenticated
   useEffect(() => {

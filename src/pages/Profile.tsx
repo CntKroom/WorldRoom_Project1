@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Shield, Calendar, Edit3, Play, Heart } from "lucide-react";
+import { ArrowLeft, Shield, Calendar, Edit3, Play, Heart, Video, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -11,11 +11,46 @@ import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileTags from "@/components/profile/ProfileTags";
 import ProfileSettings from "@/components/profile/ProfileSettings";
 import BecomeCreatorCTA from "@/components/profile/BecomeCreatorCTA";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 const Profile = () => {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [isCreator, setIsCreator] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isBecomingCreator, setIsBecomingCreator] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  
+  // Fetch creator status from database
+  useEffect(() => {
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+    
+    const fetchCreatorStatus = async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("is_creator, username, avatar_url")
+        .eq("id", user.id)
+        .maybeSingle();
+      
+      if (!error && data) {
+        setIsCreator(data.is_creator || false);
+        setUserData(prev => ({
+          ...prev,
+          pseudo: data.username || prev.pseudo,
+          avatar: data.avatar_url || prev.avatar,
+        }));
+      }
+      setIsLoading(false);
+    };
+    
+    fetchCreatorStatus();
+  }, [user]);
   
   // Mock user data
   const [userData, setUserData] = useState({
@@ -39,9 +74,60 @@ const Profile = () => {
     nextLive: "Ce soir, 22h",
   });
 
-  const handleBecomeCreator = () => {
+  const handleBecomeCreator = async () => {
+    if (!user) {
+      toast({
+        title: "Connexion requise",
+        description: "Connectez-vous pour devenir créateur.",
+        variant: "destructive",
+      });
+      navigate("/auth");
+      return;
+    }
+    
+    setIsBecomingCreator(true);
+    
+    const { error } = await supabase
+      .from("profiles")
+      .update({ 
+        is_creator: true,
+        creator_activated_at: new Date().toISOString(),
+      })
+      .eq("id", user.id);
+    
+    if (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible d'activer le statut créateur.",
+        variant: "destructive",
+      });
+      setIsBecomingCreator(false);
+      return;
+    }
+    
     setIsCreator(true);
+    setIsBecomingCreator(false);
+    
+    toast({
+      title: "Bienvenue créateur !",
+      description: "Votre espace créateur est maintenant accessible.",
+    });
+    
+    // Redirect to creator dashboard
+    navigate("/creator");
   };
+
+  const handleGoToCreatorDashboard = () => {
+    navigate("/creator");
+  };
+
+  if (authLoading || isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -139,6 +225,27 @@ const Profile = () => {
 
           <Separator className="mx-6 mb-6 bg-border/30" />
 
+          {/* Creator Dashboard Access Button (only for creators) */}
+          {isCreator && (
+            <>
+              <section className="px-6 mb-6 animate-fade-in-up">
+                <Button
+                  onClick={handleGoToCreatorDashboard}
+                  className={cn(
+                    "w-full py-6 bg-gradient-to-r from-crimson to-crimson-glow",
+                    "hover:from-crimson-glow hover:to-crimson",
+                    "text-foreground font-medium glow-crimson"
+                  )}
+                  size="lg"
+                >
+                  <Video className="w-5 h-5 mr-2" />
+                  Accéder à mon espace créateur
+                </Button>
+              </section>
+              <Separator className="mx-6 mb-6 bg-border/30" />
+            </>
+          )}
+
           {/* Creator Actions */}
           {isCreator && (
             <>
@@ -154,7 +261,10 @@ const Profile = () => {
           {!isCreator && (
             <>
               <Separator className="mx-6 my-6 bg-border/30" />
-              <BecomeCreatorCTA onBecomeCreator={handleBecomeCreator} />
+              <BecomeCreatorCTA 
+                onBecomeCreator={handleBecomeCreator} 
+                isLoading={isBecomingCreator}
+              />
             </>
           )}
 
