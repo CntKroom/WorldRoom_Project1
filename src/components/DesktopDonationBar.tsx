@@ -68,11 +68,6 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
     // Immediate send
     setShowSuccess(true);
     onSendCoins?.(amount);
-    
-    toast({
-      title: "Coins envoyés !",
-      description: `${amount} coins ont été envoyés avec succès.`,
-    });
 
     // Reset after success animation
     setTimeout(() => {
