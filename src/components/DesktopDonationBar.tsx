@@ -25,9 +25,14 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
   }, [isCustomMode]);
 
   const handlePresetClick = (value: number) => {
-    setAmount(value);
-    setIsCustomMode(false);
-    setCustomValue("");
+    if (amount === value && !isCustomMode) {
+      // Deselect if clicking the same preset
+      setAmount(0);
+    } else {
+      setAmount(value);
+      setIsCustomMode(false);
+      setCustomValue("");
+    }
   };
 
   const handleCustomChange = (e: React.ChangeEvent<HTMLInputElement>) => {
