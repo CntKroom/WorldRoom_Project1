@@ -163,7 +163,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
             <h2 className="font-serif text-lg font-medium text-gold-soft">Chat en direct</h2>
             {viewers !== undefined && (
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/40">
-                <Eye className="w-4 h-4 text-crimson" />
+                <Eye className="w-4 h-4 text-gold-soft" />
                 <span className="text-sm font-medium text-foreground/90">{viewers.toLocaleString()}</span>
               </div>
             )}
