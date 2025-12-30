@@ -60,7 +60,7 @@ const DesktopGiftButton = ({
           </defs>
         </svg>
 
-        {/* Main Coin Button avec clipPath SVG */}
+        {/* Conteneur pour le bouton Coin + contour (scale ensemble) */}
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -68,15 +68,10 @@ const DesktopGiftButton = ({
               disabled={disabled}
               className={cn(
                 "absolute flex items-center justify-center",
-                "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90",
-                "shadow-2xl shadow-gold/25",
-                "transition-all duration-300 ease-out",
+                "transition-all duration-200 ease-out origin-center",
                 "focus:outline-none focus-visible:ring-4 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 "cursor-pointer",
-                !disabled && [
-                  "hover:shadow-[0_0_60px_rgba(212,175,55,0.4)]",
-                  "active:scale-95",
-                ],
+                !disabled && "active:scale-[0.97]",
                 disabled && "opacity-50 cursor-not-allowed"
               )}
               style={{
@@ -84,20 +79,53 @@ const DesktopGiftButton = ({
                 left: 0,
                 width: mainWidth,
                 height: mainHeight,
-                clipPath: `url(#${clipId})`,
+                background: 'transparent',
               }}
             >
-              {/* Glow effect layer */}
+              {/* Background avec clipPath */}
               <div
                 className={cn(
-                  "absolute inset-0 opacity-0 transition-opacity duration-300 pointer-events-none",
-                  "bg-gradient-to-r from-gold/30 via-transparent to-gold/30"
+                  "absolute inset-0",
+                  "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90",
+                  "shadow-2xl shadow-gold/25",
+                  "transition-shadow duration-300",
+                  !disabled && "hover:shadow-[0_0_60px_rgba(212,175,55,0.4)]"
                 )}
+                style={{
+                  clipPath: `url(#${clipId})`,
+                }}
               />
+
+              {/* Contour SVG intégré au bouton */}
+              <svg 
+                className="absolute inset-0 pointer-events-none"
+                style={{ width: mainWidth, height: mainHeight }}
+                viewBox={`0 0 ${mainWidth} ${mainHeight}`}
+              >
+                <path 
+                  d={`
+                    M ${borderRadius} 0
+                    L ${mainWidth - borderRadius} 0
+                    Q ${mainWidth} 0 ${mainWidth} ${borderRadius}
+                    L ${mainWidth} ${mainHeight - borderRadius}
+                    Q ${mainWidth} ${mainHeight} ${mainWidth - borderRadius} ${mainHeight}
+                    L ${muteSize} ${mainHeight}
+                    L ${muteSize} ${coinHeight + innerRadius}
+                    Q ${muteSize} ${coinHeight} ${muteSize - innerRadius} ${coinHeight}
+                    L 0 ${coinHeight}
+                    L 0 ${borderRadius}
+                    Q 0 0 ${borderRadius} 0
+                    Z
+                  `}
+                  fill="none"
+                  stroke="hsl(var(--gold) / 0.4)"
+                  strokeWidth="2"
+                />
+              </svg>
 
               {/* Icon container */}
               <div 
-                className="relative flex items-center justify-center"
+                className="relative flex items-center justify-center pointer-events-none"
                 style={{ 
                   marginRight: -muteSize / 4,
                   marginTop: -muteSize / 4 
@@ -118,33 +146,6 @@ const DesktopGiftButton = ({
             <p>Envoyer un cadeau</p>
           </TooltipContent>
         </Tooltip>
-
-        {/* Contour SVG continu pour le bouton Coin */}
-        <svg 
-          className="absolute pointer-events-none"
-          style={{ top: 0, left: 0, width: mainWidth, height: mainHeight }}
-          viewBox={`0 0 ${mainWidth} ${mainHeight}`}
-        >
-          <path 
-            d={`
-              M ${borderRadius} 0
-              L ${mainWidth - borderRadius} 0
-              Q ${mainWidth} 0 ${mainWidth} ${borderRadius}
-              L ${mainWidth} ${mainHeight - borderRadius}
-              Q ${mainWidth} ${mainHeight} ${mainWidth - borderRadius} ${mainHeight}
-              L ${muteSize} ${mainHeight}
-              L ${muteSize} ${coinHeight + innerRadius}
-              Q ${muteSize} ${coinHeight} ${muteSize - innerRadius} ${coinHeight}
-              L 0 ${coinHeight}
-              L 0 ${borderRadius}
-              Q 0 0 ${borderRadius} 0
-              Z
-            `}
-            fill="none"
-            stroke="hsl(var(--gold) / 0.4)"
-            strokeWidth="2"
-          />
-        </svg>
 
         {/* Mute Button */}
         <Tooltip>
