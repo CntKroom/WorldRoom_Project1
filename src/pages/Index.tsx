@@ -98,12 +98,12 @@ const Index = () => {
           onToggle={() => setIsFocusMode(!isFocusMode)} 
         />
 
-        {/* Desktop Navigation Arrows */}
+        {/* Desktop Navigation Arrows - positioned just outside the video (9/16 aspect = ~28vh half-width) */}
         <button
           onClick={goToPreviousLive}
           disabled={!canGoPrevious}
           className={cn(
-            "hidden lg:flex absolute left-[calc(50%-45vh-3rem)] top-1/2 -translate-y-1/2 z-20",
+            "hidden lg:flex absolute left-[calc(50%-28vh-4rem)] top-1/2 -translate-y-1/2 z-20",
             "w-12 h-12 items-center justify-center rounded-full",
             "bg-background/60 backdrop-blur-sm border border-border/30",
             "transition-all duration-300",
@@ -120,7 +120,7 @@ const Index = () => {
           onClick={goToNextLive}
           disabled={!canGoNext}
           className={cn(
-            "hidden lg:flex absolute right-[calc(50%-45vh-3rem)] top-1/2 -translate-y-1/2 z-20",
+            "hidden lg:flex absolute right-[calc(50%-28vh-4rem)] top-1/2 -translate-y-1/2 z-20",
             "w-12 h-12 items-center justify-center rounded-full",
             "bg-background/60 backdrop-blur-sm border border-border/30",
             "transition-all duration-300",
