@@ -18,9 +18,10 @@ interface ChatOverlayProps {
   variant?: "mobile" | "desktop";
   liveId?: string;
   viewers?: number;
+  isInverted?: boolean;
 }
 
-const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers }: ChatOverlayProps) => {
+const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers, isInverted = false }: ChatOverlayProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
@@ -354,7 +355,10 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       
       {/* Input bar - fixed above nav bar */}
       <div 
-        className="fixed bottom-20 left-4 right-4 z-20 lg:hidden pointer-events-auto"
+        className={cn(
+          "fixed left-4 right-4 z-20 lg:hidden pointer-events-auto transition-all duration-300",
+          isInverted ? "bottom-36" : "bottom-20"
+        )}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2">
@@ -387,7 +391,10 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       </div>
 
       {/* Messages - above input bar */}
-      <div className="fixed bottom-36 left-4 right-20 z-10 lg:hidden pointer-events-none">
+      <div className={cn(
+        "fixed left-4 right-20 z-10 lg:hidden pointer-events-none transition-all duration-300",
+        isInverted ? "bottom-52" : "bottom-36"
+      )}>
         <div 
           ref={messagesContainerRef}
           className="space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar"
