@@ -27,8 +27,31 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-t border-border/50">
-      <div className="flex items-center justify-around py-3 px-4">
+    <>
+      {/* Mobile/Tablet Bottom Nav */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-t border-border/50 lg:hidden">
+        <div className="flex items-center justify-around py-3 px-4">
+          {navItems.map((item, index) => {
+            const isActive = item.path ? location.pathname === item.path : false;
+            return (
+              <button
+                key={index}
+                onClick={() => handleClick(item)}
+                className={cn(
+                  "flex flex-col items-center gap-1 transition-all duration-200 select-none bg-transparent outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 active:bg-transparent [-webkit-tap-highlight-color:transparent]",
+                  isActive ? "text-crimson" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <item.icon className={cn("w-6 h-6", isActive && "glow-crimson-icon")} />
+                <span className="text-xs">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Desktop Right Side Stacked Nav */}
+      <nav className="hidden lg:flex fixed right-4 bottom-4 z-50 flex-col gap-2 bg-background/80 backdrop-blur-lg border border-border/50 rounded-2xl p-3">
         {navItems.map((item, index) => {
           const isActive = item.path ? location.pathname === item.path : false;
           return (
@@ -36,17 +59,17 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
               key={index}
               onClick={() => handleClick(item)}
               className={cn(
-                "flex flex-col items-center gap-1 transition-all duration-200 select-none bg-transparent outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 active:bg-transparent [-webkit-tap-highlight-color:transparent]",
+                "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-200 select-none bg-transparent outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 active:bg-transparent [-webkit-tap-highlight-color:transparent] hover:bg-muted/50",
                 isActive ? "text-crimson" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <item.icon className={cn("w-6 h-6", isActive && "glow-crimson-icon")} />
-              <span className="text-xs">{item.label}</span>
+              <item.icon className={cn("w-5 h-5", isActive && "glow-crimson-icon")} />
+              <span className="text-[10px]">{item.label}</span>
             </button>
           );
         })}
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 };
 
