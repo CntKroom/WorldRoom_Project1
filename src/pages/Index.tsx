@@ -1,8 +1,10 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { mockLives } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
 import FocusModeToggle from "@/components/FocusModeToggle";
+import { cn } from "@/lib/utils";
 
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
@@ -39,6 +41,32 @@ const Index = () => {
     return () => container.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Navigation functions for desktop arrows
+  const goToPreviousLive = useCallback(() => {
+    if (currentLiveIndex <= 0) return;
+    const container = containerRef.current;
+    if (!container) return;
+    const targetIndex = currentLiveIndex - 1;
+    container.scrollTo({
+      top: targetIndex * window.innerHeight,
+      behavior: "smooth"
+    });
+  }, [currentLiveIndex]);
+
+  const goToNextLive = useCallback(() => {
+    if (currentLiveIndex >= mockLives.length - 1) return;
+    const container = containerRef.current;
+    if (!container) return;
+    const targetIndex = currentLiveIndex + 1;
+    container.scrollTo({
+      top: targetIndex * window.innerHeight,
+      behavior: "smooth"
+    });
+  }, [currentLiveIndex]);
+
+  const canGoPrevious = currentLiveIndex > 0;
+  const canGoNext = currentLiveIndex < mockLives.length - 1;
+
 
   return (
     <>
@@ -56,6 +84,40 @@ const Index = () => {
           onToggle={() => setIsFocusMode(!isFocusMode)} 
         />
 
+        {/* Desktop Navigation Arrows */}
+        <button
+          onClick={goToPreviousLive}
+          disabled={!canGoPrevious}
+          className={cn(
+            "hidden lg:flex absolute left-[calc(50%-45vh-3rem)] top-1/2 -translate-y-1/2 z-20",
+            "w-12 h-12 items-center justify-center rounded-full",
+            "bg-background/60 backdrop-blur-sm border border-border/30",
+            "transition-all duration-300",
+            canGoPrevious 
+              ? "hover:bg-background/80 hover:border-border/60 hover:scale-110 cursor-pointer" 
+              : "opacity-30 cursor-not-allowed"
+          )}
+          aria-label="Live précédent"
+        >
+          <ChevronLeft className="w-6 h-6 text-foreground/80" />
+        </button>
+
+        <button
+          onClick={goToNextLive}
+          disabled={!canGoNext}
+          className={cn(
+            "hidden lg:flex absolute right-[calc(50%-45vh-3rem)] top-1/2 -translate-y-1/2 z-20",
+            "w-12 h-12 items-center justify-center rounded-full",
+            "bg-background/60 backdrop-blur-sm border border-border/30",
+            "transition-all duration-300",
+            canGoNext 
+              ? "hover:bg-background/80 hover:border-border/60 hover:scale-110 cursor-pointer" 
+              : "opacity-30 cursor-not-allowed"
+          )}
+          aria-label="Live suivant"
+        >
+          <ChevronRight className="w-6 h-6 text-foreground/80" />
+        </button>
 
         {/* Lives Container */}
         <div 
