@@ -97,18 +97,10 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
-        {/* Header with Viewers Count (left) and Koi Coins + Focus Toggle (right) */}
-        <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-between pointer-events-none">
-          {/* Left side - Viewers count only (desktop) */}
-          <div className="pointer-events-auto">
-            {mockLives[currentLiveIndex]?.viewers !== undefined && (
-              <div className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-full bg-background/40 backdrop-blur-sm border border-border/50">
-                <Eye className="w-4 h-4 text-crimson" />
-                <span className="text-sm text-foreground/80">{mockLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
-              </div>
-            )}
-          </div>
-          
+        {/* Header with Koi Coins + Focus Toggle (right) */}
+        <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-end pointer-events-none">
+          {/* Empty left spacer */}
+          <div className="flex-1" />
           {/* Right side - Koi Coins Counter with Focus Toggle underneath */}
           <div className="pointer-events-auto flex flex-col items-end gap-2">
             {/* Koi Coins Counter - Responsive variants */}
