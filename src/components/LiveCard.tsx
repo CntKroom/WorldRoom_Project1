@@ -178,6 +178,11 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
                 <Volume2 className="w-6 h-6 text-gold" />
               )}
             </button>
+            {/* Viewers count below mute button */}
+            <div className="flex flex-col items-center gap-1 text-muted-foreground">
+              <Eye className="w-5 h-5 text-crimson" />
+              <span className="text-xs">{live.viewers.toLocaleString()}</span>
+            </div>
           </div>
         )}
 
@@ -190,7 +195,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
 
       {/* Desktop Right Panel - Profile, Info, Tags in black area */}
       {!isFocusMode && (
-        <div className="hidden lg:flex absolute right-[calc(50%-45vh+3rem)] xl:right-[calc(50%-45vh+2.5rem)] top-4 flex-col items-start gap-3 z-10 translate-x-full">
+        <div className="hidden lg:flex absolute right-[calc(50%-45vh+1.5rem)] xl:right-[calc(50%-45vh+1rem)] top-4 flex-col items-start gap-3 z-10 translate-x-full">
           {/* Profile row: avatar + name/title */}
           <div className="flex items-center gap-3">
             <button 
@@ -222,12 +227,6 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
                 #{tag}
               </span>
             ))}
-          </div>
-
-          {/* Viewers with eye icon stacked */}
-          <div className="flex flex-col items-center gap-1 text-muted-foreground">
-            <Eye className="w-5 h-5 text-crimson" />
-            <span className="text-xs">{live.viewers.toLocaleString()}</span>
           </div>
         </div>
       )}
