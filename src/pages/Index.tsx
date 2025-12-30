@@ -97,21 +97,32 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
-        {/* Header with Koi Coins + Focus Toggle (right) */}
+        {/* Header with Viewers + Koi Coins + Focus Toggle (right) */}
         <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-end pointer-events-none">
           {/* Empty left spacer */}
           <div className="flex-1" />
-          {/* Right side - Koi Coins Counter with Focus Toggle underneath */}
+          {/* Right side - Viewers + Koi Coins Counter with Focus Toggle underneath */}
           <div className="pointer-events-auto flex flex-col items-end gap-2">
-            {/* Koi Coins Counter - Responsive variants */}
-            <div className="block sm:hidden">
-              <KoiCoinsCounter variant="minimal" />
-            </div>
-            <div className="hidden sm:block lg:hidden">
-              <KoiCoinsCounter variant="compact" />
-            </div>
-            <div className="hidden lg:block">
-              <KoiCoinsCounter variant="default" />
+            {/* Top row: Viewers (mobile/tablet only) + Koi Coins */}
+            <div className="flex items-center gap-2">
+              {/* Viewers count - mobile/tablet only */}
+              {mockLives[currentLiveIndex]?.viewers !== undefined && (
+                <div className="flex lg:hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/30 backdrop-blur-sm border border-border/30">
+                  <Eye className="w-3.5 h-3.5 text-crimson" />
+                  <span className="text-xs text-foreground/80">{mockLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
+                </div>
+              )}
+              
+              {/* Koi Coins Counter - Responsive variants */}
+              <div className="block sm:hidden">
+                <KoiCoinsCounter variant="minimal" />
+              </div>
+              <div className="hidden sm:block lg:hidden">
+                <KoiCoinsCounter variant="compact" />
+              </div>
+              <div className="hidden lg:block">
+                <KoiCoinsCounter variant="default" />
+              </div>
             </div>
             
             {/* Focus Toggle Button - under the coins counter */}
