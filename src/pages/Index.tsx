@@ -92,10 +92,11 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
-        {/* Focus Mode Toggle */}
+        {/* Focus Mode Toggle with viewers count */}
         <FocusModeToggle 
           isFocusMode={isFocusMode} 
-          onToggle={() => setIsFocusMode(!isFocusMode)} 
+          onToggle={() => setIsFocusMode(!isFocusMode)}
+          viewers={mockLives[currentLiveIndex]?.viewers}
         />
 
         {/* Desktop Navigation Arrows - positioned just outside the video (9/16 aspect = ~28vh half-width) */}
