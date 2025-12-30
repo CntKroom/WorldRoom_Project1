@@ -21,7 +21,6 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
   const navigate = useNavigate();
   const [balance, setBalance] = useState<number | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [previousBalance, setPreviousBalance] = useState<number | null>(null);
 
   // Fetch initial balance
   useEffect(() => {
@@ -39,19 +38,18 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
 
       if (!error && data) {
         setBalance(data.koi_coins);
-        setPreviousBalance(data.koi_coins);
       }
     };
 
     fetchBalance();
   }, [user]);
 
-  // Subscribe to realtime updates
+  // Subscribe to realtime updates (unique channel per instance to avoid collisions on responsive duplicates)
   useEffect(() => {
     if (!user) return;
 
     const channel = supabase
-      .channel("koi-coins-updates")
+      .channel(`koi-coins-updates-${user.id}-${variant}`)
       .on(
         "postgres_changes",
         {
@@ -62,15 +60,14 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
         },
         (payload) => {
           const newBalance = payload.new.koi_coins as number;
-          
-          // Trigger animation if balance changed
-          if (previousBalance !== null && newBalance !== previousBalance) {
-            setIsAnimating(true);
-            setTimeout(() => setIsAnimating(false), 600);
-          }
-          
-          setPreviousBalance(balance);
-          setBalance(newBalance);
+
+          setBalance((prev) => {
+            if (prev !== null && newBalance !== prev) {
+              setIsAnimating(true);
+              window.setTimeout(() => setIsAnimating(false), 600);
+            }
+            return newBalance;
+          });
         }
       )
       .subscribe();
@@ -78,16 +75,7 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, balance, previousBalance]);
-
-  // Trigger animation when balance changes locally
-  useEffect(() => {
-    if (previousBalance !== null && balance !== null && balance !== previousBalance) {
-      setIsAnimating(true);
-      const timer = setTimeout(() => setIsAnimating(false), 600);
-      return () => clearTimeout(timer);
-    }
-  }, [balance, previousBalance]);
+  }, [user, variant]);
 
   if (!user || balance === null) {
     return null;
