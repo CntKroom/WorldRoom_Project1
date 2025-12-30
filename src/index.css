@@ -219,6 +219,7 @@
     direction: rtl;
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--crimson)) hsl(var(--plum) / 0.3);
+    overflow-y: scroll !important;
   }
   
   .scrollbar-left > * {
