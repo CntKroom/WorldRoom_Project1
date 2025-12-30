@@ -181,7 +181,12 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
                 placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
                 className="flex-1 bg-background/60 border border-border/50 rounded-lg px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
               />
@@ -236,7 +241,12 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
               placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
               className="w-full bg-background/40 backdrop-blur-sm border border-border/50 rounded-full px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
             />
