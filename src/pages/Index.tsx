@@ -5,6 +5,7 @@ import { mockLives } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
 import FocusModeToggle from "@/components/FocusModeToggle";
 import DesktopGiftButton from "@/components/DesktopGiftButton";
+import DesktopDonationBar from "@/components/DesktopDonationBar";
 import { cn } from "@/lib/utils";
 
 import BottomNav from "@/components/BottomNav";
@@ -156,9 +157,14 @@ const Index = () => {
           ))}
         </div>
 
-        {/* Desktop Gift Button - Single instance for all lives */}
+        {/* Desktop Donation Bar + Gift Button - Single instance for all lives */}
         {!isFocusMode && (
-          <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
+          <div className="hidden lg:flex fixed right-4 bottom-4 z-40 flex-col items-end gap-3">
+            <DesktopDonationBar 
+              onSendCoins={(amount) => {
+                console.log(`Sending ${amount} coins`);
+              }}
+            />
             <DesktopGiftButton
               isMuted={isMuted}
               onMuteToggle={() => setIsMuted(!isMuted)}
