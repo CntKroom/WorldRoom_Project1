@@ -157,14 +157,20 @@ const Index = () => {
           ))}
         </div>
 
-        {/* Desktop Donation Bar + Gift Button - Single instance for all lives */}
+        {/* Desktop Donation Bar - positioned above Coin button on the right side */}
         {!isFocusMode && (
-          <div className="hidden lg:flex fixed right-4 bottom-4 z-40 flex-col items-end gap-3">
+          <div className="hidden lg:flex fixed right-4 bottom-[280px] z-40">
             <DesktopDonationBar 
               onSendCoins={(amount) => {
                 console.log(`Sending ${amount} coins`);
               }}
             />
+          </div>
+        )}
+
+        {/* Desktop Gift Button - Single instance for all lives */}
+        {!isFocusMode && (
+          <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
             <DesktopGiftButton
               isMuted={isMuted}
               onMuteToggle={() => setIsMuted(!isMuted)}
