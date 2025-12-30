@@ -11,7 +11,6 @@ interface ChatMessage {
   timestamp: number;
 }
 
-
 interface ChatOverlayProps {
   isActive: boolean;
   variant?: "mobile" | "desktop";
