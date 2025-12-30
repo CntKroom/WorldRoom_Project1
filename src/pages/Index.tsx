@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
 import { mockLives } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
-import FocusModeToggle from "@/components/FocusModeToggle";
 import DesktopGiftButton from "@/components/DesktopGiftButton";
 import DesktopDonationBar from "@/components/DesktopDonationBar";
 import FlyingCoins from "@/components/FlyingCoins";
@@ -98,30 +97,47 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
-        {/* Header with Focus Mode Toggle and Koi Coins Counter */}
+        {/* Header with Viewers Count (left) and Koi Coins + Focus Toggle (right) */}
         <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-between pointer-events-none">
+          {/* Left side - Viewers count only (desktop) */}
           <div className="pointer-events-auto">
-            <FocusModeToggle 
-              isFocusMode={isFocusMode} 
-              onToggle={() => setIsFocusMode(!isFocusMode)}
-              viewers={mockLives[currentLiveIndex]?.viewers}
-            />
+            {mockLives[currentLiveIndex]?.viewers !== undefined && (
+              <div className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-full bg-background/40 backdrop-blur-sm border border-border/50">
+                <Eye className="w-4 h-4 text-crimson" />
+                <span className="text-sm text-foreground/80">{mockLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
+              </div>
+            )}
           </div>
           
-          {/* Koi Coins Counter - Responsive: minimal on mobile, compact on tablet, default on desktop */}
-          <div className="pointer-events-auto">
-            {/* Mobile version */}
+          {/* Right side - Koi Coins Counter with Focus Toggle underneath */}
+          <div className="pointer-events-auto flex flex-col items-end gap-2">
+            {/* Koi Coins Counter - Responsive variants */}
             <div className="block sm:hidden">
               <KoiCoinsCounter variant="minimal" />
             </div>
-            {/* Tablet version */}
             <div className="hidden sm:block lg:hidden">
               <KoiCoinsCounter variant="compact" />
             </div>
-            {/* Desktop version */}
             <div className="hidden lg:block">
               <KoiCoinsCounter variant="default" />
             </div>
+            
+            {/* Focus Toggle Button - under the coins counter */}
+            <button
+              onClick={() => setIsFocusMode(!isFocusMode)}
+              className={cn(
+                "p-2 sm:p-2.5 lg:p-3 rounded-full backdrop-blur-sm border transition-all duration-300",
+                isFocusMode 
+                  ? "bg-crimson/20 border-crimson/50 glow-crimson" 
+                  : "bg-background/40 border-border/50 hover:bg-background/60"
+              )}
+            >
+              {isFocusMode ? (
+                <EyeOff className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-crimson" />
+              ) : (
+                <Eye className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5" />
+              )}
+            </button>
           </div>
         </div>
 
