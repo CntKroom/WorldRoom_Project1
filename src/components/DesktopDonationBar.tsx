@@ -93,27 +93,27 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
   return (
     <div 
       className={cn(
-        "flex flex-col gap-3 p-4 rounded-2xl",
-        "bg-gradient-to-br from-background/95 via-background/90 to-background/85",
-        "backdrop-blur-md border border-gold/30",
+        "flex flex-col gap-2 p-3 rounded-xl",
+        "bg-background/95 backdrop-blur-md border border-gold/30",
         "shadow-lg shadow-gold/10",
         "transition-all duration-300",
+        "w-[320px]",
         showSuccess && "border-gold/60 shadow-gold/25"
       )}
     >
-      {/* Preset Buttons Row */}
-      <div className="flex items-center gap-2">
+      {/* Preset Buttons Row - compact grid */}
+      <div className="grid grid-cols-6 gap-1.5">
         {PRESET_AMOUNTS.map((preset) => (
           <button
             key={preset}
             onClick={() => handlePresetClick(preset)}
             className={cn(
-              "px-3 py-2 rounded-xl font-medium text-sm min-w-[44px]",
+              "px-2 py-1.5 rounded-lg font-medium text-xs",
               "transition-all duration-200 ease-out",
               "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
               "cursor-pointer",
               amount === preset && !isCustomMode
-                ? "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90 text-white shadow-md shadow-gold/25"
+                ? "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90 text-white shadow-sm shadow-gold/25"
                 : "bg-background/60 text-muted-foreground border border-border/50 hover:border-gold/40 hover:text-foreground"
             )}
           >
@@ -123,19 +123,19 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
       </div>
 
       {/* Bottom Row: Input, Balance, Send */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {/* Custom Input */}
         <div className="relative flex-1">
           <input
             ref={inputRef}
             type="text"
             inputMode="numeric"
-            placeholder="Montant personnalisé..."
+            placeholder="Autre..."
             value={isCustomMode ? customValue : ""}
             onChange={handleCustomChange}
             onFocus={handleCustomFocus}
             className={cn(
-              "w-full px-4 py-2.5 rounded-xl text-sm font-medium",
+              "w-full px-3 py-2 rounded-lg text-xs font-medium",
               "bg-background/60 border transition-all duration-200",
               "placeholder:text-muted-foreground/50",
               "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
@@ -147,9 +147,9 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
         </div>
 
         {/* Balance Display */}
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-background/40 border border-border/30">
-          <Coins className="w-4 h-4 text-gold" />
-          <span className="font-medium text-sm text-muted-foreground">
+        <div className="flex items-center gap-1.5 px-2 py-2 rounded-lg bg-background/40 border border-border/30">
+          <Coins className="w-3.5 h-3.5 text-gold" />
+          <span className="font-medium text-xs text-muted-foreground">
             {userBalance.toLocaleString()}
           </span>
         </div>
@@ -159,8 +159,8 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
           onClick={handleSend}
           disabled={!isValidAmount || isSending}
           className={cn(
-            "relative flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl",
-            "font-medium text-sm text-white",
+            "relative flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg",
+            "font-medium text-xs text-white",
             "transition-all duration-300 ease-out",
             "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
             "cursor-pointer",
@@ -173,17 +173,17 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
         >
           {showSuccess ? (
             <>
-              <Sparkles className="w-4 h-4 animate-pulse" />
-              <span>Envoyé !</span>
+              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+              <span>Envoyé</span>
             </>
           ) : isSending ? (
             <>
-              <Coins className="w-4 h-4 animate-spin" />
-              <span>Envoi...</span>
+              <Coins className="w-3.5 h-3.5 animate-spin" />
+              <span>...</span>
             </>
           ) : (
             <>
-              <Send className="w-4 h-4" />
+              <Send className="w-3.5 h-3.5" />
               <span>{amount}</span>
             </>
           )}
