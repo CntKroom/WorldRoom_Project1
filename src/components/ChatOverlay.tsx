@@ -1,12 +1,14 @@
-import { useState, useEffect, useRef } from "react";
-import { Send, Eye } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Send, Eye, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import AuthPromptDialog from "./AuthPromptDialog";
+import { cn } from "@/lib/utils";
 
 interface ChatMessage {
   id: string;
   username: string;
+  avatarUrl?: string | null;
   message: string;
   timestamp: number;
 }
@@ -22,6 +24,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
+  const [hasNewMessages, setHasNewMessages] = useState(false);
   const { user } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -29,41 +32,50 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const isInitialLoad = useRef(true);
 
   // Check if user is near the bottom of the chat
-  const isNearBottom = () => {
+  const isNearBottom = useCallback(() => {
     const container = messagesContainerRef.current;
     if (!container) return true;
-    const threshold = 100; // pixels from bottom
+    const threshold = 100;
     return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
-  };
+  }, []);
 
   // Handle scroll to track if user scrolled up
-  const handleScroll = () => {
-    isUserScrolledUp.current = !isNearBottom();
-  };
+  const handleScroll = useCallback(() => {
+    const nearBottom = isNearBottom();
+    isUserScrolledUp.current = !nearBottom;
+    if (nearBottom) {
+      setHasNewMessages(false);
+    }
+  }, [isNearBottom]);
 
-  // Auto-scroll to bottom for desktop variant (only if user hasn't scrolled up)
-  const scrollToBottom = (force = false) => {
-    if (variant === "desktop" && messagesEndRef.current) {
+  // Auto-scroll to bottom
+  const scrollToBottom = useCallback((force = false) => {
+    if (messagesEndRef.current) {
       if (force || !isUserScrolledUp.current) {
         messagesEndRef.current.scrollIntoView({ behavior: force ? "auto" : "smooth" });
+        setHasNewMessages(false);
       }
     }
-  };
+  }, []);
 
   // Scroll to bottom on initial load only
   useEffect(() => {
-    if (variant === "desktop" && isInitialLoad.current && messages.length > 0) {
+    if (isInitialLoad.current && messages.length > 0) {
       scrollToBottom(true);
       isInitialLoad.current = false;
     }
-  }, [messages, variant]);
+  }, [messages, scrollToBottom]);
 
   // Scroll to bottom when new messages arrive (only if near bottom)
   useEffect(() => {
-    if (variant === "desktop" && !isInitialLoad.current) {
-      scrollToBottom();
+    if (!isInitialLoad.current && messages.length > 0) {
+      if (isUserScrolledUp.current) {
+        setHasNewMessages(true);
+      } else {
+        scrollToBottom();
+      }
     }
-  }, [messages]);
+  }, [messages, scrollToBottom]);
 
   useEffect(() => {
     if (!isActive) return;
@@ -76,7 +88,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
           id,
           message,
           created_at,
-          profiles:user_id (username)
+          profiles:user_id (username, avatar_url)
         `)
         .eq("live_id", liveId)
         .order("created_at", { ascending: true })
@@ -86,6 +98,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
         const formattedMessages: ChatMessage[] = data.map((msg) => ({
           id: msg.id,
           username: (msg.profiles as any)?.username || "Anonyme",
+          avatarUrl: (msg.profiles as any)?.avatar_url,
           message: msg.message,
           timestamp: new Date(msg.created_at).getTime(),
         }));
@@ -107,21 +120,21 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
           filter: `live_id=eq.${liveId}`,
         },
         async (payload) => {
-          // Fetch the profile for this message
           const { data: profile } = await supabase
             .from("profiles")
-            .select("username")
+            .select("username, avatar_url")
             .eq("id", payload.new.user_id)
             .maybeSingle();
 
           const newMsg: ChatMessage = {
             id: payload.new.id,
             username: profile?.username || "Anonyme",
+            avatarUrl: profile?.avatar_url,
             message: payload.new.message,
             timestamp: new Date(payload.new.created_at).getTime(),
           };
 
-          setMessages((prev) => [...prev.slice(-19), newMsg]);
+          setMessages((prev) => [...prev.slice(-49), newMsg]);
         }
       )
       .subscribe();
@@ -134,13 +147,11 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const handleSend = async () => {
     if (!inputValue.trim()) return;
 
-    // Check if user is authenticated
     if (!user) {
       setShowAuthPrompt(true);
       return;
     }
 
-    // Send message to database
     const { error } = await supabase.from("live_messages").insert({
       user_id: user.id,
       live_id: liveId,
@@ -149,8 +160,71 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
 
     if (!error) {
       setInputValue("");
+      // Force scroll after sending own message
+      setTimeout(() => scrollToBottom(true), 100);
     }
   };
+
+  // Format timestamp
+  const formatTime = (timestamp: number) => {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  };
+
+  // Message component for reuse
+  const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => (
+    <div className={cn(
+      "flex gap-2 animate-fade-in",
+      isDesktop ? "items-start" : "items-center"
+    )}>
+      {/* Avatar */}
+      <div className={cn(
+        "shrink-0 rounded-full bg-plum/60 flex items-center justify-center overflow-hidden border border-gold/20",
+        isDesktop ? "w-8 h-8" : "w-6 h-6"
+      )}>
+        {msg.avatarUrl ? (
+          <img 
+            src={msg.avatarUrl} 
+            alt={msg.username}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <span className={cn(
+            "font-medium text-gold-soft uppercase",
+            isDesktop ? "text-xs" : "text-[10px]"
+          )}>
+            {msg.username.charAt(0)}
+          </span>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className={cn(
+        "flex-1 min-w-0",
+        isDesktop ? "bg-background/50 rounded-lg px-3 py-2 border border-border/20" : ""
+      )}>
+        <div className="flex items-baseline gap-2 flex-wrap">
+          <span className={cn(
+            "font-medium text-gold-soft shrink-0",
+            isDesktop ? "text-xs" : "text-[11px]"
+          )}>
+            {msg.username}
+          </span>
+          {isDesktop && (
+            <span className="text-[10px] text-muted-foreground/50">
+              {formatTime(msg.timestamp)}
+            </span>
+          )}
+        </div>
+        <p className={cn(
+          "text-foreground/90 break-words whitespace-pre-wrap",
+          isDesktop ? "text-sm mt-0.5" : "text-xs"
+        )}>
+          {msg.message}
+        </p>
+      </div>
+    </div>
+  );
 
   // Desktop variant - full sidebar
   if (variant === "desktop") {
@@ -158,8 +232,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       <>
         <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
         <div className="h-full w-full flex flex-col bg-background/80 backdrop-blur-md border-l border-border/30">
-          {/* Header - compact with viewers count */}
-          <div className="px-4 py-2 border-b border-border/30 flex items-center justify-between">
+          {/* Header */}
+          <div className="px-4 py-2 border-b border-border/30 flex items-center justify-between shrink-0">
             <h2 className="font-serif text-lg font-medium text-gold-soft">Chat en direct</h2>
             {viewers !== undefined && (
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/40">
@@ -169,34 +243,39 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
             )}
           </div>
 
-          {/* Messages */}
-          <div 
-            ref={messagesContainerRef}
-            onScroll={handleScroll}
-            className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0 scrollbar-styled"
-            style={{ direction: 'rtl' }}
-          >
-            <div style={{ direction: 'ltr' }} className="space-y-3">
-              {messages.map((msg, index) => (
-                <div
-                  key={msg.id}
-                  className="animate-fade-in"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  <div className="bg-background/50 rounded-lg px-3 py-2 border border-border/20">
-                    <span className="text-xs font-medium text-gold-soft block mb-1">
-                      {msg.username}
-                    </span>
-                    <span className="text-sm text-foreground/90">{msg.message}</span>
-                  </div>
+          {/* Messages container */}
+          <div className="flex-1 min-h-0 relative">
+            <div 
+              ref={messagesContainerRef}
+              onScroll={handleScroll}
+              className="absolute inset-0 overflow-y-auto p-4 space-y-3 scrollbar-styled"
+            >
+              {messages.length === 0 ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-sm text-muted-foreground/50 italic">Aucun message pour le moment</p>
                 </div>
-              ))}
+              ) : (
+                messages.map((msg) => (
+                  <MessageItem key={msg.id} msg={msg} isDesktop />
+                ))
+              )}
               <div ref={messagesEndRef} />
             </div>
+
+            {/* New messages indicator */}
+            {hasNewMessages && (
+              <button
+                onClick={() => scrollToBottom(true)}
+                className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-1.5 rounded-full bg-crimson/90 text-white text-xs font-medium shadow-lg hover:bg-crimson transition-colors animate-fade-in"
+              >
+                <ChevronDown className="w-3 h-3" />
+                Nouveaux messages
+              </button>
+            )}
           </div>
 
-          {/* Input - compact */}
-          <div className="px-3 py-2 border-t border-border/30">
+          {/* Input */}
+          <div className="px-3 py-2 border-t border-border/30 shrink-0">
             <div className="flex items-center gap-2">
               <input
                 type="text"
@@ -229,31 +308,45 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     );
   }
 
-  // Mobile variant - overlay (hidden on desktop)
+  // Mobile variant - overlay
   return (
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
-      {/*
-        On mobile, this overlay spans the screen width and can overlap the right-side action buttons.
-        We disable pointer events on the container and re-enable them only for the input area.
-      */}
       <div className="absolute bottom-20 left-4 right-4 z-10 lg:hidden flex flex-col pointer-events-none">
-        {/* Messages (display only) */}
-        <div className="space-y-2 mb-4 pr-16">
+        {/* Messages - display only, no pointer events */}
+        <div className="space-y-2 mb-4 pr-16 max-h-40 overflow-hidden">
           {messages.slice(-5).map((msg, index) => (
             <div
               key={msg.id}
               className="animate-fade-in-up"
               style={{
-                animationDelay: `${index * 100}ms`,
-                opacity: 0.6 + index * 0.1,
+                animationDelay: `${index * 80}ms`,
+                opacity: 0.7 + index * 0.075,
               }}
             >
-              <div className="inline-flex items-center gap-2 bg-background/30 backdrop-blur-sm rounded-full px-3 py-1.5 max-w-full">
-                <span className="text-xs font-medium text-gold-soft shrink-0">
-                  {msg.username}
-                </span>
-                <span className="text-sm text-foreground/90 truncate">{msg.message}</span>
+              <div className="inline-flex items-start gap-2 bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[85%]">
+                {/* Mini avatar */}
+                <div className="w-5 h-5 shrink-0 rounded-full bg-plum/60 flex items-center justify-center overflow-hidden border border-gold/20">
+                  {msg.avatarUrl ? (
+                    <img 
+                      src={msg.avatarUrl} 
+                      alt={msg.username}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-[9px] font-medium text-gold-soft uppercase">
+                      {msg.username.charAt(0)}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="text-[11px] font-medium text-gold-soft block">
+                    {msg.username}
+                  </span>
+                  <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
+                    {msg.message}
+                  </p>
+                </div>
               </div>
             </div>
           ))}
