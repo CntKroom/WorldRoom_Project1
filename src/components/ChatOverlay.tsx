@@ -25,11 +25,41 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const [inputValue, setInputValue] = useState("");
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [hasNewMessages, setHasNewMessages] = useState(false);
+  const [mobileCommentsVisible, setMobileCommentsVisible] = useState(true);
   const { user } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const isUserScrolledUp = useRef(false);
   const isInitialLoad = useRef(true);
+  const mobileHideTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Reset mobile hide timer (15 seconds)
+  const resetMobileHideTimer = useCallback(() => {
+    if (mobileHideTimerRef.current) {
+      clearTimeout(mobileHideTimerRef.current);
+    }
+    setMobileCommentsVisible(true);
+    mobileHideTimerRef.current = setTimeout(() => {
+      setMobileCommentsVisible(false);
+    }, 15000);
+  }, []);
+
+  // Start timer on mount and when new messages arrive (mobile only)
+  useEffect(() => {
+    if (variant === "mobile" && messages.length > 0) {
+      resetMobileHideTimer();
+    }
+    return () => {
+      if (mobileHideTimerRef.current) {
+        clearTimeout(mobileHideTimerRef.current);
+      }
+    };
+  }, [messages, variant, resetMobileHideTimer]);
+
+  // Handle mobile scroll interaction
+  const handleMobileScroll = useCallback(() => {
+    resetMobileHideTimer();
+  }, [resetMobileHideTimer]);
 
   const isNearBottom = useCallback(() => {
     const container = messagesContainerRef.current;
@@ -293,7 +323,12 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       <div className="absolute bottom-32 left-4 right-20 z-10 lg:hidden flex flex-col pointer-events-none">
         {/* Messages - extended height down to mute button level */}
         <div 
-          className="space-y-2 mb-4 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar"
+          className={cn(
+            "space-y-2 mb-4 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar transition-opacity duration-500",
+            mobileCommentsVisible ? "opacity-100" : "opacity-0"
+          )}
+          onScroll={handleMobileScroll}
+          onTouchStart={handleMobileScroll}
         >
           {messages.map((msg, index) => {
             // Progressive opacity: older = more transparent, newest = fully visible
