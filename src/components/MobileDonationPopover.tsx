@@ -174,7 +174,7 @@ const MobileDonationPopover = ({ isOpen, onClose, creatorId }: MobileDonationPop
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Gift className="w-5 h-5 text-gold" />
-              <span className="font-serif text-lg font-medium text-foreground">Envoyer un don</span>
+              <span className="font-serif text-lg font-medium text-foreground">Envoyer des Koi coins</span>
             </div>
             <button 
               onClick={onClose}
