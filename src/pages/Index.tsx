@@ -119,19 +119,23 @@ const Index = () => {
           <ChevronRight className="w-6 h-6 text-foreground/80" />
         </button>
 
-        {/* Lives Container */}
+        {/* Lives Container - Mobile: scroll through all, Desktop: show only active */}
         <div 
           ref={containerRef}
-          className="h-full overflow-y-auto snap-mandatory hide-scrollbar lg:snap-none lg:overflow-hidden"
+          className="h-full overflow-y-auto snap-mandatory hide-scrollbar lg:overflow-hidden"
         >
           {mockLives.map((live, index) => (
-            <LiveCard
+            <div 
               key={live.id}
-              live={live}
-              isActive={index === currentLiveIndex}
-              isFocusMode={isFocusMode}
-              onToggleFocus={() => setIsFocusMode(!isFocusMode)}
-            />
+              className={`lg:absolute lg:inset-0 ${index === currentLiveIndex ? 'lg:block' : 'lg:hidden'}`}
+            >
+              <LiveCard
+                live={live}
+                isActive={index === currentLiveIndex}
+                isFocusMode={isFocusMode}
+                onToggleFocus={() => setIsFocusMode(!isFocusMode)}
+              />
+            </div>
           ))}
         </div>
 

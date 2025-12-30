@@ -48,7 +48,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
   };
 
   return (
-    <div className="relative h-screen w-full snap-start overflow-hidden flex" onClick={handleTap}>
+    <div className="relative h-screen w-full snap-start lg:snap-none overflow-hidden flex" onClick={handleTap}>
       {/* Video Container - Centered on desktop */}
       <div 
         className="relative h-full w-full lg:w-auto lg:aspect-[9/16] lg:mx-auto lg:max-h-screen"
