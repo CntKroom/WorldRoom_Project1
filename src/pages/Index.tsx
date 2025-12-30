@@ -91,9 +91,7 @@ const Index = () => {
         </div>
 
         {/* Bottom Navigation */}
-        {!isFocusMode && (
-          <BottomNav onRulesClick={() => setIsRulesOpen(true)} />
-        )}
+        <BottomNav onRulesClick={() => setIsRulesOpen(true)} />
 
         {/* Rules Modal */}
         <RulesModal 
