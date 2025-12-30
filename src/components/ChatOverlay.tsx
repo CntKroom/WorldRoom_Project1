@@ -353,7 +353,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
         <div 
           className={cn(
             "space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar transition-opacity duration-500",
-            mobileCommentsVisible ? "opacity-100" : "opacity-0"
+            mobileCommentsVisible ? "opacity-100" : "opacity-30"
           )}
           onScroll={handleMobileScroll}
           onTouchStart={handleMobileScroll}
