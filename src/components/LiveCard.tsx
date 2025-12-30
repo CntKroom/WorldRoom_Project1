@@ -166,11 +166,15 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
 
         {/* Right Side Actions - Mobile/Tablet only */}
         <div className="absolute right-4 bottom-36 flex flex-col items-center gap-6 z-20 lg:hidden">
-          <ReactionButton
-            icon={Coins}
-            onClick={handleSendCoin}
-            activeColor="text-gold"
-          />
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSendCoin();
+            }}
+            className="p-4 rounded-full bg-gold/20 backdrop-blur-sm border border-gold/50 transition-all hover:bg-gold/30 hover:scale-110 glow-gold"
+          >
+            <Coins className="w-8 h-8 text-gold-bright" />
+          </button>
           <button 
             onClick={(e) => {
               e.stopPropagation();
