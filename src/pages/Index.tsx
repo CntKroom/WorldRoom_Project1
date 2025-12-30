@@ -157,12 +157,9 @@ const Index = () => {
           ))}
         </div>
 
-        {/* Desktop Donation Bar - directly above Coin button, left edges aligned */}
+        {/* Desktop Donation Bar - ajuste right-[] et bottom-[] pour repositionner */}
         {!isFocusMode && (
-          <div 
-            className="hidden lg:flex fixed bottom-[200px] z-40"
-            style={{ right: 'calc(1rem + 160px - 320px)' }}
-          >
+          <div className="hidden lg:flex fixed right-[20px] bottom-[200px] z-40">
             <DesktopDonationBar 
               onSendCoins={(amount) => {
                 console.log(`Sending ${amount} coins`);
