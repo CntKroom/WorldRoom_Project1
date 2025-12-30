@@ -28,8 +28,10 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const { user } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const mobileMessagesRef = useRef<HTMLDivElement>(null);
   const isUserScrolledUp = useRef(false);
   const isInitialLoad = useRef(true);
+  const touchStartY = useRef<number>(0);
 
   // Check if user is near the bottom of the chat
   const isNearBottom = useCallback(() => {
@@ -47,6 +49,35 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       setHasNewMessages(false);
     }
   }, [isNearBottom]);
+
+  // Check if mobile container is at bottom
+  const isMobileAtBottom = useCallback(() => {
+    const container = mobileMessagesRef.current;
+    if (!container) return true;
+    const threshold = 10;
+    return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
+  }, []);
+
+  // Handle touch start to track initial position
+  const handleMobileTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY;
+  }, []);
+
+  // Handle touch move with smart propagation
+  const handleMobileTouchMove = useCallback((e: React.TouchEvent) => {
+    const currentY = e.touches[0].clientY;
+    const deltaY = touchStartY.current - currentY;
+    const isScrollingUp = deltaY > 0; // Swiping up (finger moves up, content scrolls down)
+    
+    // Only allow propagation if at bottom AND scrolling up (to go to next live)
+    if (isMobileAtBottom() && isScrollingUp) {
+      // Allow propagation - let parent handle the swipe to next live
+      return;
+    }
+    
+    // Block propagation in all other cases
+    e.stopPropagation();
+  }, [isMobileAtBottom]);
 
   // Auto-scroll to bottom
   const scrollToBottom = useCallback((force = false) => {
@@ -292,12 +323,12 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
       <div className="absolute bottom-20 left-4 right-4 z-10 lg:hidden flex flex-col pointer-events-none">
-        {/* Messages - scrollable independently */}
+        {/* Messages - scrollable independently with smart propagation */}
         <div 
-          className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto overscroll-contain touch-pan-y"
-          onTouchStart={(e) => e.stopPropagation()}
-          onTouchMove={(e) => e.stopPropagation()}
-          onTouchEnd={(e) => e.stopPropagation()}
+          ref={mobileMessagesRef}
+          className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto overscroll-none"
+          onTouchStart={handleMobileTouchStart}
+          onTouchMove={handleMobileTouchMove}
         >
           {messages.map((msg, index) => (
             <div
