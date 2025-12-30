@@ -85,9 +85,9 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           </div>
         )}
 
-        {/* Top Bar - Desktop always visible, Mobile/Tablet with fade */}
+        {/* Top Bar - Mobile/Tablet only */}
         {!isFocusMode && (
-          <div className="absolute top-0 left-0 right-16 p-4 flex items-center justify-between z-10">
+          <div className="absolute top-0 left-0 right-16 p-4 flex items-center justify-between z-10 lg:hidden">
             <div className="flex items-center gap-3">
               <button 
                 onClick={(e) => {
@@ -104,35 +104,25 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
               </button>
               <div className={cn(
                 "transition-opacity duration-500",
-                "lg:opacity-100",
-                showOverlay ? "opacity-100" : "opacity-0 lg:opacity-100"
+                showOverlay ? "opacity-100" : "opacity-0"
               )}>
                 <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
                 <p className="text-sm text-muted-foreground">{live.title}</p>
               </div>
             </div>
-            {/* Viewers count - always visible */}
-            <div className="flex items-center gap-1 text-sm text-muted-foreground lg:hidden">
+            {/* Viewers count - always visible on mobile */}
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
               <Eye className="w-4 h-4 text-crimson" />
               {live.viewers.toLocaleString()}
             </div>
           </div>
         )}
 
-        {/* Desktop viewers - next to title */}
-        {!isFocusMode && (
-          <div className="hidden lg:flex absolute top-6 right-20 items-center gap-1 text-sm text-muted-foreground z-10">
-            <Eye className="w-4 h-4 text-crimson" />
-            {live.viewers.toLocaleString()}
-          </div>
-        )}
-
-        {/* Tags - with fade on mobile/tablet */}
+        {/* Tags - Mobile/Tablet only with fade */}
         {!isFocusMode && (
           <div className={cn(
-            "absolute top-20 left-0 right-0 px-4 flex gap-2 overflow-x-auto hide-scrollbar transition-opacity duration-500",
-            "lg:opacity-100",
-            showOverlay ? "opacity-100" : "opacity-0 lg:opacity-100"
+            "absolute top-20 left-0 right-0 px-4 flex gap-2 overflow-x-auto hide-scrollbar transition-opacity duration-500 lg:hidden",
+            showOverlay ? "opacity-100" : "opacity-0"
           )}>
             {live.tags.map((tag) => (
               <span 
@@ -145,8 +135,8 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           </div>
         )}
 
-        {/* Right Side Actions */}
-        <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6 z-10 lg:bottom-20">
+        {/* Right Side Actions - Mobile/Tablet only */}
+        <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6 z-10 lg:hidden">
           <ReactionButton
             icon={Coins}
             onClick={() => {}}
@@ -167,6 +157,73 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
             </button>
           )}
         </div>
+
+        {/* Desktop Right Panel - Profile, Info, Actions stacked vertically */}
+        {!isFocusMode && (
+          <div className="hidden lg:flex absolute right-4 top-4 bottom-20 flex-col items-end gap-4 z-10">
+            {/* Profile & Info */}
+            <div className="flex flex-col items-end gap-3">
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate('/profile');
+                }}
+                className="relative cursor-pointer transition-transform hover:scale-105"
+              >
+                <img 
+                  src={live.avatar} 
+                  alt={live.streamerName}
+                  className="w-14 h-14 rounded-full border-2 border-crimson object-cover"
+                />
+              </button>
+              <div className="text-right">
+                <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
+                <p className="text-sm text-muted-foreground">{live.title}</p>
+              </div>
+              {/* Viewers */}
+              <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                <Eye className="w-4 h-4 text-crimson" />
+                {live.viewers.toLocaleString()}
+              </div>
+            </div>
+
+            {/* Tags - vertical on desktop */}
+            <div className="flex flex-col items-end gap-2 max-h-32 overflow-y-auto hide-scrollbar">
+              {live.tags.map((tag) => (
+                <span 
+                  key={tag}
+                  className="px-3 py-1 rounded-full bg-plum/60 backdrop-blur-sm text-xs font-medium text-gold-soft border border-gold/20"
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+
+            {/* Spacer to push actions to bottom */}
+            <div className="flex-1" />
+
+            {/* Actions stacked at bottom right */}
+            <div className="flex flex-col items-center gap-4">
+              <ReactionButton
+                icon={Coins}
+                onClick={() => {}}
+              />
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMuted(!isMuted);
+                }}
+                className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
+              >
+                {isMuted ? (
+                  <VolumeX className="w-6 h-6" />
+                ) : (
+                  <Volume2 className="w-6 h-6 text-gold" />
+                )}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Chat Overlay - Mobile only */}
         {!isFocusMode && <ChatOverlay isActive={isActive} variant="mobile" />}
