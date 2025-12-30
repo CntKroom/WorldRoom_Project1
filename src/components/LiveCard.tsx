@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight } from "lucide-react";
+import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight, Send } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
-import ChatOverlay from "./ChatOverlay";
+import ChatOverlay, { ChatOverlayRef } from "./ChatOverlay";
 import ReactionButton from "./ReactionButton";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +23,8 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
   const [showReaction, setShowReaction] = useState(false);
   const [showOverlay, setShowOverlay] = useState(true);
   const [isLayoutInverted, setIsLayoutInverted] = useState(false);
+  const [chatInputValue, setChatInputValue] = useState("");
+  const chatOverlayRef = useRef<ChatOverlayRef>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleSendCoin = () => {
@@ -180,6 +182,18 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
           >
             <ArrowLeftRight className="w-5 h-5 text-muted-foreground" />
           </button>
+          {/* Send Button - Only when inverted */}
+          {isLayoutInverted && (
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                chatOverlayRef.current?.handleSend();
+              }}
+              className="p-3 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson active:scale-90"
+            >
+              <Send className="w-6 h-6" />
+            </button>
+          )}
           <button 
             onClick={(e) => {
               e.stopPropagation();
@@ -206,7 +220,16 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
 
 
         {/* Chat Overlay - Mobile only, only render when active */}
-        {!isFocusMode && isActive && <ChatOverlay isActive={isActive} variant="mobile" liveId={live.id} isInverted={isLayoutInverted} />}
+        {!isFocusMode && isActive && (
+          <ChatOverlay 
+            ref={chatOverlayRef}
+            isActive={isActive} 
+            variant="mobile" 
+            liveId={live.id} 
+            isInverted={isLayoutInverted}
+            hideSendButton={isLayoutInverted}
+          />
+        )}
 
         {/* Bottom Gradient */}
         <div className="absolute bottom-0 left-0 right-0 h-40 gradient-fade-up pointer-events-none" />

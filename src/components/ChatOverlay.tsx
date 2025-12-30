@@ -1,9 +1,13 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
 import { Send, Eye, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import AuthPromptDialog from "./AuthPromptDialog";
 import { cn } from "@/lib/utils";
+
+export interface ChatOverlayRef {
+  handleSend: () => void;
+}
 
 interface ChatMessage {
   id: string;
@@ -19,11 +23,29 @@ interface ChatOverlayProps {
   liveId?: string;
   viewers?: number;
   isInverted?: boolean;
+  onSendMessage?: () => void;
+  inputValue?: string;
+  onInputChange?: (value: string) => void;
+  hideSendButton?: boolean;
 }
 
-const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers, isInverted = false }: ChatOverlayProps) => {
+const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({ 
+  isActive, 
+  variant = "mobile", 
+  liveId = "default", 
+  viewers, 
+  isInverted = false,
+  onSendMessage,
+  inputValue: externalInputValue,
+  onInputChange,
+  hideSendButton = false
+}, ref) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [inputValue, setInputValue] = useState("");
+  const [internalInputValue, setInternalInputValue] = useState("");
+  
+  // Use external input if provided, otherwise use internal
+  const inputValue = externalInputValue !== undefined ? externalInputValue : internalInputValue;
+  const setInputValue = onInputChange || setInternalInputValue;
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [hasNewMessages, setHasNewMessages] = useState(false);
   const [mobileCommentsVisible, setMobileCommentsVisible] = useState(true);
@@ -33,6 +55,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const isUserScrolledUp = useRef(false);
   const isInitialLoad = useRef(true);
   const mobileHideTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const handleSendRef = useRef<() => void>(() => {});
 
   // Reset mobile hide timer (15 seconds)
   const resetMobileHideTimer = useCallback(() => {
@@ -182,7 +205,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     };
   }, [isActive, liveId]);
 
-  const handleSend = async () => {
+  const handleSend = useCallback(async () => {
     const trimmed = inputValue.trim();
     if (!trimmed) return;
 
@@ -224,7 +247,12 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       // Force scroll after sending own message
       setTimeout(() => scrollToBottom(true), 100);
     }
-  };
+  }, [inputValue, user, liveId, setInputValue, scrollToBottom]);
+
+  // Expose handleSend to parent via ref
+  useImperativeHandle(ref, () => ({
+    handleSend
+  }), [handleSend]);
 
   // Format timestamp
   const formatTime = (timestamp: number) => {
@@ -357,7 +385,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       <div 
         className={cn(
           "fixed bottom-20 z-20 lg:hidden pointer-events-auto transition-all duration-300",
-          isInverted ? "left-20 right-4" : "left-4 right-4"
+          isInverted ? "left-4 right-20" : "left-4 right-4"
         )}
         onClick={(e) => e.stopPropagation()}
       >
@@ -371,29 +399,31 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  handleSend();
+                  onSendMessage ? onSendMessage() : handleSend();
                 }
               }}
               placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
               className="w-full bg-background/40 backdrop-blur-sm border border-border/50 rounded-full px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
             />
           </div>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleSend();
-            }}
-            className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
-          >
-            <Send className="w-5 h-5" />
-          </button>
+          {!hideSendButton && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onSendMessage ? onSendMessage() : handleSend();
+              }}
+              className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+            >
+              <Send className="w-5 h-5" />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Messages - above input bar */}
       <div className={cn(
         "fixed bottom-36 z-10 lg:hidden pointer-events-none transition-all duration-300",
-        isInverted ? "left-20 right-4" : "left-4 right-20"
+        isInverted ? "left-4 right-20" : "left-4 right-20"
       )}>
         <div 
           ref={messagesContainerRef}
@@ -422,6 +452,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       </div>
     </>
   );
-};
+});
+
+ChatOverlay.displayName = "ChatOverlay";
 
 export default ChatOverlay;
