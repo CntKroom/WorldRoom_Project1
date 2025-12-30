@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Coins, Eye, Volume2, VolumeX } from "lucide-react";
+import { Heart, Coins, Eye, Volume2, VolumeX, Star } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay from "./ChatOverlay";
@@ -161,32 +161,34 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
         {/* Desktop Bottom Right Gift Button with Mute */}
         {!isFocusMode && (
           <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
-            <div className="relative flex items-center bg-background/80 backdrop-blur-lg border border-border/50 rounded-2xl overflow-hidden">
-              {/* Mute button - left side */}
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsMuted(!isMuted);
-                }}
-                className="p-4 border-r border-border/50 transition-all hover:bg-background/60"
-              >
-                {isMuted ? (
-                  <VolumeX className="w-6 h-6 text-muted-foreground" />
-                ) : (
-                  <Volume2 className="w-6 h-6 text-gold" />
-                )}
-              </button>
+            <div className="relative flex items-stretch bg-background/90 backdrop-blur-lg border-2 border-foreground/80 rounded-xl overflow-hidden">
+              {/* Star/Gift icon - left square section */}
+              <div className="flex items-center justify-center w-16 h-14 border-r-2 border-foreground/80">
+                <Star className="w-7 h-7 text-foreground" strokeWidth={1.5} />
+              </div>
               
-              {/* Gift/Coins button - main area */}
+              {/* Main clickable area - wide rectangle */}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   // Gift action
                 }}
-                className="flex items-center gap-3 px-6 py-4 transition-all hover:bg-gold/10"
+                className="w-40 h-14 transition-all hover:bg-foreground/10"
+              />
+              
+              {/* Mute button - small overlay in corner */}
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMuted(!isMuted);
+                }}
+                className="absolute bottom-1 right-1 p-1.5 rounded-md bg-background/60 backdrop-blur-sm transition-all hover:bg-background/80"
               >
-                <Coins className="w-7 h-7 text-gold" />
-                <span className="text-lg font-medium text-foreground">Envoyer un cadeau</span>
+                {isMuted ? (
+                  <VolumeX className="w-4 h-4 text-muted-foreground" />
+                ) : (
+                  <Volume2 className="w-4 h-4 text-gold" />
+                )}
               </button>
             </div>
           </div>
