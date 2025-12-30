@@ -233,8 +233,12 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   return (
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
-      <div className="absolute bottom-20 left-4 right-4 z-10 lg:hidden flex flex-col">
-        {/* Messages */}
+      {/*
+        On mobile, this overlay spans the screen width and can overlap the right-side action buttons.
+        We disable pointer events on the container and re-enable them only for the input area.
+      */}
+      <div className="absolute bottom-20 left-4 right-4 z-10 lg:hidden flex flex-col pointer-events-none">
+        {/* Messages (display only) */}
         <div className="space-y-2 mb-4 pr-16">
           {messages.slice(-5).map((msg, index) => (
             <div
@@ -255,8 +259,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
           ))}
         </div>
 
-        {/* Input - below chat */}
-        <div className="flex items-center gap-2">
+        {/* Input - interactive */}
+        <div className="flex items-center gap-2 pointer-events-auto">
           <div className="flex-1 relative">
             <input
               type="text"

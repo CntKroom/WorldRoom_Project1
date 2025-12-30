@@ -165,7 +165,7 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
         )}
 
         {/* Right Side Actions - Mobile/Tablet only */}
-        <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6 z-10 lg:hidden">
+        <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6 z-20 lg:hidden">
           <ReactionButton
             icon={Coins}
             onClick={handleSendCoin}
