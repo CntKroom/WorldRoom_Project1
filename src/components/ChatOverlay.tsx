@@ -416,7 +416,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
                   opacity,
                 }}
               >
-                <div className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[85%]">
+                <div className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
                   <span className="text-[11px] font-medium text-gold-soft block">
                     {msg.username}
                   </span>
