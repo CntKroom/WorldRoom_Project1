@@ -108,7 +108,7 @@ const Index = () => {
               {/* Viewers count - mobile/tablet only (inline style) */}
               {mockLives[currentLiveIndex]?.viewers !== undefined && (
                 <div className="flex lg:hidden items-center gap-1 text-foreground">
-                  <Eye className="w-4 h-4" />
+                  <Eye className="w-4 h-4 text-crimson" />
                   <span>{mockLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
                 </div>
               )}
