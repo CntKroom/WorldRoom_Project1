@@ -32,7 +32,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const isUserScrolledUp = useRef(false);
   const isInitialLoad = useRef(true);
   const touchStartY = useRef<number>(0);
-
+  const lastTouchDeltaY = useRef<number>(0);
+  const shouldTriggerNextLive = useRef(false);
   // Check if user is near the bottom of the chat
   const isNearBottom = useCallback(() => {
     const container = messagesContainerRef.current;
@@ -54,8 +55,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const isMobileAtBottom = useCallback(() => {
     const container = mobileMessagesRef.current;
     if (!container) return true;
-    const threshold = 10;
-    return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
+    const threshold = 40;
+    return container.scrollHeight - container.scrollTop - container.clientHeight <= threshold;
   }, []);
 
   const setMobileOverscrollBehavior = useCallback((behavior: "contain" | "auto") => {
@@ -64,35 +65,59 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     container.style.setProperty("overscroll-behavior-y", behavior);
   }, []);
 
+  const triggerNextLiveScroll = useCallback(() => {
+    const container = document.querySelector<HTMLElement>(".snap-mandatory");
+    if (!container) return;
+    container.scrollBy({ top: window.innerHeight, behavior: "smooth" });
+  }, []);
+
   // Handle touch start to track initial position
-  const handleMobileTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
-    touchStartY.current = e.touches[0].clientY;
-    // Default: prevent scroll chaining to the live feed
-    setMobileOverscrollBehavior("contain");
-  }, [setMobileOverscrollBehavior]);
+  const handleMobileTouchStart = useCallback(
+    (e: TouchEvent<HTMLDivElement>) => {
+      touchStartY.current = e.touches[0].clientY;
+      lastTouchDeltaY.current = 0;
+      shouldTriggerNextLive.current = false;
+
+      // Default: prevent scroll chaining to the live feed
+      setMobileOverscrollBehavior("contain");
+    },
+    [setMobileOverscrollBehavior]
+  );
 
   // Handle touch move with smart scroll chaining
-  const handleMobileTouchMove = useCallback((e: TouchEvent<HTMLDivElement>) => {
-    const currentY = e.touches[0].clientY;
-    const deltaY = touchStartY.current - currentY;
+  const handleMobileTouchMove = useCallback(
+    (e: TouchEvent<HTMLDivElement>) => {
+      const currentY = e.touches[0].clientY;
+      const deltaY = touchStartY.current - currentY;
+      lastTouchDeltaY.current = deltaY;
 
-    // Swiping up (finger goes up) normally scrolls down / towards the next live
-    const isSwipingUp = deltaY > 0;
+      // Swiping up (finger goes up) normally scrolls down / towards the next live
+      const isSwipingUp = deltaY > 0;
 
-    // Only when already at the bottom AND swiping up: allow global scroll to chain
-    if (isMobileAtBottom() && isSwipingUp) {
-      setMobileOverscrollBehavior("auto");
-      return;
-    }
+      // If at bottom and swiping up: allow the gesture to affect the global feed
+      // (and also fallback-trigger it manually on touch end)
+      if (isMobileAtBottom() && isSwipingUp && Math.abs(deltaY) > 18) {
+        shouldTriggerNextLive.current = true;
+        setMobileOverscrollBehavior("auto");
+        return;
+      }
 
-    // Otherwise: keep scroll fully inside the comments
-    setMobileOverscrollBehavior("contain");
-    e.stopPropagation();
-  }, [isMobileAtBottom, setMobileOverscrollBehavior]);
+      shouldTriggerNextLive.current = false;
+      setMobileOverscrollBehavior("contain");
+      e.stopPropagation();
+    },
+    [isMobileAtBottom, setMobileOverscrollBehavior]
+  );
 
   const handleMobileTouchEnd = useCallback(() => {
+    const wasTriggering = shouldTriggerNextLive.current;
+    shouldTriggerNextLive.current = false;
     setMobileOverscrollBehavior("contain");
-  }, [setMobileOverscrollBehavior]);
+
+    if (wasTriggering) {
+      triggerNextLiveScroll();
+    }
+  }, [setMobileOverscrollBehavior, triggerNextLiveScroll]);
 
   // Auto-scroll to bottom
   const scrollToBottom = useCallback((force = false) => {
