@@ -43,7 +43,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
         </div>
 
         {/* Suggestion Text */}
-        {live.suggestion && isActive && (
+        {live.suggestion && isActive && !isFocusMode && (
           <div className="absolute top-1/3 left-0 right-0 px-8 animate-fade-in-up">
             <p className="text-center font-serif text-2xl italic text-foreground/90 text-glow">
               "{live.suggestion}"
@@ -62,67 +62,77 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
         )}
 
         {/* Top Bar */}
-        <div className="absolute top-0 left-0 right-0 p-4 flex items-center justify-between z-10">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <img 
-                src={live.avatar} 
-                alt={live.streamerName}
-                className="w-12 h-12 rounded-full border-2 border-crimson object-cover"
-              />
-              <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-crimson rounded-full border-2 border-background animate-pulse" />
+        {!isFocusMode && (
+          <div className="absolute top-0 left-0 right-0 p-4 flex items-center justify-between z-10">
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <img 
+                  src={live.avatar} 
+                  alt={live.streamerName}
+                  className="w-12 h-12 rounded-full border-2 border-crimson object-cover"
+                />
+                <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-crimson rounded-full border-2 border-background animate-pulse" />
+              </div>
+              <div>
+                <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
+                <p className="text-sm text-muted-foreground">{live.title}</p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
-              <p className="text-sm text-muted-foreground">{live.title}</p>
+            <div className="flex items-center gap-2 bg-background/40 backdrop-blur-sm rounded-full px-3 py-1.5">
+              <Eye className="w-4 h-4 text-crimson" />
+              <span className="text-sm font-medium">{live.viewers.toLocaleString()}</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 bg-background/40 backdrop-blur-sm rounded-full px-3 py-1.5">
-            <Eye className="w-4 h-4 text-crimson" />
-            <span className="text-sm font-medium">{live.viewers.toLocaleString()}</span>
-          </div>
-        </div>
+        )}
 
         {/* Tags */}
-        <div className="absolute top-20 left-0 right-0 px-4 flex gap-2 overflow-x-auto hide-scrollbar">
-          {live.tags.map((tag) => (
-            <span 
-              key={tag}
-              className="shrink-0 px-3 py-1 rounded-full bg-plum/60 backdrop-blur-sm text-xs font-medium text-gold-soft border border-gold/20"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
+        {!isFocusMode && (
+          <div className="absolute top-20 left-0 right-0 px-4 flex gap-2 overflow-x-auto hide-scrollbar">
+            {live.tags.map((tag) => (
+              <span 
+                key={tag}
+                className="shrink-0 px-3 py-1 rounded-full bg-plum/60 backdrop-blur-sm text-xs font-medium text-gold-soft border border-gold/20"
+              >
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Right Side Actions */}
         <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6 z-10 lg:bottom-20">
-          <ReactionButton
-            icon={Heart}
-            count={Math.floor(Math.random() * 1000) + 100}
-            isActive={isLiked}
-            onClick={() => setIsLiked(!isLiked)}
-            activeColor="text-crimson-glow"
-          />
-          <ReactionButton
-            icon={MessageCircle}
-            count={Math.floor(Math.random() * 500) + 50}
-            onClick={onToggleFocus}
-          />
+          {!isFocusMode && (
+            <>
+              <ReactionButton
+                icon={Heart}
+                count={Math.floor(Math.random() * 1000) + 100}
+                isActive={isLiked}
+                onClick={() => setIsLiked(!isLiked)}
+                activeColor="text-crimson-glow"
+              />
+              <ReactionButton
+                icon={MessageCircle}
+                count={Math.floor(Math.random() * 500) + 50}
+                onClick={onToggleFocus}
+              />
+            </>
+          )}
           <ReactionButton
             icon={Share2}
             onClick={() => {}}
           />
-          <button 
-            onClick={() => setIsMuted(!isMuted)}
-            className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
-          >
-            {isMuted ? (
-              <VolumeX className="w-6 h-6" />
-            ) : (
-              <Volume2 className="w-6 h-6 text-gold" />
-            )}
-          </button>
+          {!isFocusMode && (
+            <button 
+              onClick={() => setIsMuted(!isMuted)}
+              className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
+            >
+              {isMuted ? (
+                <VolumeX className="w-6 h-6" />
+              ) : (
+                <Volume2 className="w-6 h-6 text-gold" />
+              )}
+            </button>
+          )}
         </div>
 
         {/* Chat Overlay - Mobile only */}
