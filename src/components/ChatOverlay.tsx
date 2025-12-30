@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Send } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +28,22 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
   const [inputValue, setInputValue] = useState("");
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const { user } = useAuth();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom for desktop variant
+  const scrollToBottom = () => {
+    if (variant === "desktop" && messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
+  // Scroll to bottom when messages change (desktop only)
+  useEffect(() => {
+    if (variant === "desktop") {
+      scrollToBottom();
+    }
+  }, [messages, variant]);
 
   useEffect(() => {
     if (!isActive) return;
@@ -157,7 +173,10 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div 
+            ref={messagesContainerRef}
+            className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0"
+          >
             {messages.map((msg, index) => (
               <div
                 key={msg.id}
@@ -172,6 +191,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
                 </div>
               </div>
             ))}
+            <div ref={messagesEndRef} />
           </div>
 
           {/* Input */}
