@@ -126,16 +126,20 @@ const Index = () => {
             <button
               onClick={() => setIsFocusMode(!isFocusMode)}
               className={cn(
-                "p-2 sm:p-2.5 lg:p-3 rounded-full backdrop-blur-sm border transition-all duration-300",
+                "rounded-full transition-all duration-300",
+                // Mobile/tablet: simple border only
+                "p-2 sm:p-2.5 border border-border/50",
+                // Desktop: with background
+                "lg:p-3 lg:backdrop-blur-sm",
                 isFocusMode 
-                  ? "bg-crimson/20 border-crimson/50 glow-crimson" 
-                  : "bg-background/40 border-border/50 hover:bg-background/60"
+                  ? "border-crimson/50 lg:bg-crimson/20 lg:glow-crimson" 
+                  : "lg:bg-background/40 hover:lg:bg-background/60"
               )}
             >
               {isFocusMode ? (
                 <EyeOff className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-crimson" />
               ) : (
-                <Eye className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5" />
+                <Eye className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-muted-foreground" />
               )}
             </button>
           </div>
