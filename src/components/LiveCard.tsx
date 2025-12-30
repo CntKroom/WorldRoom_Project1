@@ -190,35 +190,30 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
 
       {/* Desktop Right Panel - Profile, Info, Tags in black area */}
       {!isFocusMode && (
-        <div className="hidden lg:flex absolute right-[calc(50%-45vh+1rem)] xl:right-[calc(50%-45vh)] top-4 flex-col items-end gap-4 z-10 translate-x-full pl-6">
-          {/* Profile & Info */}
-          <div className="flex flex-col items-end gap-3">
+        <div className="hidden lg:flex absolute right-[calc(50%-45vh+1rem)] xl:right-[calc(50%-45vh)] top-4 flex-col items-start gap-3 z-10 translate-x-full pl-6">
+          {/* Profile row: avatar + name/title */}
+          <div className="flex items-center gap-3">
             <button 
               onClick={(e) => {
                 e.stopPropagation();
                 navigate('/profile');
               }}
-              className="relative cursor-pointer transition-transform hover:scale-105"
+              className="relative cursor-pointer transition-transform hover:scale-105 shrink-0"
             >
               <img 
                 src={live.avatar} 
                 alt={live.streamerName}
-                className="w-14 h-14 rounded-full border-2 border-crimson object-cover"
+                className="w-12 h-12 rounded-full border-2 border-crimson object-cover"
               />
             </button>
-            <div className="text-right">
-              <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
+            <div>
+              <h3 className="font-serif text-base font-medium">{live.streamerName}</h3>
               <p className="text-sm text-muted-foreground">{live.title}</p>
-            </div>
-            {/* Viewers */}
-            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-              <Eye className="w-4 h-4 text-crimson" />
-              {live.viewers.toLocaleString()}
             </div>
           </div>
 
-          {/* Tags - vertical on desktop */}
-          <div className="flex flex-col items-end gap-2 max-h-40 overflow-y-auto hide-scrollbar">
+          {/* Tags - horizontal wrap */}
+          <div className="flex flex-wrap gap-2 max-w-48">
             {live.tags.map((tag) => (
               <span 
                 key={tag}
@@ -227,6 +222,12 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
                 #{tag}
               </span>
             ))}
+          </div>
+
+          {/* Viewers with eye icon stacked */}
+          <div className="flex flex-col items-center gap-1 text-muted-foreground">
+            <Eye className="w-5 h-5 text-crimson" />
+            <span className="text-xs">{live.viewers.toLocaleString()}</span>
           </div>
         </div>
       )}
