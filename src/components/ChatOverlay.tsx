@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Send } from "lucide-react";
+import { Send, Eye } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import AuthPromptDialog from "./AuthPromptDialog";
@@ -15,9 +15,10 @@ interface ChatOverlayProps {
   isActive: boolean;
   variant?: "mobile" | "desktop";
   liveId?: string;
+  viewers?: number;
 }
 
-const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatOverlayProps) => {
+const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers }: ChatOverlayProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
@@ -157,9 +158,15 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
       <>
         <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
         <div className="h-full w-full flex flex-col bg-background/80 backdrop-blur-md border-l border-border/30">
-          {/* Header - compact */}
-          <div className="px-4 py-2 border-b border-border/30">
+          {/* Header - compact with viewers count */}
+          <div className="px-4 py-2 border-b border-border/30 flex items-center justify-between">
             <h2 className="font-serif text-lg font-medium text-gold-soft">Chat en direct</h2>
+            {viewers !== undefined && (
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-background/40 border border-border/30">
+                <Eye className="w-3.5 h-3.5 text-crimson" />
+                <span className="text-xs text-foreground/80">{viewers.toLocaleString()}</span>
+              </div>
+            )}
           </div>
 
           {/* Messages */}
