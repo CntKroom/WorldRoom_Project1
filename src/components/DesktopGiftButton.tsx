@@ -154,7 +154,7 @@ const DesktopGiftButton = ({
                 onMuteToggle();
               }}
               className={cn(
-                "absolute flex items-center justify-center",
+                "absolute flex items-center justify-center z-10",
                 "transition-all duration-200 ease-out",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-1 focus-visible:ring-offset-background",
                 "cursor-pointer",
