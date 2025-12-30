@@ -223,16 +223,21 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
               ref={messagesContainerRef}
               onScroll={handleScroll}
               className="absolute inset-0 overflow-y-auto p-4 space-y-3 scrollbar-styled"
+              style={{ direction: 'rtl' }}
             >
-              {messages.length === 0 ? (
-                <div className="flex items-center justify-center h-full">
-                  <p className="text-sm text-muted-foreground/50 italic">Aucun message pour le moment</p>
-                </div>
-              ) : (
-                messages.map((msg) => (
-                  <MessageItem key={msg.id} msg={msg} isDesktop />
-                ))
-              )}
+              <div style={{ direction: 'ltr' }}>
+                {messages.length === 0 ? (
+                  <div className="flex items-center justify-center h-full">
+                    <p className="text-sm text-muted-foreground/50 italic">Aucun message pour le moment</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {messages.map((msg) => (
+                      <MessageItem key={msg.id} msg={msg} isDesktop />
+                    ))}
+                  </div>
+                )}
+              </div>
               <div ref={messagesEndRef} />
             </div>
 
