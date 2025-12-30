@@ -51,7 +51,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
       </nav>
 
       {/* Desktop Right Side Stacked Nav */}
-      <nav className="hidden lg:flex fixed right-4 bottom-4 z-50 flex-col gap-2 bg-background/80 backdrop-blur-lg border border-border/50 rounded-2xl p-3">
+      <nav className="hidden lg:flex fixed right-4 top-1/2 -translate-y-1/2 z-50 flex-col gap-2 bg-background/80 backdrop-blur-lg border border-border/50 rounded-2xl p-3">
         {navItems.map((item, index) => {
           const isActive = item.path ? location.pathname === item.path : false;
           return (
