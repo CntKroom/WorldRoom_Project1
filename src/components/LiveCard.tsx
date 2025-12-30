@@ -182,18 +182,6 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
           >
             <ArrowLeftRight className="w-5 h-5 text-muted-foreground" />
           </button>
-          {/* Send Button - Only when inverted */}
-          {isLayoutInverted && (
-            <button 
-              onClick={(e) => {
-                e.stopPropagation();
-                chatOverlayRef.current?.handleSend();
-              }}
-              className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson active:scale-90"
-            >
-              <Send className="w-5 h-5" />
-            </button>
-          )}
           <button 
             onClick={(e) => {
               e.stopPropagation();
@@ -217,6 +205,21 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
             )}
           </button>
         </div>
+
+        {/* Send Button - Fixed position next to input bar when inverted */}
+        {isLayoutInverted && (
+          <div className="absolute bottom-20 left-4 z-20 lg:hidden transition-all duration-300">
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                chatOverlayRef.current?.handleSend();
+              }}
+              className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson active:scale-90"
+            >
+              <Send className="w-5 h-5" />
+            </button>
+          </div>
+        )}
 
 
         {/* Chat Overlay - Mobile only, only render when active */}
