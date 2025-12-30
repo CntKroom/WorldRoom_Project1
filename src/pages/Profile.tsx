@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Settings, Bell, Shield, Heart, Users, Play, Calendar, Star, Sparkles, Camera, Edit3 } from "lucide-react";
+import { ArrowLeft, Shield, Calendar, Edit3, Play, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router-dom";
 import CreatorStats from "@/components/profile/CreatorStats";
