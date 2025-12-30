@@ -217,9 +217,41 @@
   /* Scrollbar on left side */
   .scrollbar-left {
     direction: rtl;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--crimson)) hsl(var(--plum) / 0.3);
   }
   
   .scrollbar-left > * {
     direction: ltr;
+  }
+
+  /* Custom scrollbar styling for Webkit browsers */
+  .scrollbar-left::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollbar-left::-webkit-scrollbar-track {
+    background: hsl(var(--plum) / 0.3);
+    border-radius: 3px;
+  }
+
+  .scrollbar-left::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      180deg,
+      hsl(var(--crimson)) 0%,
+      hsl(var(--crimson-glow)) 50%,
+      hsl(var(--crimson)) 100%
+    );
+    border-radius: 3px;
+    transition: background 0.3s ease;
+  }
+
+  .scrollbar-left::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(
+      180deg,
+      hsl(var(--crimson-glow)) 0%,
+      hsl(var(--rose)) 50%,
+      hsl(var(--crimson-glow)) 100%
+    );
   }
 }
