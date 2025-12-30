@@ -40,7 +40,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
                 isActive ? "text-crimson" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <item.icon className="w-6 h-6" />
+              <item.icon className={cn("w-6 h-6", isActive && "glow-crimson-icon")} />
               <span className="text-xs">{item.label}</span>
             </button>
           );
