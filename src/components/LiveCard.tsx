@@ -14,20 +14,26 @@ interface LiveCardProps {
   live: Live;
   isActive: boolean;
   isFocusMode: boolean;
+  isLayoutInverted?: boolean;
+  onLayoutInvertedChange?: (inverted: boolean) => void;
 }
 
-const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
+const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayoutInverted, onLayoutInvertedChange }: LiveCardProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isMuted, setIsMuted] = useState(true);
   const [isLiked, setIsLiked] = useState(false);
   const [showReaction, setShowReaction] = useState(false);
   const [showOverlay, setShowOverlay] = useState(true);
-  const [isLayoutInverted, setIsLayoutInverted] = useState(false);
+  const [internalLayoutInverted, setInternalLayoutInverted] = useState(false);
   const [showDonationPopover, setShowDonationPopover] = useState(false);
   const [chatInputValue, setChatInputValue] = useState("");
   const chatOverlayRef = useRef<ChatOverlayRef>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Use external state if provided, otherwise use internal
+  const isLayoutInverted = externalLayoutInverted !== undefined ? externalLayoutInverted : internalLayoutInverted;
+  const setIsLayoutInverted = onLayoutInvertedChange || setInternalLayoutInverted;
 
   const handleSendCoin = () => {
     if (!user) {
