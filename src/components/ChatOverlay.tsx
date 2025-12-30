@@ -295,24 +295,36 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
         <div 
           className="space-y-2 mb-4 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar"
         >
-          {messages.map((msg, index) => (
-            <div
-              key={msg.id}
-              className="animate-fade-in-up"
-              style={{
-                animationDelay: `${index * 80}ms`,
-              }}
-            >
-              <div className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[85%]">
-                <span className="text-[11px] font-medium text-gold-soft block">
-                  {msg.username}
-                </span>
-                <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
-                  {msg.message}
-                </p>
+          {messages.map((msg, index) => {
+            // Progressive opacity: older = more transparent, newest = fully visible
+            const totalMessages = messages.length;
+            const position = index + 1;
+            // Calculate opacity: from 0.35 (oldest) to 1 (newest)
+            const minOpacity = 0.35;
+            const opacity = totalMessages <= 1 
+              ? 1 
+              : minOpacity + ((position / totalMessages) * (1 - minOpacity));
+
+            return (
+              <div
+                key={msg.id}
+                className="animate-fade-in-up transition-opacity duration-300"
+                style={{
+                  animationDelay: `${index * 80}ms`,
+                  opacity,
+                }}
+              >
+                <div className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[85%]">
+                  <span className="text-[11px] font-medium text-gold-soft block">
+                    {msg.username}
+                  </span>
+                  <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
+                    {msg.message}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Input - interactive */}
