@@ -5,11 +5,12 @@ import { toast } from "@/hooks/use-toast";
 
 interface DesktopDonationBarProps {
   onSendCoins?: (amount: number) => void;
+  userBalance?: number;
 }
 
-const PRESET_AMOUNTS = [5, 10, 50];
+const PRESET_AMOUNTS = [5, 10, 20, 50, 100, 500];
 
-const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
+const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonationBarProps) => {
   const [amount, setAmount] = useState<number>(5);
   const [customValue, setCustomValue] = useState<string>("");
   const [isCustomMode, setIsCustomMode] = useState(false);
@@ -36,6 +37,7 @@ const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
     const numValue = parseInt(value, 10);
     if (!isNaN(numValue) && numValue >= 1) {
       setAmount(numValue);
+      setIsCustomMode(true);
     } else if (value === "") {
       setAmount(0);
     }
@@ -50,6 +52,15 @@ const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
       toast({
         title: "Montant invalide",
         description: "Le montant minimum est de 1 coin.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (amount > userBalance) {
+      toast({
+        title: "Solde insuffisant",
+        description: `Vous n'avez que ${userBalance} coins disponibles.`,
         variant: "destructive",
       });
       return;
@@ -77,12 +88,12 @@ const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
     }, 1500);
   };
 
-  const isValidAmount = amount >= 1;
+  const isValidAmount = amount >= 1 && amount <= userBalance;
 
   return (
     <div 
       className={cn(
-        "flex items-center gap-3 p-3 rounded-2xl",
+        "flex flex-col gap-3 p-4 rounded-2xl",
         "bg-gradient-to-br from-background/95 via-background/90 to-background/85",
         "backdrop-blur-md border border-gold/30",
         "shadow-lg shadow-gold/10",
@@ -90,14 +101,14 @@ const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
         showSuccess && "border-gold/60 shadow-gold/25"
       )}
     >
-      {/* Preset Buttons */}
+      {/* Preset Buttons Row */}
       <div className="flex items-center gap-2">
         {PRESET_AMOUNTS.map((preset) => (
           <button
             key={preset}
             onClick={() => handlePresetClick(preset)}
             className={cn(
-              "px-3 py-2 rounded-xl font-medium text-sm",
+              "px-3 py-2 rounded-xl font-medium text-sm min-w-[44px]",
               "transition-all duration-200 ease-out",
               "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
               "cursor-pointer",
@@ -111,83 +122,73 @@ const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
         ))}
       </div>
 
-      {/* Separator */}
-      <div className="w-px h-8 bg-border/50" />
+      {/* Bottom Row: Input, Balance, Send */}
+      <div className="flex items-center gap-3">
+        {/* Custom Input */}
+        <div className="relative flex-1">
+          <input
+            ref={inputRef}
+            type="text"
+            inputMode="numeric"
+            placeholder="Montant personnalisé..."
+            value={isCustomMode ? customValue : ""}
+            onChange={handleCustomChange}
+            onFocus={handleCustomFocus}
+            className={cn(
+              "w-full px-4 py-2.5 rounded-xl text-sm font-medium",
+              "bg-background/60 border transition-all duration-200",
+              "placeholder:text-muted-foreground/50",
+              "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
+              isCustomMode && customValue
+                ? "border-gold/60 text-foreground"
+                : "border-border/50 text-muted-foreground focus:border-gold/40"
+            )}
+          />
+        </div>
 
-      {/* Custom Input */}
-      <div className="relative">
-        <input
-          ref={inputRef}
-          type="text"
-          inputMode="numeric"
-          placeholder="..."
-          value={isCustomMode ? customValue : ""}
-          onChange={handleCustomChange}
-          onFocus={handleCustomFocus}
+        {/* Balance Display */}
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-background/40 border border-border/30">
+          <Coins className="w-4 h-4 text-gold" />
+          <span className="font-medium text-sm text-muted-foreground">
+            {userBalance.toLocaleString()}
+          </span>
+        </div>
+
+        {/* Send Button */}
+        <button
+          onClick={handleSend}
+          disabled={!isValidAmount || isSending}
           className={cn(
-            "w-16 px-3 py-2 rounded-xl text-sm font-medium text-center",
-            "bg-background/60 border transition-all duration-200",
-            "placeholder:text-muted-foreground/50",
+            "relative flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl",
+            "font-medium text-sm text-white",
+            "transition-all duration-300 ease-out",
             "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
-            isCustomMode && customValue
-              ? "border-gold/60 text-foreground"
-              : "border-border/50 text-muted-foreground focus:border-gold/40"
+            "cursor-pointer",
+            isValidAmount && !isSending
+              ? "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90 hover:shadow-lg hover:shadow-gold/30 active:scale-95"
+              : "bg-muted/50 text-muted-foreground cursor-not-allowed",
+            isSending && "animate-pulse",
+            showSuccess && "bg-gradient-to-br from-gold via-gold-soft to-gold shadow-lg shadow-gold/40"
           )}
-        />
+        >
+          {showSuccess ? (
+            <>
+              <Sparkles className="w-4 h-4 animate-pulse" />
+              <span>Envoyé !</span>
+            </>
+          ) : isSending ? (
+            <>
+              <Coins className="w-4 h-4 animate-spin" />
+              <span>Envoi...</span>
+            </>
+          ) : (
+            <>
+              <Send className="w-4 h-4" />
+              <span>{amount}</span>
+            </>
+          )}
+        </button>
       </div>
-
-      {/* Separator */}
-      <div className="w-px h-8 bg-border/50" />
-
-      {/* Total Display */}
-      <div className="flex items-center gap-2 px-3">
-        <Coins className={cn(
-          "w-5 h-5 transition-colors duration-300",
-          isValidAmount ? "text-gold" : "text-muted-foreground"
-        )} />
-        <span className={cn(
-          "font-serif text-xl font-semibold transition-all duration-300",
-          isValidAmount ? "text-foreground" : "text-muted-foreground",
-          showSuccess && "text-gold"
-        )}>
-          {amount}
-        </span>
-      </div>
-
-      {/* Send Button */}
-      <button
-        onClick={handleSend}
-        disabled={!isValidAmount || isSending}
-        className={cn(
-          "relative flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl",
-          "font-medium text-sm text-white",
-          "transition-all duration-300 ease-out",
-          "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
-          "cursor-pointer",
-          isValidAmount && !isSending
-            ? "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90 hover:shadow-lg hover:shadow-gold/30 active:scale-95"
-            : "bg-muted/50 text-muted-foreground cursor-not-allowed",
-          isSending && "animate-pulse",
-          showSuccess && "bg-gradient-to-br from-gold via-gold-soft to-gold shadow-lg shadow-gold/40"
-        )}
-      >
-        {showSuccess ? (
-          <>
-            <Sparkles className="w-4 h-4 animate-pulse" />
-            <span>Envoyé !</span>
-          </>
-        ) : isSending ? (
-          <>
-            <Coins className="w-4 h-4 animate-spin" />
-            <span>Envoi...</span>
-          </>
-        ) : (
-          <>
-            <Send className="w-4 h-4" />
-            <span>Envoyer</span>
-          </>
-        )}
-      </button>
     </div>
   );
 };
