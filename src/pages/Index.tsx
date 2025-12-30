@@ -6,6 +6,7 @@ import LiveCard from "@/components/LiveCard";
 import FocusModeToggle from "@/components/FocusModeToggle";
 import DesktopGiftButton from "@/components/DesktopGiftButton";
 import DesktopDonationBar from "@/components/DesktopDonationBar";
+import FlyingCoins from "@/components/FlyingCoins";
 import { cn } from "@/lib/utils";
 
 import BottomNav from "@/components/BottomNav";
@@ -16,6 +17,7 @@ const Index = () => {
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [flyingCoinsAmount, setFlyingCoinsAmount] = useState<number | null>(null);
   
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [isAgeVerified, setIsAgeVerified] = useState(() => {
@@ -163,9 +165,18 @@ const Index = () => {
             <DesktopDonationBar 
               onSendCoins={(amount) => {
                 console.log(`Sending ${amount} coins`);
+                setFlyingCoinsAmount(amount);
               }}
             />
           </div>
+        )}
+
+        {/* Flying Coins Animation */}
+        {flyingCoinsAmount !== null && (
+          <FlyingCoins 
+            amount={flyingCoinsAmount} 
+            onComplete={() => setFlyingCoinsAmount(null)}
+          />
         )}
 
         {/* Desktop Gift Button - Single instance for all lives */}
