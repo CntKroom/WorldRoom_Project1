@@ -122,7 +122,7 @@ const Index = () => {
         {/* Lives Container */}
         <div 
           ref={containerRef}
-          className="h-full overflow-y-auto snap-mandatory hide-scrollbar"
+          className="h-full overflow-y-auto snap-mandatory hide-scrollbar lg:snap-none lg:overflow-hidden"
         >
           {mockLives.map((live, index) => (
             <LiveCard
