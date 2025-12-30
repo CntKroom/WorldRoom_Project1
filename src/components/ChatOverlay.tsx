@@ -320,11 +320,39 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   return (
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
-      <div className="absolute bottom-32 left-4 right-20 z-10 lg:hidden flex flex-col pointer-events-none">
-        {/* Messages - extended height down to mute button level */}
+      
+      {/* Input bar - fixed above nav bar */}
+      <div className="fixed bottom-16 left-4 right-4 z-20 lg:hidden pointer-events-auto">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 relative">
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+              placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
+              className="w-full bg-background/40 backdrop-blur-sm border border-border/50 rounded-full px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
+            />
+          </div>
+          <button
+            onClick={handleSend}
+            className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+          >
+            <Send className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Messages - above input bar */}
+      <div className="fixed bottom-32 left-4 right-20 z-10 lg:hidden pointer-events-none">
         <div 
           className={cn(
-            "space-y-2 mb-4 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar transition-opacity duration-500",
+            "space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar transition-opacity duration-500",
             mobileCommentsVisible ? "opacity-100" : "opacity-0"
           )}
           onScroll={handleMobileScroll}
@@ -360,31 +388,6 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
               </div>
             );
           })}
-        </div>
-
-        {/* Input - interactive */}
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <div className="flex-1 relative">
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleSend();
-                }
-              }}
-              placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
-              className="w-full bg-background/40 backdrop-blur-sm border border-border/50 rounded-full px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
-            />
-          </div>
-          <button
-            onClick={handleSend}
-            className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
-          >
-            <Send className="w-5 h-5" />
-          </button>
         </div>
       </div>
     </>
