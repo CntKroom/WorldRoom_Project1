@@ -394,38 +394,22 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
           onScroll={handleMobileScroll}
           onTouchStart={handleMobileScroll}
         >
-          {messages.map((msg, index) => {
-            // Progressive opacity: oldest = 20%, newest = 100%
-            const totalMessages = messages.length;
-            const minOpacity = 0.2;
-            // Last message (index = totalMessages - 1) gets opacity 1
-            // First message (index = 0) gets minOpacity
-            const opacity = totalMessages <= 1 
-              ? 1 
-              : minOpacity + ((index / (totalMessages - 1)) * (1 - minOpacity));
-
-            return (
-              <div
-                key={msg.id}
-                className="animate-fade-in-up"
-                style={{
-                  animationDelay: `${index * 80}ms`,
-                }}
-              >
-                <div
-                  className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] transition-opacity duration-300"
-                  style={{ opacity }}
-                >
-                  <span className="text-[11px] font-medium text-gold-soft block">
-                    {msg.username}
-                  </span>
-                  <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
-                    {msg.message}
-                  </p>
-                </div>
+          {messages.map((msg, index) => (
+            <div
+              key={msg.id}
+              className="animate-fade-in-up"
+              style={{ animationDelay: `${index * 80}ms` }}
+            >
+              <div className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
+                <span className="text-[11px] font-medium text-gold-soft block">
+                  {msg.username}
+                </span>
+                <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
+                  {msg.message}
+                </p>
               </div>
-            );
-          })}
+            </div>
+          ))}
           <div ref={messagesEndRef} />
         </div>
       </div>
