@@ -36,16 +36,11 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
               key={index}
               onClick={() => handleClick(item)}
               className={cn(
-                "flex flex-col items-center gap-1 transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none",
+                "flex flex-col items-center gap-1 transition-all duration-200 select-none bg-transparent outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 active:bg-transparent [-webkit-tap-highlight-color:transparent]",
                 isActive ? "text-crimson" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <item.icon 
-                className={cn(
-                  "w-6 h-6",
-                  isActive && "glow-crimson"
-                )} 
-              />
+              <item.icon className="w-6 h-6" />
               <span className="text-xs">{item.label}</span>
             </button>
           );
