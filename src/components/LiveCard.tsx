@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Heart, MessageCircle, Coins, Eye, Volume2, VolumeX } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ interface LiveCardProps {
 }
 
 const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps) => {
+  const navigate = useNavigate();
   const [isMuted, setIsMuted] = useState(true);
   const [isLiked, setIsLiked] = useState(false);
   const [showReaction, setShowReaction] = useState(false);
@@ -65,14 +67,16 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
         {!isFocusMode && (
           <div className="absolute top-0 left-0 right-16 p-4 flex items-center justify-between z-10">
             <div className="flex items-center gap-3">
-              <div className="relative">
+              <button 
+                onClick={() => navigate('/profile')}
+                className="relative cursor-pointer transition-transform hover:scale-105"
+              >
                 <img 
                   src={live.avatar} 
                   alt={live.streamerName}
                   className="w-12 h-12 rounded-full border-2 border-crimson object-cover"
                 />
-                <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-crimson rounded-full border-2 border-background animate-pulse" />
-              </div>
+              </button>
               <div>
                 <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
                 <div className="flex items-center gap-2">
