@@ -292,15 +292,19 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
       <div className="absolute bottom-20 left-4 right-4 z-10 lg:hidden flex flex-col pointer-events-none">
-        {/* Messages - display only, no pointer events */}
-        <div className="space-y-2 mb-4 pr-16 max-h-40 overflow-hidden">
-          {messages.slice(-5).map((msg, index) => (
+        {/* Messages - scrollable independently */}
+        <div 
+          className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto overscroll-contain touch-pan-y"
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+        >
+          {messages.map((msg, index) => (
             <div
               key={msg.id}
               className="animate-fade-in-up"
               style={{
                 animationDelay: `${index * 80}ms`,
-                opacity: 0.7 + index * 0.075,
               }}
             >
               <div className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[85%]">
