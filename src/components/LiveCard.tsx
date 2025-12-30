@@ -87,38 +87,9 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           </div>
         )}
 
-        {/* Tags */}
-        {!isFocusMode && (
-          <div className="absolute top-20 left-0 right-0 px-4 flex gap-2 overflow-x-auto hide-scrollbar">
-            {live.tags.map((tag) => (
-              <span 
-                key={tag}
-                className="shrink-0 px-3 py-1 rounded-full bg-plum/60 backdrop-blur-sm text-xs font-medium text-gold-soft border border-gold/20"
-              >
-                #{tag}
-              </span>
-            ))}
-          </div>
-        )}
 
         {/* Right Side Actions */}
         <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6 z-10 lg:bottom-20">
-          {!isFocusMode && (
-            <>
-              <ReactionButton
-                icon={Heart}
-                count={Math.floor(Math.random() * 1000) + 100}
-                isActive={isLiked}
-                onClick={() => setIsLiked(!isLiked)}
-                activeColor="text-crimson-glow"
-              />
-              <ReactionButton
-                icon={MessageCircle}
-                count={Math.floor(Math.random() * 500) + 50}
-                onClick={onToggleFocus}
-              />
-            </>
-          )}
           <ReactionButton
             icon={Coins}
             onClick={() => {}}
