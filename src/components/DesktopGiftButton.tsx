@@ -20,16 +20,16 @@ const DesktopGiftButton = ({
   onSendGift,
   disabled = false,
 }: DesktopGiftButtonProps) => {
-  // Dimensions - Le bouton mute prolonge les bords pour former un grand rectangle
+  // Dimensions
   const mainWidth = 380;
   const mainHeight = 240;
   const muteSize = 80;
   const borderRadius = 32;
   const innerRadius = 24;
-
-  // Hauteur totale = mainHeight (le mute est inclus dans cette hauteur)
-  // Le bouton coin occupe la partie haute, le mute la partie basse gauche
   const coinHeight = mainHeight - muteSize;
+
+  // Unique ID for clipPath
+  const clipId = "coin-button-clip";
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -37,7 +37,32 @@ const DesktopGiftButton = ({
         className="relative"
         style={{ width: mainWidth, height: mainHeight }}
       >
-        {/* Main Coin Button - occupe le haut et descend à droite */}
+        {/* SVG pour le clipPath avec courbe de Bézier */}
+        <svg width="0" height="0" className="absolute">
+          <defs>
+            <clipPath id={clipId}>
+              {/* Forme en L inversé avec courbe de Bézier à l'angle interne */}
+              <path d={`
+                M ${borderRadius} 0
+                L ${mainWidth - borderRadius} 0
+                Q ${mainWidth} 0 ${mainWidth} ${borderRadius}
+                L ${mainWidth} ${mainHeight - borderRadius}
+                Q ${mainWidth} ${mainHeight} ${mainWidth - borderRadius} ${mainHeight}
+                L ${muteSize + borderRadius} ${mainHeight}
+                Q ${muteSize} ${mainHeight} ${muteSize} ${mainHeight - borderRadius}
+                L ${muteSize} ${coinHeight + innerRadius}
+                Q ${muteSize} ${coinHeight} ${muteSize - innerRadius} ${coinHeight}
+                L ${borderRadius} ${coinHeight}
+                Q 0 ${coinHeight} 0 ${coinHeight - borderRadius}
+                L 0 ${borderRadius}
+                Q 0 0 ${borderRadius} 0
+                Z
+              `} />
+            </clipPath>
+          </defs>
+        </svg>
+
+        {/* Main Coin Button avec clipPath SVG */}
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -46,32 +71,21 @@ const DesktopGiftButton = ({
               className={cn(
                 "absolute flex items-center justify-center",
                 "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90",
-                "border-2 border-gold/40",
                 "shadow-2xl shadow-gold/25",
                 "transition-all duration-300 ease-out",
                 "focus:outline-none focus-visible:ring-4 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 "cursor-pointer",
                 !disabled && [
                   "hover:shadow-[0_0_60px_rgba(212,175,55,0.4)]",
-                  "hover:border-gold/60",
                 ],
                 disabled && "opacity-50 cursor-not-allowed"
               )}
               style={{
                 top: 0,
                 left: 0,
-                right: 0,
+                width: mainWidth,
                 height: mainHeight,
-                // Forme en L inversé : tout le rectangle SAUF le coin bas gauche
-                clipPath: `polygon(
-                  0 0,
-                  100% 0,
-                  100% 100%,
-                  ${muteSize}px 100%,
-                  ${muteSize}px ${coinHeight}px,
-                  0 ${coinHeight}px
-                )`,
-                borderRadius: `${borderRadius}px ${borderRadius}px ${borderRadius}px 0`,
+                clipPath: `url(#${clipId})`,
               }}
             >
               {/* Glow effect layer */}
@@ -82,7 +96,7 @@ const DesktopGiftButton = ({
                 )}
               />
 
-              {/* Icon container - centré dans la zone visible */}
+              {/* Icon container */}
               <div 
                 className="relative flex items-center justify-center"
                 style={{ 
@@ -92,7 +106,6 @@ const DesktopGiftButton = ({
               >
                 <div className="relative">
                   <Coins className="w-24 h-24 text-white drop-shadow-lg" />
-                  {/* Sparkle effects */}
                   <div className="absolute -top-3 -right-3 w-6 h-6 bg-white rounded-full opacity-90 animate-pulse" />
                   <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-white/80 rounded-full opacity-70 animate-pulse" style={{ animationDelay: '300ms' }} />
                 </div>
@@ -107,7 +120,36 @@ const DesktopGiftButton = ({
           </TooltipContent>
         </Tooltip>
 
-        {/* Mute Button - prolonge les bords gauche et bas du rectangle global */}
+        {/* Contour SVG continu pour le bouton Coin */}
+        <svg 
+          className="absolute pointer-events-none"
+          style={{ top: 0, left: 0, width: mainWidth, height: mainHeight }}
+          viewBox={`0 0 ${mainWidth} ${mainHeight}`}
+        >
+          <path 
+            d={`
+              M ${borderRadius} 0
+              L ${mainWidth - borderRadius} 0
+              Q ${mainWidth} 0 ${mainWidth} ${borderRadius}
+              L ${mainWidth} ${mainHeight - borderRadius}
+              Q ${mainWidth} ${mainHeight} ${mainWidth - borderRadius} ${mainHeight}
+              L ${muteSize + borderRadius} ${mainHeight}
+              Q ${muteSize} ${mainHeight} ${muteSize} ${mainHeight - borderRadius}
+              L ${muteSize} ${coinHeight + innerRadius}
+              Q ${muteSize} ${coinHeight} ${muteSize - innerRadius} ${coinHeight}
+              L ${borderRadius} ${coinHeight}
+              Q 0 ${coinHeight} 0 ${coinHeight - borderRadius}
+              L 0 ${borderRadius}
+              Q 0 0 ${borderRadius} 0
+              Z
+            `}
+            fill="none"
+            stroke="hsl(var(--gold) / 0.4)"
+            strokeWidth="2"
+          />
+        </svg>
+
+        {/* Mute Button */}
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -131,7 +173,6 @@ const DesktopGiftButton = ({
                 height: muteSize,
                 left: 0,
                 bottom: 0,
-                // Coins arrondis: haut-droit arrondi (jonction), bas-gauche arrondi (coin externe)
                 borderRadius: `0 ${innerRadius}px 0 ${borderRadius}px`,
               }}
             >
