@@ -207,9 +207,9 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
   return (
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
-      <div className="absolute bottom-4 left-4 right-20 z-10 lg:hidden">
+      <div className="absolute bottom-20 left-4 right-4 z-10 lg:hidden flex flex-col">
         {/* Messages */}
-        <div className="space-y-2 mb-4">
+        <div className="space-y-2 mb-4 pr-16">
           {messages.slice(-5).map((msg, index) => (
             <div
               key={msg.id}
@@ -229,7 +229,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
           ))}
         </div>
 
-        {/* Input */}
+        {/* Input - below chat */}
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
             <input
