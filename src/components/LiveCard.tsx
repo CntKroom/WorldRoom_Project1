@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, MessageCircle, Share2, Eye, Volume2, VolumeX } from "lucide-react";
+import { Heart, MessageCircle, Coins, Eye, Volume2, VolumeX } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay from "./ChatOverlay";
@@ -120,7 +120,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
             </>
           )}
           <ReactionButton
-            icon={Share2}
+            icon={Coins}
             onClick={() => {}}
           />
           {!isFocusMode && (
