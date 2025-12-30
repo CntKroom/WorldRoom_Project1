@@ -220,8 +220,8 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input */}
-          <div className="p-4 border-t border-border/30">
+          {/* Input - compact */}
+          <div className="px-3 py-2 border-t border-border/30">
             <div className="flex items-center gap-2">
               <input
                 type="text"
@@ -233,19 +233,19 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
                     handleSend();
                   }
                 }}
-                placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
-                className="flex-1 bg-background/60 border border-border/50 rounded-lg px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
+                placeholder={user ? "Écris un message..." : "Connectez-vous..."}
+                className="flex-1 bg-background/60 border border-border/50 rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
               />
               <button
                 onClick={handleSend}
-                className="p-2.5 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+                className="p-2 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
               >
-                <Send className="w-5 h-5" />
+                <Send className="w-4 h-4" />
               </button>
             </div>
             {!user && (
-              <p className="text-xs text-muted-foreground mt-2 text-center">
-                Inscription requise pour envoyer un message
+              <p className="text-xs text-muted-foreground mt-1 text-center">
+                Inscription requise
               </p>
             )}
           </div>
