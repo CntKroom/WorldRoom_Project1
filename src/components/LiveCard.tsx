@@ -159,43 +159,32 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
         </div>
 
         {/* Desktop Right Side Actions only */}
-        <div className="hidden lg:flex absolute right-4 bottom-20 flex-col items-center gap-4 z-10">
-          {!isFocusMode && (
-            <>
-              <ReactionButton
-                icon={Coins}
-                onClick={() => {}}
-              />
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsMuted(!isMuted);
-                }}
-                className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
-              >
-                {isMuted ? (
-                  <VolumeX className="w-6 h-6" />
-                ) : (
-                  <Volume2 className="w-6 h-6 text-gold" />
-                )}
-              </button>
-            </>
-          )}
-          {/* Eye button for focus mode toggle */}
-          <button 
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleFocus();
-            }}
-            className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
-          >
-            <Eye className={cn("w-6 h-6", isFocusMode ? "text-muted-foreground" : "text-gold")} />
-          </button>
-          {/* Viewers count below eye button */}
-          <div className="flex flex-col items-center gap-1 text-muted-foreground">
-            <span className="text-xs">{live.viewers.toLocaleString()}</span>
+        {!isFocusMode && (
+          <div className="hidden lg:flex absolute right-4 bottom-20 flex-col items-center gap-4 z-10">
+            <ReactionButton
+              icon={Coins}
+              onClick={() => {}}
+            />
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMuted(!isMuted);
+              }}
+              className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
+            >
+              {isMuted ? (
+                <VolumeX className="w-6 h-6" />
+              ) : (
+                <Volume2 className="w-6 h-6 text-gold" />
+              )}
+            </button>
+            {/* Viewers count below mute button */}
+            <div className="flex flex-col items-center gap-1 text-muted-foreground">
+              <Eye className="w-5 h-5 text-crimson" />
+              <span className="text-xs">{live.viewers.toLocaleString()}</span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Chat Overlay - Mobile only */}
         {!isFocusMode && <ChatOverlay isActive={isActive} variant="mobile" />}
