@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Coins, Sparkles, Star, Gem } from "lucide-react";
+import { ArrowLeft, Coins, Sparkles, Star, Gem, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +21,10 @@ import {
 import { cn } from "@/lib/utils";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
+import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 
 interface CoinPack {
   id: string;
@@ -90,26 +94,77 @@ const coinPacks: CoinPack[] = [
 
 const Shop = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [selectedPack, setSelectedPack] = useState<CoinPack | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isPurchaseSuccess, setIsPurchaseSuccess] = useState(false);
+  const [isPurchasing, setIsPurchasing] = useState(false);
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
+  const [purchasedCoins, setPurchasedCoins] = useState<number>(0);
 
   const handleBuyClick = (pack: CoinPack) => {
+    if (!user) {
+      toast({
+        title: "Connexion requise",
+        description: "Veuillez vous connecter pour acheter des Koi Coins.",
+        variant: "destructive",
+      });
+      navigate("/auth");
+      return;
+    }
     setSelectedPack(pack);
     setIsConfirmOpen(true);
   };
 
-  const handleConfirmPurchase = () => {
-    setIsConfirmOpen(false);
-    setIsPurchaseSuccess(true);
+  const handleConfirmPurchase = async () => {
+    if (!selectedPack || !user) return;
     
-    // Reset success state after animation
-    setTimeout(() => {
-      setIsPurchaseSuccess(false);
-      setSelectedPack(null);
-    }, 3000);
+    setIsPurchasing(true);
+    
+    try {
+      // Get current balance
+      const { data: profile, error: fetchError } = await supabase
+        .from("profiles")
+        .select("koi_coins")
+        .eq("id", user.id)
+        .maybeSingle();
+      
+      if (fetchError) throw fetchError;
+      
+      const currentBalance = profile?.koi_coins || 0;
+      const newBalance = currentBalance + selectedPack.coins;
+      
+      // Update balance in database
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ koi_coins: newBalance })
+        .eq("id", user.id);
+      
+      if (updateError) throw updateError;
+      
+      // Success - close confirm, show success
+      setPurchasedCoins(selectedPack.coins);
+      setIsConfirmOpen(false);
+      setIsPurchaseSuccess(true);
+      
+      // Reset success state after animation
+      setTimeout(() => {
+        setIsPurchaseSuccess(false);
+        setSelectedPack(null);
+        setPurchasedCoins(0);
+      }, 3000);
+      
+    } catch (error) {
+      console.error("Purchase error:", error);
+      toast({
+        title: "Erreur",
+        description: "L'achat a échoué. Veuillez réessayer.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsPurchasing(false);
+    }
   };
 
   const formatPrice = (price: number) => {
@@ -124,21 +179,34 @@ const Shop = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-lg border-b border-border/50">
-        <div className="max-w-4xl mx-auto px-6 py-4">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate("/")}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <div>
-              <h1 className="text-2xl font-serif text-foreground">Shop</h1>
-              <p className="text-sm text-muted-foreground">
-                Achetez des Koi Coins pour soutenir vos créateurs préférés
-              </p>
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate("/")}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-serif text-foreground">Shop</h1>
+                <p className="text-xs sm:text-sm text-muted-foreground hidden sm:block">
+                  Achetez des Koi Coins pour soutenir vos créateurs préférés
+                </p>
+              </div>
+            </div>
+            
+            {/* Koi Coins Counter - Responsive */}
+            <div className="block sm:hidden">
+              <KoiCoinsCounter variant="minimal" />
+            </div>
+            <div className="hidden sm:block lg:hidden">
+              <KoiCoinsCounter variant="compact" />
+            </div>
+            <div className="hidden lg:block">
+              <KoiCoinsCounter variant="default" />
             </div>
           </div>
         </div>
@@ -284,15 +352,26 @@ const Shop = () => {
               variant="ghost"
               onClick={() => setIsConfirmOpen(false)}
               className="text-muted-foreground"
+              disabled={isPurchasing}
             >
               Annuler
             </Button>
             <Button
               onClick={handleConfirmPurchase}
               className="bg-gold hover:bg-gold/90 text-background glow-gold"
+              disabled={isPurchasing}
             >
-              <Sparkles className="w-4 h-4 mr-2" />
-              Confirmer l'achat
+              {isPurchasing ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Traitement...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Confirmer l'achat
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -302,14 +381,18 @@ const Shop = () => {
       <Dialog open={isPurchaseSuccess} onOpenChange={setIsPurchaseSuccess}>
         <DialogContent className="sm:max-w-md bg-card border-border/50">
           <div className="flex flex-col items-center py-6 text-center">
-            <div className="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center mb-4 animate-pulse-soft">
-              <Coins className="w-8 h-8 text-gold" />
+            <div className="relative w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center mb-4">
+              <Coins className="w-8 h-8 text-gold animate-bounce" />
+              {/* Animated coins effect */}
+              <div className="absolute inset-0 animate-ping">
+                <div className="w-full h-full rounded-full bg-gold/30" />
+              </div>
             </div>
             <h3 className="text-xl font-serif text-foreground mb-2">
               Achat réussi !
             </h3>
             <p className="text-muted-foreground">
-              Vos {selectedPack?.coins.toLocaleString("fr-FR")} Koi Coins ont été ajoutés à votre compte.
+              <span className="text-gold font-semibold">+{purchasedCoins.toLocaleString("fr-FR")}</span> Koi Coins ont été ajoutés à votre compte.
             </p>
           </div>
         </DialogContent>
