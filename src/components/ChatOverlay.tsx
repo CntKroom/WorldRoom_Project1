@@ -290,10 +290,10 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   return (
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
-      <div className="absolute bottom-20 left-4 right-4 z-10 lg:hidden flex flex-col pointer-events-none">
-        {/* Messages - no scrollbar visible */}
+      <div className="absolute bottom-20 left-4 right-20 z-10 lg:hidden flex flex-col pointer-events-none">
+        {/* Messages - extended height to mute button level */}
         <div 
-          className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto hide-scrollbar"
+          className="space-y-2 mb-4 max-h-60 overflow-y-auto pointer-events-auto hide-scrollbar"
         >
           {messages.map((msg, index) => (
             <div
