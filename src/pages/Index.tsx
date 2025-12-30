@@ -44,24 +44,38 @@ const Index = () => {
   // Navigation functions for desktop arrows
   const goToPreviousLive = useCallback(() => {
     if (currentLiveIndex <= 0) return;
-    const container = containerRef.current;
-    if (!container) return;
-    const targetIndex = currentLiveIndex - 1;
-    container.scrollTo({
-      top: targetIndex * window.innerHeight,
-      behavior: "smooth"
-    });
+    
+    // On desktop, just change the index (lives are shown/hidden based on index)
+    // On mobile, scroll to the previous live
+    const isDesktop = window.innerWidth >= 1024;
+    if (isDesktop) {
+      setCurrentLiveIndex(currentLiveIndex - 1);
+    } else {
+      const container = containerRef.current;
+      if (!container) return;
+      container.scrollTo({
+        top: (currentLiveIndex - 1) * window.innerHeight,
+        behavior: "smooth"
+      });
+    }
   }, [currentLiveIndex]);
 
   const goToNextLive = useCallback(() => {
     if (currentLiveIndex >= mockLives.length - 1) return;
-    const container = containerRef.current;
-    if (!container) return;
-    const targetIndex = currentLiveIndex + 1;
-    container.scrollTo({
-      top: targetIndex * window.innerHeight,
-      behavior: "smooth"
-    });
+    
+    // On desktop, just change the index (lives are shown/hidden based on index)
+    // On mobile, scroll to the next live
+    const isDesktop = window.innerWidth >= 1024;
+    if (isDesktop) {
+      setCurrentLiveIndex(currentLiveIndex + 1);
+    } else {
+      const container = containerRef.current;
+      if (!container) return;
+      container.scrollTo({
+        top: (currentLiveIndex + 1) * window.innerHeight,
+        behavior: "smooth"
+      });
+    }
   }, [currentLiveIndex]);
 
   const canGoPrevious = currentLiveIndex > 0;
