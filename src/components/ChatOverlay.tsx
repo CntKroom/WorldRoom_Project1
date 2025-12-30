@@ -390,10 +390,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       <div className="fixed bottom-36 left-4 right-20 z-10 lg:hidden pointer-events-none">
         <div 
           ref={messagesContainerRef}
-          className={cn(
-            "space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar transition-opacity duration-500",
-            mobileCommentsVisible ? "opacity-100" : "opacity-30"
-          )}
+          className="space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar"
           onScroll={handleMobileScroll}
           onTouchStart={handleMobileScroll}
         >
