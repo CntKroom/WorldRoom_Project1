@@ -171,7 +171,7 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
 
         {/* Side Actions - Mobile/Tablet only */}
         <div className={cn(
-          "absolute bottom-36 flex flex-col items-center gap-4 z-20 lg:hidden transition-all duration-300",
+          "absolute bottom-36 flex flex-col items-center gap-2 z-20 lg:hidden transition-all duration-300",
           isLayoutInverted ? "left-4" : "right-4"
         )}>
           {/* Coin Button */}
