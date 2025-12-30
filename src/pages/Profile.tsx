@@ -5,12 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router-dom";
-import CreatorStats from "@/components/profile/CreatorStats";
-import CreatorActions from "@/components/profile/CreatorActions";
-import ProfileHeader from "@/components/profile/ProfileHeader";
-import ProfileTags from "@/components/profile/ProfileTags";
-import ProfileSettings from "@/components/profile/ProfileSettings";
-import BecomeCreatorCTA from "@/components/profile/BecomeCreatorCTA";
+import {
+  CreatorStats,
+  CreatorActions,
+  ProfileHeader,
+  ProfileTags,
+  ProfileSettings,
+  BecomeCreatorCTA,
+} from "@/components/profile";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
