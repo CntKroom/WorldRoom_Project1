@@ -229,7 +229,7 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
 
         {/* Send Button - Fixed position next to input bar when inverted */}
         {isLayoutInverted && (
-          <div className="absolute bottom-20 left-6 z-20 lg:hidden transition-all duration-300">
+          <div className="absolute bottom-20 left-8 z-20 lg:hidden transition-all duration-300">
             <button 
               onClick={(e) => {
                 e.stopPropagation();
