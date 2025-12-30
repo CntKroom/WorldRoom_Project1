@@ -56,17 +56,22 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     };
   }, [messages, variant, resetMobileHideTimer]);
 
-  // Handle mobile scroll interaction
-  const handleMobileScroll = useCallback(() => {
-    resetMobileHideTimer();
-  }, [resetMobileHideTimer]);
-
   const isNearBottom = useCallback(() => {
     const container = messagesContainerRef.current;
     if (!container) return true;
     const threshold = 100;
     return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
   }, []);
+
+  // Handle mobile scroll interaction - also track if user scrolled up
+  const handleMobileScroll = useCallback(() => {
+    resetMobileHideTimer();
+    const nearBottom = isNearBottom();
+    isUserScrolledUp.current = !nearBottom;
+    if (nearBottom) {
+      setHasNewMessages(false);
+    }
+  }, [resetMobileHideTimer, isNearBottom]);
 
   // Handle scroll to track if user scrolled up
   const handleScroll = useCallback(() => {
