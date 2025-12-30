@@ -1,20 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Coins, Eye, Volume2, VolumeX } from "lucide-react";
+import { Heart, Coins, Volume2, VolumeX } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay from "./ChatOverlay";
 import ReactionButton from "./ReactionButton";
-import DesktopGiftButton from "./DesktopGiftButton";
 
 interface LiveCardProps {
   live: Live;
   isActive: boolean;
   isFocusMode: boolean;
-  onToggleFocus: () => void;
 }
 
-const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps) => {
+const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
   const navigate = useNavigate();
   const [isMuted, setIsMuted] = useState(true);
   const [isLiked, setIsLiked] = useState(false);
