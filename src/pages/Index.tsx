@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet";
 import { mockLives } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
 import FocusModeToggle from "@/components/FocusModeToggle";
-import TagsFilter from "@/components/TagsFilter";
+
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
 import AgeVerificationModal from "@/components/AgeVerificationModal";
@@ -11,7 +11,7 @@ import AgeVerificationModal from "@/components/AgeVerificationModal";
 const Index = () => {
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [isAgeVerified, setIsAgeVerified] = useState(() => {
     return sessionStorage.getItem("age-verified") === "true";
@@ -23,9 +23,6 @@ const Index = () => {
     setIsAgeVerified(true);
   };
 
-  const filteredLives = selectedTags.length > 0
-    ? mockLives.filter(live => live.tags.some(tag => selectedTags.includes(tag)))
-    : mockLives;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -42,13 +39,6 @@ const Index = () => {
     return () => container.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleTagToggle = (tagId: string) => {
-    setSelectedTags(prev => 
-      prev.includes(tagId) 
-        ? prev.filter(t => t !== tagId)
-        : [...prev, tagId]
-    );
-  };
 
   return (
     <>
@@ -66,20 +56,13 @@ const Index = () => {
           onToggle={() => setIsFocusMode(!isFocusMode)} 
         />
 
-        {/* Tags Filter */}
-        {!isFocusMode && (
-          <TagsFilter 
-            selectedTags={selectedTags} 
-            onTagToggle={handleTagToggle} 
-          />
-        )}
 
         {/* Lives Container */}
         <div 
           ref={containerRef}
           className="h-full overflow-y-auto snap-mandatory hide-scrollbar"
         >
-          {filteredLives.map((live, index) => (
+          {mockLives.map((live, index) => (
             <LiveCard
               key={live.id}
               live={live}
