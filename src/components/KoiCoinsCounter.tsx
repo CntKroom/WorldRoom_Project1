@@ -117,7 +117,7 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
             <div className="relative flex-shrink-0">
               <Coins 
                 className={cn(
-                  "text-gold-soft transition-all duration-300",
+                  "text-gold transition-all duration-300",
                   iconSizes[variant],
                   "group-hover:scale-110"
                 )} 
