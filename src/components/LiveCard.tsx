@@ -63,7 +63,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
 
         {/* Top Bar */}
         {!isFocusMode && (
-          <div className="absolute top-0 left-0 right-0 p-4 flex items-center justify-between z-10">
+          <div className="absolute top-0 left-0 right-16 p-4 flex items-center justify-between z-10">
             <div className="flex items-center gap-3">
               <div className="relative">
                 <img 
@@ -75,12 +75,14 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
               </div>
               <div>
                 <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
-                <p className="text-sm text-muted-foreground">{live.title}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm text-muted-foreground">{live.title}</p>
+                  <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Eye className="w-3 h-3 text-crimson" />
+                    {live.viewers.toLocaleString()}
+                  </span>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-2 bg-background/40 backdrop-blur-sm rounded-full px-3 py-1.5">
-              <Eye className="w-4 h-4 text-crimson" />
-              <span className="text-sm font-medium">{live.viewers.toLocaleString()}</span>
             </div>
           </div>
         )}
