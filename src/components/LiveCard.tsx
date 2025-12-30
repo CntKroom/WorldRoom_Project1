@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight, Send } from "lucide-react";
+import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight, Send, Gift } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay, { ChatOverlayRef } from "./ChatOverlay";
@@ -8,6 +8,7 @@ import ReactionButton from "./ReactionButton";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import MobileDonationPopover from "./MobileDonationPopover";
 
 interface LiveCardProps {
   live: Live;
@@ -23,6 +24,7 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
   const [showReaction, setShowReaction] = useState(false);
   const [showOverlay, setShowOverlay] = useState(true);
   const [isLayoutInverted, setIsLayoutInverted] = useState(false);
+  const [showDonationPopover, setShowDonationPopover] = useState(false);
   const [chatInputValue, setChatInputValue] = useState("");
   const chatOverlayRef = useRef<ChatOverlayRef>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -182,6 +184,16 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
           >
             <Coins className="w-8 h-8 text-gold-bright" />
           </button>
+          {/* Donation Button - Oval */}
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowDonationPopover(true);
+            }}
+            className="px-4 py-2 rounded-full bg-gradient-to-r from-gold/30 to-crimson/30 backdrop-blur-sm border border-gold/40 transition-all hover:bg-gold/40 active:scale-90"
+          >
+            <Gift className="w-5 h-5 text-gold" />
+          </button>
           {/* Toggle Layout Button - Oval */}
           <button 
             onClick={(e) => {
@@ -207,6 +219,13 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
             )}
           </button>
         </div>
+
+        {/* Mobile Donation Popover */}
+        <MobileDonationPopover 
+          isOpen={showDonationPopover} 
+          onClose={() => setShowDonationPopover(false)}
+          creatorId={live.id}
+        />
 
         {/* Send Button - Fixed position next to input bar when inverted */}
         {isLayoutInverted && (
