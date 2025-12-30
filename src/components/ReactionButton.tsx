@@ -18,7 +18,10 @@ const ReactionButton = ({
 }: ReactionButtonProps) => {
   return (
     <button 
-      onClick={onClick}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
       className="flex flex-col items-center gap-1 group"
     >
       <div 
