@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, type TouchEvent } from "react";
 import { Send, Eye, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +32,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const isUserScrolledUp = useRef(false);
   const isInitialLoad = useRef(true);
   const touchStartY = useRef<number>(0);
+  const prevBodyOverflow = useRef<string | null>(null);
 
   // Check if user is near the bottom of the chat
   const isNearBottom = useCallback(() => {
@@ -58,26 +59,54 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
   }, []);
 
-  // Handle touch start to track initial position
-  const handleMobileTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartY.current = e.touches[0].clientY;
+  const lockGlobalScroll = useCallback(() => {
+    if (typeof document === "undefined") return;
+    if (prevBodyOverflow.current === null) {
+      prevBodyOverflow.current = document.body.style.overflow;
+    }
+    document.body.style.overflow = "hidden";
   }, []);
 
-  // Handle touch move with smart propagation
-  const handleMobileTouchMove = useCallback((e: React.TouchEvent) => {
+  const unlockGlobalScroll = useCallback(() => {
+    if (typeof document === "undefined") return;
+    if (prevBodyOverflow.current !== null) {
+      document.body.style.overflow = prevBodyOverflow.current;
+      prevBodyOverflow.current = null;
+    } else {
+      document.body.style.overflow = "";
+    }
+  }, []);
+
+  // Handle touch start to track initial position
+  const handleMobileTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    touchStartY.current = e.touches[0].clientY;
+    lockGlobalScroll();
+  }, [lockGlobalScroll]);
+
+  // Handle touch move with smart propagation + global scroll lock
+  const handleMobileTouchMove = useCallback((e: TouchEvent<HTMLDivElement>) => {
     const currentY = e.touches[0].clientY;
     const deltaY = touchStartY.current - currentY;
-    const isScrollingUp = deltaY > 0; // Swiping up (finger moves up, content scrolls down)
-    
-    // Only allow propagation if at bottom AND scrolling up (to go to next live)
-    if (isMobileAtBottom() && isScrollingUp) {
-      // Allow propagation - let parent handle the swipe to next live
+    const isSwipingUp = deltaY > 0;
+
+    // Only allow global scroll if at bottom AND user keeps swiping up
+    if (isMobileAtBottom() && isSwipingUp) {
+      unlockGlobalScroll();
       return;
     }
-    
-    // Block propagation in all other cases
+
+    lockGlobalScroll();
     e.stopPropagation();
-  }, [isMobileAtBottom]);
+  }, [isMobileAtBottom, lockGlobalScroll, unlockGlobalScroll]);
+
+  const handleMobileTouchEnd = useCallback(() => {
+    unlockGlobalScroll();
+  }, [unlockGlobalScroll]);
+
+  // Safety cleanup (avoid getting stuck with locked scroll)
+  useEffect(() => {
+    return () => unlockGlobalScroll();
+  }, [unlockGlobalScroll]);
 
   // Auto-scroll to bottom
   const scrollToBottom = useCallback((force = false) => {
@@ -327,8 +356,11 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
         <div 
           ref={mobileMessagesRef}
           className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto overscroll-none"
+          style={{ WebkitOverflowScrolling: "touch" }}
           onTouchStart={handleMobileTouchStart}
-          onTouchMove={handleMobileTouchMove}
+          onTouchMoveCapture={handleMobileTouchMove}
+          onTouchEnd={handleMobileTouchEnd}
+          onTouchCancel={handleMobileTouchEnd}
         >
           {messages.map((msg, index) => (
             <div
