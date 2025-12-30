@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/tooltip";
 
 interface KoiCoinsCounterProps {
-  variant?: "default" | "compact" | "minimal";
+  variant?: "default" | "compact" | "minimal" | "inline";
   className?: string;
 }
 
@@ -101,20 +101,25 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
   const sizeClasses = {
     default: "px-3 py-1.5 gap-2",
     compact: "px-2.5 py-1 gap-1.5",
-    minimal: "px-2 py-1 gap-1"
+    minimal: "px-2 py-1 gap-1",
+    inline: "gap-1"
   };
 
   const iconSizes = {
     default: "w-5 h-5",
     compact: "w-4 h-4",
-    minimal: "w-3.5 h-3.5"
+    minimal: "w-3.5 h-3.5",
+    inline: "w-4 h-4"
   };
 
   const textSizes = {
     default: "text-sm",
     compact: "text-xs",
-    minimal: "text-[11px]"
+    minimal: "text-[11px]",
+    inline: "text-sm"
   };
+
+  const isInline = variant === "inline";
 
   return (
     <TooltipProvider>
@@ -123,11 +128,10 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
           <button
             onClick={handleClick}
             className={cn(
-              "inline-flex items-center bg-background/30 backdrop-blur-sm rounded-full max-w-full",
-              "border border-gold-soft/30 hover:border-gold-soft/50 transition-all duration-300",
-              "hover:bg-background/40 cursor-pointer group active:scale-95",
+              "inline-flex items-center transition-all duration-300 cursor-pointer group active:scale-95",
+              !isInline && "bg-background/30 backdrop-blur-sm rounded-full max-w-full border border-gold-soft/30 hover:border-gold-soft/50 hover:bg-background/40",
               sizeClasses[variant],
-              isAnimating && "animate-pulse border-gold-soft/60 bg-gold/10",
+              isAnimating && !isInline && "animate-pulse border-gold-soft/60 bg-gold/10",
               className
             )}
           >
