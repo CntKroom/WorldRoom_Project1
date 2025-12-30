@@ -203,7 +203,7 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
             {isMuted ? (
               <VolumeX className="w-6 h-6" />
             ) : (
-              <Volume2 className="w-6 h-6 text-gold" />
+              <Volume2 className="w-6 h-6" />
             )}
           </button>
         </div>
