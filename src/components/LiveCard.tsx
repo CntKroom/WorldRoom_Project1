@@ -193,31 +193,31 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
         <div className="absolute bottom-0 left-0 right-0 h-40 gradient-fade-up pointer-events-none" />
       </div>
 
-      {/* Desktop Right Panel - Profile info aligned vertically, just right of video */}
+      {/* Desktop Right Panel - Top positioned, profile info */}
       {!isFocusMode && (
-        <div className="hidden lg:flex absolute left-[calc(50%+28vh+1rem)] top-1/2 -translate-y-1/2 flex-col items-start gap-4 z-10 w-56 xl:w-64">
-          {/* Avatar */}
-          <button 
-            onClick={(e) => {
-              e.stopPropagation();
-              navigate('/profile');
-            }}
-            className="relative cursor-pointer transition-transform hover:scale-105"
-          >
-            <img 
-              src={live.avatar} 
-              alt={live.streamerName}
-              className="w-16 h-16 rounded-full border-2 border-crimson object-cover"
-            />
-          </button>
+        <div className="hidden lg:flex absolute left-[calc(50%+28vh+1rem)] top-6 flex-col items-start gap-3 z-10 w-56 xl:w-64">
+          {/* Profile row: avatar + name/title */}
+          <div className="flex items-start gap-3">
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate('/profile');
+              }}
+              className="relative cursor-pointer transition-transform hover:scale-105 shrink-0"
+            >
+              <img 
+                src={live.avatar} 
+                alt={live.streamerName}
+                className="w-12 h-12 rounded-full border-2 border-crimson object-cover"
+              />
+            </button>
+            <div className="flex flex-col">
+              <h3 className="font-serif text-lg font-medium text-foreground">{live.streamerName}</h3>
+              <p className="text-sm text-muted-foreground">{live.title}</p>
+            </div>
+          </div>
 
-          {/* Name */}
-          <h3 className="font-serif text-xl font-medium text-foreground">{live.streamerName}</h3>
-
-          {/* Title */}
-          <p className="text-sm text-muted-foreground leading-relaxed">{live.title}</p>
-
-          {/* Tags - vertical stack */}
+          {/* Tags */}
           <div className="flex flex-wrap gap-2">
             {live.tags.map((tag) => (
               <span 
