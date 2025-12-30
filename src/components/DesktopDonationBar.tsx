@@ -14,7 +14,6 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
   const [amount, setAmount] = useState<number>(5);
   const [customValue, setCustomValue] = useState<string>("");
   const [isCustomMode, setIsCustomMode] = useState(false);
-  const [isSending, setIsSending] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -47,7 +46,7 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
     setIsCustomMode(true);
   };
 
-  const handleSend = async () => {
+  const handleSend = () => {
     if (amount < 1) {
       toast({
         title: "Montant invalide",
@@ -66,15 +65,8 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
       return;
     }
 
-    setIsSending(true);
-    
-    // Simulate sending animation
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    
-    setIsSending(false);
+    // Immediate send
     setShowSuccess(true);
-    
-    // Callback
     onSendCoins?.(amount);
     
     toast({
@@ -157,17 +149,16 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
         {/* Send Button */}
         <button
           onClick={handleSend}
-          disabled={!isValidAmount || isSending}
+          disabled={!isValidAmount}
           className={cn(
             "relative flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg",
             "font-medium text-xs text-white",
             "transition-all duration-300 ease-out",
             "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
             "cursor-pointer",
-            isValidAmount && !isSending
+            isValidAmount
               ? "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90 hover:shadow-lg hover:shadow-gold/30 active:scale-95"
               : "bg-muted/50 text-muted-foreground cursor-not-allowed",
-            isSending && "animate-pulse",
             showSuccess && "bg-gradient-to-br from-gold via-gold-soft to-gold shadow-lg shadow-gold/40"
           )}
         >
@@ -175,11 +166,6 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
             <>
               <Sparkles className="w-3.5 h-3.5 animate-pulse" />
               <span>Envoyé</span>
-            </>
-          ) : isSending ? (
-            <>
-              <Coins className="w-3.5 h-3.5 animate-spin" />
-              <span>...</span>
             </>
           ) : (
             <>
