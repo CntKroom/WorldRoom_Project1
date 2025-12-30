@@ -36,7 +36,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
               key={index}
               onClick={() => handleClick(item)}
               className={cn(
-                "flex flex-col items-center gap-1 transition-all duration-200",
+                "flex flex-col items-center gap-1 transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none",
                 isActive ? "text-crimson" : "text-muted-foreground hover:text-foreground"
               )}
             >
