@@ -30,20 +30,45 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
   const { user } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const isUserScrolledUp = useRef(false);
+  const isInitialLoad = useRef(true);
 
-  // Auto-scroll to bottom for desktop variant
-  const scrollToBottom = () => {
+  // Check if user is near the bottom of the chat
+  const isNearBottom = () => {
+    const container = messagesContainerRef.current;
+    if (!container) return true;
+    const threshold = 100; // pixels from bottom
+    return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
+  };
+
+  // Handle scroll to track if user scrolled up
+  const handleScroll = () => {
+    isUserScrolledUp.current = !isNearBottom();
+  };
+
+  // Auto-scroll to bottom for desktop variant (only if user hasn't scrolled up)
+  const scrollToBottom = (force = false) => {
     if (variant === "desktop" && messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+      if (force || !isUserScrolledUp.current) {
+        messagesEndRef.current.scrollIntoView({ behavior: force ? "auto" : "smooth" });
+      }
     }
   };
 
-  // Scroll to bottom when messages change (desktop only)
+  // Scroll to bottom on initial load only
   useEffect(() => {
-    if (variant === "desktop") {
-      scrollToBottom();
+    if (variant === "desktop" && isInitialLoad.current && messages.length > 0) {
+      scrollToBottom(true);
+      isInitialLoad.current = false;
     }
   }, [messages, variant]);
+
+  // Scroll to bottom when new messages arrive (only if near bottom)
+  useEffect(() => {
+    if (variant === "desktop" && !isInitialLoad.current) {
+      scrollToBottom();
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (!isActive) return;
@@ -175,6 +200,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
           {/* Messages */}
           <div 
             ref={messagesContainerRef}
+            onScroll={handleScroll}
             className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0"
           >
             {messages.map((msg, index) => (
