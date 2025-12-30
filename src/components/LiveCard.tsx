@@ -190,7 +190,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
 
       {/* Desktop Right Panel - Profile, Info, Tags in black area */}
       {!isFocusMode && (
-        <div className="hidden lg:flex absolute right-[calc(50%-45vh+1rem)] xl:right-[calc(50%-45vh)] top-4 flex-col items-start gap-3 z-10 translate-x-full pl-6">
+        <div className="hidden lg:flex absolute right-[calc(50%-45vh-1rem)] xl:right-[calc(50%-45vh-2rem)] top-4 flex-col items-start gap-3 z-10 translate-x-full pl-2">
           {/* Profile row: avatar + name/title */}
           <div className="flex items-center gap-3">
             <button 
