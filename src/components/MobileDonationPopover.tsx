@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Gift, X, Sparkles, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
@@ -13,13 +13,17 @@ interface MobileDonationPopoverProps {
 }
 
 const PRESET_AMOUNTS = [5, 10, 20, 50, 100, 500];
+const MAX_AMOUNT = 99999;
 
 const MobileDonationPopover = ({ isOpen, onClose, creatorId }: MobileDonationPopoverProps) => {
   const { user } = useAuth();
   const { spendCoins, isProcessing } = useKoiCoins();
   const [amount, setAmount] = useState<number>(5);
+  const [customValue, setCustomValue] = useState<string>("");
+  const [isCustomMode, setIsCustomMode] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [userBalance, setUserBalance] = useState<number>(0);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Fetch initial balance
   useEffect(() => {
@@ -69,7 +73,32 @@ const MobileDonationPopover = ({ isOpen, onClose, creatorId }: MobileDonationPop
   }, [user]);
 
   const handlePresetClick = (value: number) => {
-    setAmount(value);
+    if (amount === value && !isCustomMode) {
+      setAmount(0);
+    } else {
+      setAmount(value);
+      setIsCustomMode(false);
+      setCustomValue("");
+    }
+  };
+
+  const handleCustomChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, "");
+    const numValue = parseInt(value, 10);
+    
+    if (!isNaN(numValue)) {
+      const cappedValue = Math.min(numValue, MAX_AMOUNT);
+      setCustomValue(cappedValue.toString());
+      setAmount(cappedValue);
+      setIsCustomMode(true);
+    } else if (value === "") {
+      setCustomValue("");
+      setAmount(0);
+    }
+  };
+
+  const handleCustomFocus = () => {
+    setIsCustomMode(true);
   };
 
   const handleSend = async () => {
@@ -155,10 +184,26 @@ const MobileDonationPopover = ({ isOpen, onClose, creatorId }: MobileDonationPop
             </button>
           </div>
 
-          {/* Balance */}
-          <div className="flex items-center justify-center gap-2 mb-4 py-2 rounded-lg bg-gold/10 border border-gold/20">
-            <span className="text-sm text-muted-foreground">Solde:</span>
-            <span className="font-medium text-gold">{userBalance.toLocaleString()} coins</span>
+          {/* Custom Input */}
+          <div className="relative mb-4">
+            <input
+              ref={inputRef}
+              type="text"
+              inputMode="numeric"
+              placeholder="Montant personnalisé..."
+              value={isCustomMode ? customValue : ""}
+              onChange={handleCustomChange}
+              onFocus={handleCustomFocus}
+              className={cn(
+                "w-full px-4 py-3 rounded-xl text-sm font-medium text-center",
+                "bg-background/60 border transition-all duration-200",
+                "placeholder:text-muted-foreground/50",
+                "outline-none focus:outline-none",
+                isCustomMode && customValue
+                  ? "border-gold/60 text-foreground"
+                  : "border-border/50 text-muted-foreground focus:border-gold/40"
+              )}
+            />
           </div>
 
           {/* Preset Buttons */}
@@ -171,7 +216,7 @@ const MobileDonationPopover = ({ isOpen, onClose, creatorId }: MobileDonationPop
                   "px-3 py-3 rounded-xl font-medium text-sm",
                   "transition-all duration-200 ease-out active:scale-95",
                   "outline-none focus:outline-none",
-                  amount === preset
+                  amount === preset && !isCustomMode
                     ? "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90 text-white shadow-md shadow-gold/25"
                     : "bg-background/60 text-muted-foreground border border-border/50 hover:border-gold/40 hover:text-foreground"
                 )}
