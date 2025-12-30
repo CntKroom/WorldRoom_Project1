@@ -410,10 +410,12 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
                 className="animate-fade-in-up"
                 style={{
                   animationDelay: `${index * 80}ms`,
-                  opacity,
                 }}
               >
-                <div className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
+                <div
+                  className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] transition-opacity duration-300"
+                  style={{ opacity }}
+                >
                   <span className="text-[11px] font-medium text-gold-soft block">
                     {msg.username}
                   </span>
