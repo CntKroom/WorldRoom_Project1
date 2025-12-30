@@ -17,6 +17,7 @@ const Index = () => {
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [isLayoutInverted, setIsLayoutInverted] = useState(false);
   const [flyingCoinsAmount, setFlyingCoinsAmount] = useState<number | null>(null);
   
   const [isRulesOpen, setIsRulesOpen] = useState(false);
@@ -194,6 +195,8 @@ const Index = () => {
                 live={live}
                 isActive={index === currentLiveIndex}
                 isFocusMode={isFocusMode}
+                isLayoutInverted={isLayoutInverted}
+                onLayoutInvertedChange={setIsLayoutInverted}
               />
             </div>
           ))}
