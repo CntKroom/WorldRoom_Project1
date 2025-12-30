@@ -322,7 +322,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
       
       {/* Input bar - fixed above nav bar */}
-      <div className="fixed bottom-16 left-4 right-4 z-20 lg:hidden pointer-events-auto">
+      <div className="fixed bottom-20 left-4 right-4 z-20 lg:hidden pointer-events-auto">
         <div className="flex items-center gap-2">
           <div className="flex-1 relative">
             <input
@@ -349,7 +349,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       </div>
 
       {/* Messages - above input bar */}
-      <div className="fixed bottom-32 left-4 right-20 z-10 lg:hidden pointer-events-none">
+      <div className="fixed bottom-36 left-4 right-20 z-10 lg:hidden pointer-events-none">
         <div 
           className={cn(
             "space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar transition-opacity duration-500",
