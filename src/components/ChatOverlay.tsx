@@ -200,7 +200,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     </div>
   );
 
-  // Desktop variant - full sidebar
+  // Desktop variant - full sidebar with input on the left
   if (variant === "desktop") {
     return (
       <>
@@ -214,6 +214,36 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
                 <Eye className="w-4 h-4 text-gold-soft" />
                 <span className="text-sm font-medium text-foreground/90">{viewers.toLocaleString()}</span>
               </div>
+            )}
+          </div>
+
+          {/* Input bar on top of messages area */}
+          <div className="px-3 py-2 border-b border-border/30 shrink-0">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+                placeholder={user ? "Écris un message..." : "Connectez-vous..."}
+                className="flex-1 bg-background/60 border border-border/50 rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
+              />
+              <button
+                onClick={handleSend}
+                className="p-2 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+            {!user && (
+              <p className="text-xs text-muted-foreground mt-1 text-center">
+                Inscription requise
+              </p>
             )}
           </div>
 
@@ -245,36 +275,6 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
                 <ChevronDown className="w-3 h-3" />
                 Nouveaux messages
               </button>
-            )}
-          </div>
-
-          {/* Input */}
-          <div className="px-3 py-2 border-t border-border/30 shrink-0">
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleSend();
-                  }
-                }}
-                placeholder={user ? "Écris un message..." : "Connectez-vous..."}
-                className="flex-1 bg-background/60 border border-border/50 rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
-              />
-              <button
-                onClick={handleSend}
-                className="p-2 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
-              >
-                <Send className="w-4 h-4" />
-              </button>
-            </div>
-            {!user && (
-              <p className="text-xs text-muted-foreground mt-1 text-center">
-                Inscription requise
-              </p>
             )}
           </div>
         </div>
