@@ -41,19 +41,17 @@ const DesktopGiftButton = ({
         <svg width="0" height="0" className="absolute">
           <defs>
             <clipPath id={clipId}>
-              {/* Forme en L inversé avec courbe de Bézier à l'angle interne */}
+              {/* Forme en L inversé avec courbe de Bézier uniquement à l'angle interne */}
               <path d={`
                 M ${borderRadius} 0
                 L ${mainWidth - borderRadius} 0
                 Q ${mainWidth} 0 ${mainWidth} ${borderRadius}
                 L ${mainWidth} ${mainHeight - borderRadius}
                 Q ${mainWidth} ${mainHeight} ${mainWidth - borderRadius} ${mainHeight}
-                L ${muteSize + borderRadius} ${mainHeight}
-                Q ${muteSize} ${mainHeight} ${muteSize} ${mainHeight - borderRadius}
+                L ${muteSize} ${mainHeight}
                 L ${muteSize} ${coinHeight + innerRadius}
                 Q ${muteSize} ${coinHeight} ${muteSize - innerRadius} ${coinHeight}
-                L ${borderRadius} ${coinHeight}
-                Q 0 ${coinHeight} 0 ${coinHeight - borderRadius}
+                L 0 ${coinHeight}
                 L 0 ${borderRadius}
                 Q 0 0 ${borderRadius} 0
                 Z
@@ -133,12 +131,10 @@ const DesktopGiftButton = ({
               Q ${mainWidth} 0 ${mainWidth} ${borderRadius}
               L ${mainWidth} ${mainHeight - borderRadius}
               Q ${mainWidth} ${mainHeight} ${mainWidth - borderRadius} ${mainHeight}
-              L ${muteSize + borderRadius} ${mainHeight}
-              Q ${muteSize} ${mainHeight} ${muteSize} ${mainHeight - borderRadius}
+              L ${muteSize} ${mainHeight}
               L ${muteSize} ${coinHeight + innerRadius}
               Q ${muteSize} ${coinHeight} ${muteSize - innerRadius} ${coinHeight}
-              L ${borderRadius} ${coinHeight}
-              Q 0 ${coinHeight} 0 ${coinHeight - borderRadius}
+              L 0 ${coinHeight}
               L 0 ${borderRadius}
               Q 0 0 ${borderRadius} 0
               Z
