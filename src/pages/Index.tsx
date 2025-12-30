@@ -206,9 +206,6 @@ const Index = () => {
             <DesktopGiftButton
               isMuted={isMuted}
               onMuteToggle={() => setIsMuted(!isMuted)}
-              onSendGift={(amount) => {
-                setFlyingCoinsAmount(amount);
-              }}
               creatorId={mockLives[currentLiveIndex]?.id}
             />
           </div>
