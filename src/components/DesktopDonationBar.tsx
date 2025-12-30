@@ -80,22 +80,22 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
   return (
     <div 
       className={cn(
-        "flex flex-col gap-2 p-3 rounded-xl",
+        "flex flex-col gap-3 p-4 rounded-xl",
         "bg-background/95 backdrop-blur-md border border-gold/30",
         "shadow-lg shadow-gold/10",
         "transition-all duration-300",
-        "w-[320px]",
+        "w-[200px]",
         showSuccess && "border-gold/60 shadow-gold/25"
       )}
     >
-      {/* Preset Buttons Row - compact grid */}
-      <div className="grid grid-cols-6 gap-1.5">
+      {/* Preset Buttons - 2 columns layout */}
+      <div className="grid grid-cols-2 gap-2">
         {PRESET_AMOUNTS.map((preset) => (
           <button
             key={preset}
             onClick={() => handlePresetClick(preset)}
             className={cn(
-              "px-2 py-1.5 rounded-lg font-medium text-xs",
+              "px-3 py-2.5 rounded-lg font-medium text-sm",
               "transition-all duration-200 ease-out",
               "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
               "cursor-pointer",
@@ -109,67 +109,64 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
         ))}
       </div>
 
-      {/* Bottom Row: Input, Balance, Send */}
-      <div className="flex items-center gap-2">
-        {/* Custom Input */}
-        <div className="relative flex-1">
-          <input
-            ref={inputRef}
-            type="text"
-            inputMode="numeric"
-            placeholder="Autre..."
-            value={isCustomMode ? customValue : ""}
-            onChange={handleCustomChange}
-            onFocus={handleCustomFocus}
-            className={cn(
-              "w-full px-3 py-2 rounded-lg text-xs font-medium",
-              "bg-background/60 border transition-all duration-200",
-              "placeholder:text-muted-foreground/50",
-              "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
-              isCustomMode && customValue
-                ? "border-gold/60 text-foreground"
-                : "border-border/50 text-muted-foreground focus:border-gold/40"
-            )}
-          />
-        </div>
-
-        {/* Balance Display */}
-        <div className="flex items-center gap-1.5 px-2 py-2 rounded-lg bg-background/40 border border-border/30">
-          <Coins className="w-3.5 h-3.5 text-gold" />
-          <span className="font-medium text-xs text-muted-foreground">
-            {userBalance.toLocaleString()}
-          </span>
-        </div>
-
-        {/* Send Button */}
-        <button
-          onClick={handleSend}
-          disabled={!isValidAmount}
+      {/* Custom Input */}
+      <div className="relative">
+        <input
+          ref={inputRef}
+          type="text"
+          inputMode="numeric"
+          placeholder="Montant personnalisé..."
+          value={isCustomMode ? customValue : ""}
+          onChange={handleCustomChange}
+          onFocus={handleCustomFocus}
           className={cn(
-            "relative flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg",
-            "font-medium text-xs text-white",
-            "transition-all duration-300 ease-out",
+            "w-full px-3 py-2.5 rounded-lg text-sm font-medium",
+            "bg-background/60 border transition-all duration-200",
+            "placeholder:text-muted-foreground/50",
             "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
-            "cursor-pointer",
-            isValidAmount
-              ? "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90 hover:shadow-lg hover:shadow-gold/30 active:scale-95"
-              : "bg-muted/50 text-muted-foreground cursor-not-allowed",
-            showSuccess && "bg-gradient-to-br from-gold via-gold-soft to-gold shadow-lg shadow-gold/40"
+            isCustomMode && customValue
+              ? "border-gold/60 text-foreground"
+              : "border-border/50 text-muted-foreground focus:border-gold/40"
           )}
-        >
-          {showSuccess ? (
-            <>
-              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-              <span>Envoyé</span>
-            </>
-          ) : (
-            <>
-              <Send className="w-3.5 h-3.5" />
-              <span>{amount}</span>
-            </>
-          )}
-        </button>
+        />
       </div>
+
+      {/* Balance Display */}
+      <div className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-background/40 border border-border/30">
+        <Coins className="w-4 h-4 text-gold" />
+        <span className="font-medium text-sm text-muted-foreground">
+          {userBalance.toLocaleString()} coins
+        </span>
+      </div>
+
+      {/* Send Button */}
+      <button
+        onClick={handleSend}
+        disabled={!isValidAmount}
+        className={cn(
+          "relative flex items-center justify-center gap-2 px-4 py-3 rounded-lg",
+          "font-medium text-sm text-white",
+          "transition-all duration-300 ease-out",
+          "outline-none focus:outline-none [-webkit-tap-highlight-color:transparent]",
+          "cursor-pointer",
+          isValidAmount
+            ? "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90 hover:shadow-lg hover:shadow-gold/30 active:scale-95"
+            : "bg-muted/50 text-muted-foreground cursor-not-allowed",
+          showSuccess && "bg-gradient-to-br from-gold via-gold-soft to-gold shadow-lg shadow-gold/40"
+        )}
+      >
+        {showSuccess ? (
+          <>
+            <Sparkles className="w-4 h-4 animate-pulse" />
+            <span>Envoyé !</span>
+          </>
+        ) : (
+          <>
+            <Send className="w-4 h-4" />
+            <span>Envoyer {amount}</span>
+          </>
+        )}
+      </button>
     </div>
   );
 };
