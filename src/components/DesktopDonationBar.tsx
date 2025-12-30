@@ -2,20 +2,82 @@ import { useState, useRef, useEffect } from "react";
 import { Coins, Send, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 interface DesktopDonationBarProps {
   onSendCoins?: (amount: number) => void;
-  userBalance?: number;
 }
 const PRESET_AMOUNTS = [5, 10, 20, 50, 100, 500];
 const MAX_AMOUNT = 99999;
 
-const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonationBarProps) => {
+const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
+  const { user } = useAuth();
   const [amount, setAmount] = useState<number>(5);
   const [customValue, setCustomValue] = useState<string>("");
   const [isCustomMode, setIsCustomMode] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [userBalance, setUserBalance] = useState<number>(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [previousBalance, setPreviousBalance] = useState<number>(0);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Fetch initial balance
+  useEffect(() => {
+    if (!user) {
+      setUserBalance(0);
+      return;
+    }
+
+    const fetchBalance = async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("koi_coins")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!error && data) {
+        setUserBalance(data.koi_coins);
+        setPreviousBalance(data.koi_coins);
+      }
+    };
+
+    fetchBalance();
+  }, [user]);
+
+  // Subscribe to realtime updates
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel("donation-bar-coins")
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "profiles",
+          filter: `id=eq.${user.id}`,
+        },
+        (payload) => {
+          const newBalance = payload.new.koi_coins as number;
+          
+          // Trigger animation if balance changed
+          if (previousBalance !== newBalance) {
+            setIsAnimating(true);
+            setTimeout(() => setIsAnimating(false), 600);
+          }
+          
+          setPreviousBalance(userBalance);
+          setUserBalance(newBalance);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user, userBalance, previousBalance]);
 
   // Focus input when switching to custom mode
   useEffect(() => {
@@ -140,10 +202,25 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
       </div>
 
       {/* Balance Display */}
-      <div className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-background/40 border border-border/30">
-        <Coins className="w-4 h-4 text-gold" />
-        <span className="font-medium text-sm text-muted-foreground">
-          {userBalance.toLocaleString()} coins
+      <div 
+        className={cn(
+          "flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-background/40 border border-border/30 transition-all duration-300",
+          isAnimating && "border-gold/50 bg-gold/10"
+        )}
+      >
+        <Coins 
+          className={cn(
+            "w-4 h-4 text-gold transition-all duration-300",
+            isAnimating && "animate-bounce text-gold-bright"
+          )} 
+        />
+        <span 
+          className={cn(
+            "font-medium text-sm text-muted-foreground transition-all duration-300",
+            isAnimating && "text-gold-soft scale-105"
+          )}
+        >
+          {userBalance.toLocaleString("fr-FR")} coins
         </span>
       </div>
 
