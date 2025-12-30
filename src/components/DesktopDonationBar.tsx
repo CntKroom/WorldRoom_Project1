@@ -4,15 +4,18 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useKoiCoins } from "@/hooks/useKoiCoins";
 
 interface DesktopDonationBarProps {
   onSendCoins?: (amount: number) => void;
+  creatorId?: string;
 }
 const PRESET_AMOUNTS = [5, 10, 20, 50, 100, 500];
 const MAX_AMOUNT = 99999;
 
-const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
+const DesktopDonationBar = ({ onSendCoins, creatorId }: DesktopDonationBarProps) => {
   const { user } = useAuth();
+  const { spendCoins, isProcessing } = useKoiCoins();
   const [amount, setAmount] = useState<number>(5);
   const [customValue, setCustomValue] = useState<string>("");
   const [isCustomMode, setIsCustomMode] = useState(false);
@@ -116,7 +119,7 @@ const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
     setIsCustomMode(true);
   };
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (amount < 1) {
       toast({
         title: "Montant invalide",
@@ -135,7 +138,22 @@ const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
       return;
     }
 
-    // Immediate send
+    // Use secure server-side function for spending coins
+    const result = await spendCoins(amount, "tip_sent", {
+      creator_id: creatorId,
+      tip_amount: amount,
+    });
+
+    if (!result.success) {
+      toast({
+        title: "Erreur",
+        description: result.error || "L'envoi a échoué. Veuillez réessayer.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Success
     setShowSuccess(true);
     onSendCoins?.(amount);
 
@@ -145,7 +163,7 @@ const DesktopDonationBar = ({ onSendCoins }: DesktopDonationBarProps) => {
     }, 1500);
   };
 
-  const isValidAmount = amount >= 1 && amount <= userBalance;
+  const isValidAmount = amount >= 1 && amount <= userBalance && !isProcessing;
 
   return (
     <div 

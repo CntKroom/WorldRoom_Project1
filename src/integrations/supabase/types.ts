@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      koi_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          balance_before: number
+          created_at: string
+          id: string
+          metadata: Json | null
+          type: Database["public"]["Enums"]["koi_transaction_type"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          balance_before: number
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          type: Database["public"]["Enums"]["koi_transaction_type"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          balance_before?: number
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          type?: Database["public"]["Enums"]["koi_transaction_type"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       live_messages: {
         Row: {
           created_at: string
@@ -75,10 +108,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_koi_coins: {
+        Args: {
+          p_amount: number
+          p_metadata?: Json
+          p_type?: Database["public"]["Enums"]["koi_transaction_type"]
+          p_user_id: string
+        }
+        Returns: {
+          new_balance: number
+          transaction_id: string
+        }[]
+      }
+      spend_koi_coins: {
+        Args: {
+          p_amount: number
+          p_metadata?: Json
+          p_type?: Database["public"]["Enums"]["koi_transaction_type"]
+          p_user_id: string
+        }
+        Returns: {
+          new_balance: number
+          transaction_id: string
+        }[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      koi_transaction_type:
+        | "purchase"
+        | "tip_sent"
+        | "tip_received"
+        | "bonus"
+        | "refund"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -205,6 +266,14 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      koi_transaction_type: [
+        "purchase",
+        "tip_sent",
+        "tip_received",
+        "bonus",
+        "refund",
+      ],
+    },
   },
 } as const

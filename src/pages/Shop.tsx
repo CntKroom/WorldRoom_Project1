@@ -22,8 +22,8 @@ import { cn } from "@/lib/utils";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useKoiCoins } from "@/hooks/useKoiCoins";
 import { toast } from "@/hooks/use-toast";
 
 interface CoinPack {
@@ -95,11 +95,11 @@ const coinPacks: CoinPack[] = [
 const Shop = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { addCoins, isProcessing } = useKoiCoins();
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [selectedPack, setSelectedPack] = useState<CoinPack | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isPurchaseSuccess, setIsPurchaseSuccess] = useState(false);
-  const [isPurchasing, setIsPurchasing] = useState(false);
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
   const [purchasedCoins, setPurchasedCoins] = useState<number>(0);
 
@@ -120,51 +120,33 @@ const Shop = () => {
   const handleConfirmPurchase = async () => {
     if (!selectedPack || !user) return;
     
-    setIsPurchasing(true);
+    // Use secure server-side function for adding coins
+    const result = await addCoins(selectedPack.coins, {
+      pack_id: selectedPack.id,
+      pack_name: selectedPack.name,
+      price: selectedPack.price,
+    });
     
-    try {
-      // Get current balance
-      const { data: profile, error: fetchError } = await supabase
-        .from("profiles")
-        .select("koi_coins")
-        .eq("id", user.id)
-        .maybeSingle();
-      
-      if (fetchError) throw fetchError;
-      
-      const currentBalance = profile?.koi_coins || 0;
-      const newBalance = currentBalance + selectedPack.coins;
-      
-      // Update balance in database
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .update({ koi_coins: newBalance })
-        .eq("id", user.id);
-      
-      if (updateError) throw updateError;
-      
-      // Success - close confirm, show success
-      setPurchasedCoins(selectedPack.coins);
-      setIsConfirmOpen(false);
-      setIsPurchaseSuccess(true);
-      
-      // Reset success state after animation
-      setTimeout(() => {
-        setIsPurchaseSuccess(false);
-        setSelectedPack(null);
-        setPurchasedCoins(0);
-      }, 3000);
-      
-    } catch (error) {
-      console.error("Purchase error:", error);
+    if (!result.success) {
       toast({
         title: "Erreur",
-        description: "L'achat a échoué. Veuillez réessayer.",
+        description: result.error || "L'achat a échoué. Veuillez réessayer.",
         variant: "destructive",
       });
-    } finally {
-      setIsPurchasing(false);
+      return;
     }
+    
+    // Success - close confirm, show success
+    setPurchasedCoins(selectedPack.coins);
+    setIsConfirmOpen(false);
+    setIsPurchaseSuccess(true);
+    
+    // Reset success state after animation
+    setTimeout(() => {
+      setIsPurchaseSuccess(false);
+      setSelectedPack(null);
+      setPurchasedCoins(0);
+    }, 3000);
   };
 
   const formatPrice = (price: number) => {
@@ -352,16 +334,16 @@ const Shop = () => {
               variant="ghost"
               onClick={() => setIsConfirmOpen(false)}
               className="text-muted-foreground"
-              disabled={isPurchasing}
+              disabled={isProcessing}
             >
               Annuler
             </Button>
             <Button
               onClick={handleConfirmPurchase}
               className="bg-gold hover:bg-gold/90 text-background glow-gold"
-              disabled={isPurchasing}
+              disabled={isProcessing}
             >
-              {isPurchasing ? (
+              {isProcessing ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   Traitement...
