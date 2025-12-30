@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Coins, Volume2, VolumeX, Loader2 } from "lucide-react";
+import { Coins, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -7,7 +6,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useKoiCoins } from "@/hooks/useKoiCoins";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 
@@ -25,8 +24,7 @@ const DesktopGiftButton = ({
   creatorId,
 }: DesktopGiftButtonProps) => {
   const { user } = useAuth();
-  const { spendCoins, isProcessing } = useKoiCoins();
-  const [showSuccess, setShowSuccess] = useState(false);
+
   // Dimensions
   const mainWidth = 380;
   const mainHeight = 240;
@@ -38,7 +36,7 @@ const DesktopGiftButton = ({
   // Unique ID for clipPath
   const clipId = "coin-button-clip";
 
-  const handleSendCoin = async () => {
+  const handleSendCoin = () => {
     if (!user) {
       toast({
         title: "Connexion requise",
@@ -48,26 +46,24 @@ const DesktopGiftButton = ({
       return;
     }
 
-    if (isProcessing) return;
-
-    const result = await spendCoins(1, "tip_sent", {
-      creator_id: creatorId,
-      tip_amount: 1,
-    });
-
-    if (!result.success) {
-      toast({
-        title: "Erreur",
-        description: result.error || "Impossible d'envoyer le coin.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Success animation
-    setShowSuccess(true);
+    // Optimistic - trigger animation immediately
     onSendGift?.(1);
-    setTimeout(() => setShowSuccess(false), 800);
+
+    // Fire and forget - send to server in background
+    supabase.rpc("spend_koi_coins", {
+      p_user_id: user.id,
+      p_amount: 1,
+      p_type: "tip_sent",
+      p_metadata: { creator_id: creatorId, tip_amount: 1 },
+    }).then(({ error }) => {
+      if (error?.message?.includes("Insufficient")) {
+        toast({
+          title: "Solde insuffisant",
+          description: "Vous n'avez plus assez de coins.",
+          variant: "destructive",
+        });
+      }
+    });
   };
 
   return (
@@ -104,16 +100,13 @@ const DesktopGiftButton = ({
           <TooltipTrigger asChild>
             <button
               onClick={handleSendCoin}
-              disabled={isProcessing}
               className={cn(
                 "absolute flex items-center justify-center",
-                "transition-all duration-200 ease-out origin-center",
+                "transition-transform duration-100 ease-out origin-center",
                 "cursor-pointer",
                 "outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0",
                 "[-webkit-tap-highlight-color:transparent]",
-                !isProcessing && "active:scale-[0.97]",
-                isProcessing && "opacity-70 cursor-wait",
-                showSuccess && "scale-[0.98]"
+                "active:scale-[0.97]"
               )}
               style={{
                 top: 0,
@@ -129,9 +122,8 @@ const DesktopGiftButton = ({
                   "absolute inset-0",
                   "bg-gradient-to-br from-gold/90 via-crimson/80 to-plum/90",
                   "shadow-2xl shadow-gold/25",
-                  "transition-all duration-300",
-                  !isProcessing && "hover:shadow-[0_0_60px_rgba(212,175,55,0.4)]",
-                  showSuccess && "from-gold via-gold-soft to-gold shadow-gold/50"
+                  "transition-shadow duration-200",
+                  "hover:shadow-[0_0_60px_rgba(212,175,55,0.4)]"
                 )}
                 style={{
                   clipPath: `url(#${clipId})`,
@@ -174,18 +166,9 @@ const DesktopGiftButton = ({
                 }}
               >
                 <div className="relative">
-                  {isProcessing ? (
-                    <Loader2 className="w-24 h-24 text-white drop-shadow-lg animate-spin" />
-                  ) : (
-                    <>
-                      <Coins className={cn(
-                        "w-24 h-24 text-white drop-shadow-lg transition-transform duration-200",
-                        showSuccess && "scale-110"
-                      )} />
-                      <div className="absolute -top-3 -right-3 w-6 h-6 bg-white rounded-full opacity-90 animate-pulse" />
-                      <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-white/80 rounded-full opacity-70 animate-pulse" style={{ animationDelay: '300ms' }} />
-                    </>
-                  )}
+                  <Coins className="w-24 h-24 text-white drop-shadow-lg" />
+                  <div className="absolute -top-3 -right-3 w-6 h-6 bg-white rounded-full opacity-90" />
+                  <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-white/80 rounded-full opacity-70" />
                 </div>
               </div>
             </button>
