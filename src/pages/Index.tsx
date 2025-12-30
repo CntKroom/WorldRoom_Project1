@@ -185,9 +185,9 @@ const Index = () => {
           <div className="hidden lg:flex fixed right-[135px] bottom-[280px] z-40">
             <DesktopDonationBar 
               onSendCoins={(amount) => {
-                console.log(`Sending ${amount} coins`);
                 setFlyingCoinsAmount(amount);
               }}
+              creatorId={mockLives[currentLiveIndex]?.id}
             />
           </div>
         )}
@@ -206,9 +206,10 @@ const Index = () => {
             <DesktopGiftButton
               isMuted={isMuted}
               onMuteToggle={() => setIsMuted(!isMuted)}
-              onSendGift={() => {
-                // Gift action
+              onSendGift={(amount) => {
+                setFlyingCoinsAmount(amount);
               }}
+              creatorId={mockLives[currentLiveIndex]?.id}
             />
           </div>
         )}
