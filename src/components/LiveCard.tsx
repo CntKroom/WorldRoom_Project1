@@ -171,7 +171,7 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
               e.stopPropagation();
               handleSendCoin();
             }}
-            className="p-4 rounded-full bg-gold/20 backdrop-blur-sm border border-gold/50 transition-all hover:bg-gold/30 hover:scale-110 glow-gold"
+            className="p-4 rounded-full bg-gold/20 backdrop-blur-sm border border-gold/50 transition-all active:scale-90 active:bg-gold/40 glow-gold"
           >
             <Coins className="w-8 h-8 text-gold-bright" />
           </button>
