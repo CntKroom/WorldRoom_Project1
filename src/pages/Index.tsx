@@ -107,8 +107,8 @@ const Index = () => {
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               {/* Viewers count - mobile/tablet only (inline style) */}
               {mockLives[currentLiveIndex]?.viewers !== undefined && (
-                <div className="flex lg:hidden items-center gap-1">
-                  <Eye className="w-4 h-4 text-crimson" />
+                <div className="flex lg:hidden items-center gap-1 text-foreground">
+                  <Eye className="w-4 h-4" />
                   <span>{mockLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
                 </div>
               )}
@@ -139,7 +139,7 @@ const Index = () => {
               {isFocusMode ? (
                 <EyeOff className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-crimson" />
               ) : (
-                <Eye className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-muted-foreground" />
+                <Eye className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 text-foreground lg:text-muted-foreground" />
               )}
             </button>
           </div>
