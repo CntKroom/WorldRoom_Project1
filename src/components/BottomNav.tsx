@@ -1,7 +1,6 @@
-import { Radio, ShoppingBag, Search, User, Shield, Video } from "lucide-react";
+import { Radio, ShoppingBag, Search, User, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
 
 interface BottomNavProps {
   onRulesClick: () => void;
@@ -10,14 +9,13 @@ interface BottomNavProps {
 const BottomNav = ({ onRulesClick }: BottomNavProps) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useAuth();
 
+  // Creator link removed - access only through profile page
   const navItems = [
     { icon: User, label: "Profil", path: "/profile" },
     { icon: ShoppingBag, label: "Shop", path: "/shop" },
     { icon: Radio, label: "Live", path: "/" },
     { icon: Search, label: "Recherche", path: "/search" },
-    ...(user ? [{ icon: Video, label: "Créateur", path: "/creator" }] : []),
     { icon: Shield, label: "Règles", onClick: onRulesClick },
   ];
 

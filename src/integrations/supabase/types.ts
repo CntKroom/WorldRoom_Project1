@@ -83,21 +83,33 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          creator_activated_at: string | null
+          creator_bio: string | null
+          creator_tags: string[] | null
           id: string
+          is_creator: boolean
           koi_coins: number
           username: string
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          creator_activated_at?: string | null
+          creator_bio?: string | null
+          creator_tags?: string[] | null
           id: string
+          is_creator?: boolean
           koi_coins?: number
           username: string
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
+          creator_activated_at?: string | null
+          creator_bio?: string | null
+          creator_tags?: string[] | null
           id?: string
+          is_creator?: boolean
           koi_coins?: number
           username?: string
         }

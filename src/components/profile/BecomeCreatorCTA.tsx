@@ -1,11 +1,12 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface BecomeCreatorCTAProps {
   onBecomeCreator: () => void;
+  isLoading?: boolean;
 }
 
-const BecomeCreatorCTA = ({ onBecomeCreator }: BecomeCreatorCTAProps) => {
+const BecomeCreatorCTA = ({ onBecomeCreator, isLoading = false }: BecomeCreatorCTAProps) => {
   return (
     <section className="px-6 animate-fade-in-up">
       <div className="relative overflow-hidden bg-gradient-to-br from-plum via-primary/20 to-velvet border border-primary/20 rounded-2xl p-6">
@@ -29,10 +30,20 @@ const BecomeCreatorCTA = ({ onBecomeCreator }: BecomeCreatorCTAProps) => {
           
           <Button 
             onClick={onBecomeCreator}
+            disabled={isLoading}
             className="w-full py-5 bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
           >
-            <Sparkles className="w-4 h-4 mr-2" />
-            Commencer l'aventure
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Activation...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4 mr-2" />
+                Commencer l'aventure
+              </>
+            )}
           </Button>
         </div>
       </div>
