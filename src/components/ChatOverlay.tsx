@@ -395,19 +395,19 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
           onTouchStart={handleMobileScroll}
         >
           {messages.map((msg, index) => {
-            // Progressive opacity: older = more transparent, newest = fully visible
+            // Progressive opacity: oldest = 20%, newest = 100%
             const totalMessages = messages.length;
-            const position = index + 1;
-            // Calculate opacity: from 0.35 (oldest) to 1 (newest)
-            const minOpacity = 0.35;
+            const minOpacity = 0.2;
+            // Last message (index = totalMessages - 1) gets opacity 1
+            // First message (index = 0) gets minOpacity
             const opacity = totalMessages <= 1 
               ? 1 
-              : minOpacity + ((position / totalMessages) * (1 - minOpacity));
+              : minOpacity + ((index / (totalMessages - 1)) * (1 - minOpacity));
 
             return (
               <div
                 key={msg.id}
-                className="animate-fade-in-up transition-opacity duration-300"
+                className="animate-fade-in-up"
                 style={{
                   animationDelay: `${index * 80}ms`,
                   opacity,
