@@ -9,6 +9,7 @@ import Profile from "./pages/Profile";
 import Search from "./pages/Search";
 import Auth from "./pages/Auth";
 import Shop from "./pages/Shop";
+import CreatorDashboard from "./pages/CreatorDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/profile" element={<Profile />} />
             <Route path="/search" element={<Search />} />
             <Route path="/shop" element={<Shop />} />
+            <Route path="/creator" element={<CreatorDashboard />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
