@@ -178,11 +178,6 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
                 <Volume2 className="w-6 h-6 text-gold" />
               )}
             </button>
-            {/* Viewers count below mute button */}
-            <div className="flex flex-col items-center gap-1 text-muted-foreground">
-              <Eye className="w-5 h-5 text-crimson" />
-              <span className="text-xs">{live.viewers.toLocaleString()}</span>
-            </div>
           </div>
         )}
 
