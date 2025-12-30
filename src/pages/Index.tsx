@@ -108,9 +108,20 @@ const Index = () => {
             />
           </div>
           
-          {/* Koi Coins Counter - Desktop only */}
-          <div className="hidden lg:block pointer-events-auto">
-            <KoiCoinsCounter />
+          {/* Koi Coins Counter - Responsive: minimal on mobile, compact on tablet, default on desktop */}
+          <div className="pointer-events-auto">
+            {/* Mobile version */}
+            <div className="block sm:hidden">
+              <KoiCoinsCounter variant="minimal" />
+            </div>
+            {/* Tablet version */}
+            <div className="hidden sm:block lg:hidden">
+              <KoiCoinsCounter variant="compact" />
+            </div>
+            {/* Desktop version */}
+            <div className="hidden lg:block">
+              <KoiCoinsCounter variant="default" />
+            </div>
           </div>
         </div>
 

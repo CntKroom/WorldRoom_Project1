@@ -11,7 +11,12 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export const KoiCoinsCounter = () => {
+interface KoiCoinsCounterProps {
+  variant?: "default" | "compact" | "minimal";
+  className?: string;
+}
+
+export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCounterProps) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [balance, setBalance] = useState<number | null>(null);
@@ -92,6 +97,25 @@ export const KoiCoinsCounter = () => {
     navigate("/shop");
   };
 
+  // Size variants for responsive design
+  const sizeClasses = {
+    default: "px-3 py-1.5 gap-2",
+    compact: "px-2.5 py-1 gap-1.5",
+    minimal: "px-2 py-1 gap-1"
+  };
+
+  const iconSizes = {
+    default: "w-5 h-5",
+    compact: "w-4 h-4",
+    minimal: "w-3.5 h-3.5"
+  };
+
+  const textSizes = {
+    default: "text-sm",
+    compact: "text-xs",
+    minimal: "text-[11px]"
+  };
+
   return (
     <TooltipProvider>
       <Tooltip>
@@ -99,34 +123,38 @@ export const KoiCoinsCounter = () => {
           <button
             onClick={handleClick}
             className={cn(
-              "inline-flex items-center gap-2 bg-background/30 backdrop-blur-sm rounded-full px-3 py-1.5 max-w-full",
+              "inline-flex items-center bg-background/30 backdrop-blur-sm rounded-full max-w-full",
               "border border-gold-soft/30 hover:border-gold-soft/50 transition-all duration-300",
-              "hover:bg-background/40 cursor-pointer group",
-              isAnimating && "animate-pulse"
+              "hover:bg-background/40 cursor-pointer group active:scale-95",
+              sizeClasses[variant],
+              isAnimating && "animate-pulse border-gold-soft/60 bg-gold/10",
+              className
             )}
           >
             <div
               className={cn(
-                "relative",
+                "relative flex-shrink-0",
                 isAnimating && "animate-bounce"
               )}
             >
               <Coins 
                 className={cn(
-                  "w-5 h-5 text-gold-soft transition-all duration-300",
+                  "text-gold-soft transition-all duration-300",
+                  iconSizes[variant],
                   "group-hover:scale-110",
                   isAnimating && "text-gold-bright"
                 )} 
               />
               {isAnimating && (
                 <div className="absolute inset-0 animate-ping">
-                  <Coins className="w-5 h-5 text-gold-soft opacity-50" />
+                  <Coins className={cn(iconSizes[variant], "text-gold-soft opacity-50")} />
                 </div>
               )}
             </div>
             <span
               className={cn(
-                "text-sm font-medium text-foreground/90 transition-all duration-300",
+                "font-medium text-foreground/90 transition-all duration-300 tabular-nums",
+                textSizes[variant],
                 isAnimating && "text-gold-soft scale-105"
               )}
             >
