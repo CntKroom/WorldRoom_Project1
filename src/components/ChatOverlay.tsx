@@ -385,7 +385,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       <div 
         className={cn(
           "fixed bottom-20 z-20 lg:hidden pointer-events-auto transition-all duration-300",
-          isInverted ? "left-20 right-4" : "left-4 right-4"
+          isInverted ? "left-24 right-4" : "left-4 right-4"
         )}
         onClick={(e) => e.stopPropagation()}
       >
@@ -423,7 +423,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       {/* Messages - above input bar */}
       <div className={cn(
         "fixed bottom-36 z-10 lg:hidden pointer-events-none transition-all duration-300",
-        isInverted ? "left-20 right-4" : "left-4 right-20"
+        isInverted ? "left-24 right-4" : "left-4 right-20"
       )}>
         <div 
           ref={messagesContainerRef}
