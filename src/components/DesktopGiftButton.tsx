@@ -69,7 +69,7 @@ const DesktopGiftButton = ({
               className={cn(
                 "absolute flex items-center justify-center",
                 "transition-all duration-200 ease-out origin-center",
-                "focus:outline-none focus-visible:ring-4 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                "focus:outline-none",
                 "cursor-pointer",
                 !disabled && "active:scale-[0.97]",
                 disabled && "opacity-50 cursor-not-allowed"
