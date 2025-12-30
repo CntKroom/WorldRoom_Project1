@@ -163,7 +163,10 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
             timestamp: new Date(payload.new.created_at).getTime(),
           };
 
-          setMessages((prev) => [...prev.slice(-49), newMsg]);
+          setMessages((prev) => {
+            if (prev.some((m) => m.id === newMsg.id)) return prev;
+            return [...prev.slice(-49), newMsg];
+          });
         }
       )
       .subscribe();
@@ -174,20 +177,43 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   }, [isActive, liveId]);
 
   const handleSend = async () => {
-    if (!inputValue.trim()) return;
+    const trimmed = inputValue.trim();
+    if (!trimmed) return;
 
     if (!user) {
       setShowAuthPrompt(true);
       return;
     }
 
-    const { error } = await supabase.from("live_messages").insert({
-      user_id: user.id,
-      live_id: liveId,
-      message: inputValue.trim(),
-    });
+    const { data, error } = await supabase
+      .from("live_messages")
+      .insert({
+        user_id: user.id,
+        live_id: liveId,
+        message: trimmed,
+      })
+      .select("id, created_at")
+      .single();
 
-    if (!error) {
+    if (!error && data) {
+      const username =
+        (user.user_metadata as any)?.username ||
+        (user.email ? user.email.split("@")[0] : null) ||
+        "Moi";
+
+      const optimisticMsg: ChatMessage = {
+        id: data.id,
+        username,
+        avatarUrl: null,
+        message: trimmed,
+        timestamp: new Date(data.created_at).getTime(),
+      };
+
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === optimisticMsg.id)) return prev;
+        return [...prev.slice(-49), optimisticMsg];
+      });
+
       setInputValue("");
       // Force scroll after sending own message
       setTimeout(() => scrollToBottom(true), 100);
