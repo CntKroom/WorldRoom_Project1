@@ -87,7 +87,11 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
 
         {/* Top Bar - Desktop always visible, Mobile/Tablet with fade */}
         {!isFocusMode && (
-          <div className="absolute top-0 left-0 right-16 p-4 flex items-center justify-between z-10">
+          <div className={cn(
+            "absolute top-0 left-0 right-16 p-4 flex items-center justify-between z-10 transition-opacity duration-500",
+            "lg:opacity-100",
+            showOverlay ? "opacity-100" : "opacity-0 lg:opacity-100"
+          )}>
             <div className="flex items-center gap-3">
               <button 
                 onClick={(e) => {
@@ -102,16 +106,12 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
                   className="w-12 h-12 rounded-full border-2 border-crimson object-cover"
                 />
               </button>
-              <div className={cn(
-                "transition-opacity duration-500",
-                "lg:opacity-100",
-                showOverlay ? "opacity-100" : "opacity-0 lg:opacity-100"
-              )}>
+              <div>
                 <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
                 <p className="text-sm text-muted-foreground">{live.title}</p>
               </div>
             </div>
-            {/* Viewers count - always visible */}
+            {/* Viewers count - separate on mobile */}
             <div className="flex items-center gap-1 text-sm text-muted-foreground lg:hidden">
               <Eye className="w-4 h-4 text-crimson" />
               {live.viewers.toLocaleString()}
