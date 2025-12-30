@@ -11,11 +11,6 @@ interface ChatMessage {
   timestamp: number;
 }
 
-const mockMessages: ChatMessage[] = [
-  { id: "1", username: "Étoile_nocturne", message: "Quelle ambiance... 💫", timestamp: Date.now() - 5000 },
-  { id: "2", username: "Rêveur_42", message: "Ta voix est magique", timestamp: Date.now() - 3000 },
-  { id: "3", username: "Luna_douce", message: "✨", timestamp: Date.now() - 1000 },
-];
 
 interface ChatOverlayProps {
   isActive: boolean;
@@ -24,7 +19,7 @@ interface ChatOverlayProps {
 }
 
 const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatOverlayProps) => {
-  const [messages, setMessages] = useState<ChatMessage[]>(mockMessages);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const { user } = useAuth();
@@ -94,7 +89,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
           message: msg.message,
           timestamp: new Date(msg.created_at).getTime(),
         }));
-        setMessages([...mockMessages, ...formattedMessages]);
+        setMessages(formattedMessages);
       }
     };
 
@@ -131,35 +126,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default" }: ChatO
       )
       .subscribe();
 
-    // Simulate some fake messages for demo
-    const newMessages = [
-      "Magnifique...",
-      "Continue 💋",
-      "J'adore cette ambiance",
-      "🔥",
-      "Tu es incroyable",
-      "✨✨",
-      "Parfait",
-      "Quelle douceur...",
-    ];
-
-    const interval = setInterval(() => {
-      const randomMessage = newMessages[Math.floor(Math.random() * newMessages.length)];
-      const randomUsername = `User_${Math.floor(Math.random() * 1000)}`;
-
-      setMessages((prev) => [
-        ...prev.slice(-9),
-        {
-          id: Date.now().toString(),
-          username: randomUsername,
-          message: randomMessage,
-          timestamp: Date.now(),
-        },
-      ]);
-    }, 5000);
-
     return () => {
-      clearInterval(interval);
       supabase.removeChannel(channel);
     };
   }, [isActive, liveId]);
