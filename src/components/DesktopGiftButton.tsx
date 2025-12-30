@@ -75,6 +75,7 @@ const DesktopGiftButton = ({
                 "cursor-pointer",
                 !disabled && [
                   "hover:shadow-[0_0_60px_rgba(212,175,55,0.4)]",
+                  "active:scale-95",
                 ],
                 disabled && "opacity-50 cursor-not-allowed"
               )}
