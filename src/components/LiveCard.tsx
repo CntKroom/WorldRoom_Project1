@@ -158,26 +158,37 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           )}
         </div>
 
-        {/* Desktop Right Side Actions only */}
+        {/* Desktop Bottom Right Gift Button with Mute */}
         {!isFocusMode && (
-          <div className="hidden lg:flex absolute right-4 bottom-20 flex-col items-center gap-4 z-10">
-            <ReactionButton
-              icon={Coins}
-              onClick={() => {}}
-            />
-            <button 
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsMuted(!isMuted);
-              }}
-              className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
-            >
-              {isMuted ? (
-                <VolumeX className="w-6 h-6" />
-              ) : (
-                <Volume2 className="w-6 h-6 text-gold" />
-              )}
-            </button>
+          <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
+            <div className="relative flex items-center bg-background/80 backdrop-blur-lg border border-border/50 rounded-2xl overflow-hidden">
+              {/* Mute button - left side */}
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsMuted(!isMuted);
+                }}
+                className="p-4 border-r border-border/50 transition-all hover:bg-background/60"
+              >
+                {isMuted ? (
+                  <VolumeX className="w-6 h-6 text-muted-foreground" />
+                ) : (
+                  <Volume2 className="w-6 h-6 text-gold" />
+                )}
+              </button>
+              
+              {/* Gift/Coins button - main area */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  // Gift action
+                }}
+                className="flex items-center gap-3 px-6 py-4 transition-all hover:bg-gold/10"
+              >
+                <Coins className="w-7 h-7 text-gold" />
+                <span className="text-lg font-medium text-foreground">Envoyer un cadeau</span>
+              </button>
+            </div>
           </div>
         )}
 
