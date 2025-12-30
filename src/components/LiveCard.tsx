@@ -5,6 +5,9 @@ import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay from "./ChatOverlay";
 import ReactionButton from "./ReactionButton";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
 interface LiveCardProps {
   live: Live;
@@ -14,11 +17,43 @@ interface LiveCardProps {
 
 const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [isMuted, setIsMuted] = useState(true);
   const [isLiked, setIsLiked] = useState(false);
   const [showReaction, setShowReaction] = useState(false);
   const [showOverlay, setShowOverlay] = useState(true);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleSendCoin = () => {
+    if (!user) {
+      toast({
+        title: "Connexion requise",
+        description: "Connectez-vous pour envoyer des coins.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    supabase.rpc("spend_koi_coins", {
+      p_user_id: user.id,
+      p_amount: 1,
+      p_type: "tip_sent",
+      p_metadata: { creator_id: live.id, tip_amount: 1 },
+    }).then(({ error }) => {
+      if (error?.message?.includes("Insufficient")) {
+        toast({
+          title: "Solde insuffisant",
+          description: "Vous n'avez plus assez de coins.",
+          variant: "destructive",
+        });
+      } else if (!error) {
+        toast({
+          title: "Coin envoyé !",
+          description: "Merci pour votre soutien.",
+        });
+      }
+    });
+  };
 
   // Hide overlay after 5 seconds when card becomes active
   useEffect(() => {
@@ -133,23 +168,22 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
         <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6 z-10 lg:hidden">
           <ReactionButton
             icon={Coins}
-            onClick={() => {}}
+            onClick={handleSendCoin}
+            activeColor="text-gold"
           />
-          {!isFocusMode && (
-            <button 
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsMuted(!isMuted);
-              }}
-              className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
-            >
-              {isMuted ? (
-                <VolumeX className="w-6 h-6" />
-              ) : (
-                <Volume2 className="w-6 h-6 text-gold" />
-              )}
-            </button>
-          )}
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsMuted(!isMuted);
+            }}
+            className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
+          >
+            {isMuted ? (
+              <VolumeX className="w-6 h-6" />
+            ) : (
+              <Volume2 className="w-6 h-6 text-gold" />
+            )}
+          </button>
         </div>
 
 
