@@ -173,39 +173,13 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
 
   // Message component for reuse
   const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => (
-    <div className={cn(
-      "flex gap-2 animate-fade-in",
-      isDesktop ? "items-start" : "items-center"
-    )}>
-      {/* Avatar */}
+    <div className="animate-fade-in">
       <div className={cn(
-        "shrink-0 rounded-full bg-plum/60 flex items-center justify-center overflow-hidden border border-gold/20",
-        isDesktop ? "w-8 h-8" : "w-6 h-6"
-      )}>
-        {msg.avatarUrl ? (
-          <img 
-            src={msg.avatarUrl} 
-            alt={msg.username}
-            className="w-full h-full object-cover"
-          />
-        ) : (
-          <span className={cn(
-            "font-medium text-gold-soft uppercase",
-            isDesktop ? "text-xs" : "text-[10px]"
-          )}>
-            {msg.username.charAt(0)}
-          </span>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className={cn(
-        "flex-1 min-w-0",
         isDesktop ? "bg-background/50 rounded-lg px-3 py-2 border border-border/20" : ""
       )}>
         <div className="flex items-baseline gap-2 flex-wrap">
           <span className={cn(
-            "font-medium text-gold-soft shrink-0",
+            "font-medium text-gold-soft",
             isDesktop ? "text-xs" : "text-[11px]"
           )}>
             {msg.username}
@@ -324,29 +298,13 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
                 opacity: 0.7 + index * 0.075,
               }}
             >
-              <div className="inline-flex items-start gap-2 bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[85%]">
-                {/* Mini avatar */}
-                <div className="w-5 h-5 shrink-0 rounded-full bg-plum/60 flex items-center justify-center overflow-hidden border border-gold/20">
-                  {msg.avatarUrl ? (
-                    <img 
-                      src={msg.avatarUrl} 
-                      alt={msg.username}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-[9px] font-medium text-gold-soft uppercase">
-                      {msg.username.charAt(0)}
-                    </span>
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="text-[11px] font-medium text-gold-soft block">
-                    {msg.username}
-                  </span>
-                  <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
-                    {msg.message}
-                  </p>
-                </div>
+              <div className="bg-background/40 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[85%]">
+                <span className="text-[11px] font-medium text-gold-soft block">
+                  {msg.username}
+                </span>
+                <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
+                  {msg.message}
+                </p>
               </div>
             </div>
           ))}
