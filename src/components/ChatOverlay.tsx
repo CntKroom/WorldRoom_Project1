@@ -32,7 +32,6 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const isUserScrolledUp = useRef(false);
   const isInitialLoad = useRef(true);
   const touchStartY = useRef<number>(0);
-  const prevBodyOverflow = useRef<string | null>(null);
 
   // Check if user is near the bottom of the chat
   const isNearBottom = useCallback(() => {
@@ -59,54 +58,41 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     return container.scrollHeight - container.scrollTop - container.clientHeight < threshold;
   }, []);
 
-  const lockGlobalScroll = useCallback(() => {
-    if (typeof document === "undefined") return;
-    if (prevBodyOverflow.current === null) {
-      prevBodyOverflow.current = document.body.style.overflow;
-    }
-    document.body.style.overflow = "hidden";
-  }, []);
-
-  const unlockGlobalScroll = useCallback(() => {
-    if (typeof document === "undefined") return;
-    if (prevBodyOverflow.current !== null) {
-      document.body.style.overflow = prevBodyOverflow.current;
-      prevBodyOverflow.current = null;
-    } else {
-      document.body.style.overflow = "";
-    }
+  const setMobileOverscrollBehavior = useCallback((behavior: "contain" | "auto") => {
+    const container = mobileMessagesRef.current;
+    if (!container) return;
+    container.style.setProperty("overscroll-behavior-y", behavior);
   }, []);
 
   // Handle touch start to track initial position
   const handleMobileTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
     touchStartY.current = e.touches[0].clientY;
-    lockGlobalScroll();
-  }, [lockGlobalScroll]);
+    // Default: prevent scroll chaining to the live feed
+    setMobileOverscrollBehavior("contain");
+  }, [setMobileOverscrollBehavior]);
 
-  // Handle touch move with smart propagation + global scroll lock
+  // Handle touch move with smart scroll chaining
   const handleMobileTouchMove = useCallback((e: TouchEvent<HTMLDivElement>) => {
     const currentY = e.touches[0].clientY;
     const deltaY = touchStartY.current - currentY;
+
+    // Swiping up (finger goes up) normally scrolls down / towards the next live
     const isSwipingUp = deltaY > 0;
 
-    // Only allow global scroll if at bottom AND user keeps swiping up
+    // Only when already at the bottom AND swiping up: allow global scroll to chain
     if (isMobileAtBottom() && isSwipingUp) {
-      unlockGlobalScroll();
+      setMobileOverscrollBehavior("auto");
       return;
     }
 
-    lockGlobalScroll();
+    // Otherwise: keep scroll fully inside the comments
+    setMobileOverscrollBehavior("contain");
     e.stopPropagation();
-  }, [isMobileAtBottom, lockGlobalScroll, unlockGlobalScroll]);
+  }, [isMobileAtBottom, setMobileOverscrollBehavior]);
 
   const handleMobileTouchEnd = useCallback(() => {
-    unlockGlobalScroll();
-  }, [unlockGlobalScroll]);
-
-  // Safety cleanup (avoid getting stuck with locked scroll)
-  useEffect(() => {
-    return () => unlockGlobalScroll();
-  }, [unlockGlobalScroll]);
+    setMobileOverscrollBehavior("contain");
+  }, [setMobileOverscrollBehavior]);
 
   // Auto-scroll to bottom
   const scrollToBottom = useCallback((force = false) => {
@@ -355,7 +341,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
         {/* Messages - scrollable independently with smart propagation */}
         <div 
           ref={mobileMessagesRef}
-          className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto overscroll-none"
+          className="space-y-2 mb-4 pr-16 max-h-40 overflow-y-auto pointer-events-auto overscroll-contain"
           style={{ WebkitOverflowScrolling: "touch" }}
           onTouchStart={handleMobileTouchStart}
           onTouchMoveCapture={handleMobileTouchMove}
