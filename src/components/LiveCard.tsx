@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, MessageCircle, Coins, Eye, Volume2, VolumeX } from "lucide-react";
+import { Heart, Coins, Eye, Volume2, VolumeX } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay from "./ChatOverlay";
@@ -18,6 +18,22 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
   const [isMuted, setIsMuted] = useState(true);
   const [isLiked, setIsLiked] = useState(false);
   const [showReaction, setShowReaction] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(true);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Hide overlay after 5 seconds when card becomes active
+  useEffect(() => {
+    if (isActive) {
+      setShowOverlay(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setShowOverlay(false);
+      }, 5000);
+    }
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [isActive]);
 
   const handleDoubleTap = () => {
     setIsLiked(true);
@@ -25,8 +41,14 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
     setTimeout(() => setShowReaction(false), 1000);
   };
 
+  const handleTap = () => {
+    setShowOverlay(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setShowOverlay(false), 5000);
+  };
+
   return (
-    <div className="relative h-screen w-full snap-start overflow-hidden flex">
+    <div className="relative h-screen w-full snap-start overflow-hidden flex" onClick={handleTap}>
       {/* Video Container - Centered on desktop */}
       <div 
         className="relative h-full w-full lg:w-auto lg:aspect-[9/16] lg:mx-auto lg:max-h-screen"
@@ -63,12 +85,19 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           </div>
         )}
 
-        {/* Top Bar */}
+        {/* Top Bar - Desktop always visible, Mobile/Tablet with fade */}
         {!isFocusMode && (
-          <div className="absolute top-0 left-0 right-16 p-4 flex items-center justify-between z-10">
+          <div className={cn(
+            "absolute top-0 left-0 right-16 p-4 flex items-center justify-between z-10 transition-opacity duration-500",
+            "lg:opacity-100",
+            showOverlay ? "opacity-100" : "opacity-0 lg:opacity-100"
+          )}>
             <div className="flex items-center gap-3">
               <button 
-                onClick={() => navigate('/profile')}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate('/profile');
+                }}
                 className="relative cursor-pointer transition-transform hover:scale-105"
               >
                 <img 
@@ -79,21 +108,32 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
               </button>
               <div>
                 <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
-                <div className="flex items-center gap-2">
-                  <p className="text-sm text-muted-foreground">{live.title}</p>
-                  <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                    <Eye className="w-3 h-3 text-crimson" />
-                    {live.viewers.toLocaleString()}
-                  </span>
-                </div>
+                <p className="text-sm text-muted-foreground">{live.title}</p>
               </div>
+            </div>
+            {/* Viewers count - separate on mobile */}
+            <div className="flex items-center gap-1 text-sm text-muted-foreground lg:hidden">
+              <Eye className="w-4 h-4 text-crimson" />
+              {live.viewers.toLocaleString()}
             </div>
           </div>
         )}
 
-        {/* Tags */}
+        {/* Desktop viewers - next to title */}
         {!isFocusMode && (
-          <div className="absolute top-20 left-0 right-0 px-4 flex gap-2 overflow-x-auto hide-scrollbar">
+          <div className="hidden lg:flex absolute top-6 right-20 items-center gap-1 text-sm text-muted-foreground z-10">
+            <Eye className="w-4 h-4 text-crimson" />
+            {live.viewers.toLocaleString()}
+          </div>
+        )}
+
+        {/* Tags - with fade on mobile/tablet */}
+        {!isFocusMode && (
+          <div className={cn(
+            "absolute top-20 left-0 right-0 px-4 flex gap-2 overflow-x-auto hide-scrollbar transition-opacity duration-500",
+            "lg:opacity-100",
+            showOverlay ? "opacity-100" : "opacity-0 lg:opacity-100"
+          )}>
             {live.tags.map((tag) => (
               <span 
                 key={tag}
@@ -113,7 +153,10 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           />
           {!isFocusMode && (
             <button 
-              onClick={() => setIsMuted(!isMuted)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMuted(!isMuted);
+              }}
               className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
             >
               {isMuted ? (
