@@ -104,21 +104,18 @@ const Index = () => {
           {/* Right side - Viewers + Koi Coins Counter with Focus Toggle underneath */}
           <div className="pointer-events-auto flex flex-col items-end gap-2">
             {/* Top row: Viewers (mobile/tablet only) + Koi Coins */}
-            <div className="flex items-center gap-2">
-              {/* Viewers count - mobile/tablet only */}
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+              {/* Viewers count - mobile/tablet only (inline style) */}
               {mockLives[currentLiveIndex]?.viewers !== undefined && (
-                <div className="flex lg:hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/30 backdrop-blur-sm border border-border/30">
-                  <Eye className="w-3.5 h-3.5 text-crimson" />
-                  <span className="text-xs text-foreground/80">{mockLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
+                <div className="flex lg:hidden items-center gap-1">
+                  <Eye className="w-4 h-4 text-crimson" />
+                  <span>{mockLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
                 </div>
               )}
               
-              {/* Koi Coins Counter - Responsive variants */}
-              <div className="block sm:hidden">
-                <KoiCoinsCounter variant="minimal" />
-              </div>
-              <div className="hidden sm:block lg:hidden">
-                <KoiCoinsCounter variant="compact" />
+              {/* Koi Coins Counter - inline for mobile/tablet, styled for desktop */}
+              <div className="block lg:hidden">
+                <KoiCoinsCounter variant="inline" />
               </div>
               <div className="hidden lg:block">
                 <KoiCoinsCounter variant="default" />
