@@ -7,8 +7,8 @@ interface DesktopDonationBarProps {
   onSendCoins?: (amount: number) => void;
   userBalance?: number;
 }
-
 const PRESET_AMOUNTS = [5, 10, 20, 50, 100, 500];
+const MAX_AMOUNT = 99999;
 
 const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonationBarProps) => {
   const [amount, setAmount] = useState<number>(5);
@@ -32,12 +32,15 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
 
   const handleCustomChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, "");
-    setCustomValue(value);
     const numValue = parseInt(value, 10);
-    if (!isNaN(numValue) && numValue >= 1) {
-      setAmount(numValue);
+    
+    if (!isNaN(numValue)) {
+      const cappedValue = Math.min(numValue, MAX_AMOUNT);
+      setCustomValue(cappedValue.toString());
+      setAmount(cappedValue);
       setIsCustomMode(true);
     } else if (value === "") {
+      setCustomValue("");
       setAmount(0);
     }
   };
@@ -163,7 +166,7 @@ const DesktopDonationBar = ({ onSendCoins, userBalance = 1250 }: DesktopDonation
         ) : (
           <>
             <Send className="w-4 h-4" />
-            <span>Envoyer {amount}</span>
+            <span>Envoyer {Math.min(amount, MAX_AMOUNT).toLocaleString()}</span>
           </>
         )}
       </button>
