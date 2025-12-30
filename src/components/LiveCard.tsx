@@ -130,7 +130,7 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
 
       {/* Desktop Chat Panel */}
       {!isFocusMode && (
-        <div className="hidden lg:flex absolute right-0 top-0 bottom-0 w-80 xl:w-96">
+        <div className="hidden lg:flex absolute right-0 top-0 bottom-16 w-80 xl:w-96">
           <ChatOverlay isActive={isActive} variant="desktop" />
         </div>
       )}
