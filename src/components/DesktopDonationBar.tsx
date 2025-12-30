@@ -219,28 +219,6 @@ const DesktopDonationBar = ({ onSendCoins, creatorId }: DesktopDonationBarProps)
         />
       </div>
 
-      {/* Balance Display */}
-      <div 
-        className={cn(
-          "flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-background/40 border border-border/30 transition-all duration-300",
-          isAnimating && "border-gold/50 bg-gold/10"
-        )}
-      >
-        <Coins 
-          className={cn(
-            "w-4 h-4 text-gold transition-all duration-300",
-            isAnimating && "animate-bounce text-gold-bright"
-          )} 
-        />
-        <span 
-          className={cn(
-            "font-medium text-sm text-muted-foreground transition-all duration-300",
-            isAnimating && "text-gold-soft scale-105"
-          )}
-        >
-          {userBalance.toLocaleString("fr-FR")} coins
-        </span>
-      </div>
 
       {/* Send Button */}
       <button
