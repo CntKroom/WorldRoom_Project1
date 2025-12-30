@@ -49,11 +49,11 @@ const FlyingCoins = ({ amount, onComplete }: FlyingCoinsProps) => {
           key={coin.id}
           className={cn(
             "absolute",
-            "animate-[fly-to-center_0.8s_ease-out_forwards]"
+            "animate-fly-to-center"
           )}
           style={{
-            right: "100px",
-            bottom: "280px",
+            right: "135px",
+            bottom: "300px",
             animationDelay: `${coin.delay}s`,
             transform: `translateX(${coin.x}px)`,
           }}
