@@ -20,7 +20,6 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
   const { user } = useAuth();
   const navigate = useNavigate();
   const [balance, setBalance] = useState<number | null>(null);
-  const [isAnimating, setIsAnimating] = useState(false);
 
   // Fetch initial balance
   useEffect(() => {
@@ -60,14 +59,7 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
         },
         (payload) => {
           const newBalance = payload.new.koi_coins as number;
-
-          setBalance((prev) => {
-            if (prev !== null && newBalance !== prev) {
-              setIsAnimating(true);
-              window.setTimeout(() => setIsAnimating(false), 600);
-            }
-            return newBalance;
-          });
+          setBalance(newBalance);
         }
       )
       .subscribe();
@@ -119,35 +111,22 @@ export const KoiCoinsCounter = ({ variant = "default", className }: KoiCoinsCoun
               "inline-flex items-center transition-all duration-300 cursor-pointer group active:scale-95",
               !isInline && "bg-background/30 backdrop-blur-sm rounded-full max-w-full border border-gold-soft/30 hover:border-gold-soft/50 hover:bg-background/40",
               sizeClasses[variant],
-              isAnimating && !isInline && "animate-pulse border-gold-soft/60 bg-gold/10",
               className
             )}
           >
-            <div
-              className={cn(
-                "relative flex-shrink-0",
-                isAnimating && "animate-bounce"
-              )}
-            >
+            <div className="relative flex-shrink-0">
               <Coins 
                 className={cn(
                   "text-gold-soft transition-all duration-300",
                   iconSizes[variant],
-                  "group-hover:scale-110",
-                  isAnimating && "text-gold-bright"
+                  "group-hover:scale-110"
                 )} 
               />
-              {isAnimating && (
-                <div className="absolute inset-0 animate-ping">
-                  <Coins className={cn(iconSizes[variant], "text-gold-soft opacity-50")} />
-                </div>
-              )}
             </div>
             <span
               className={cn(
                 "font-medium text-foreground/90 transition-all duration-300 tabular-nums",
-                textSizes[variant],
-                isAnimating && "text-gold-soft scale-105"
+                textSizes[variant]
               )}
             >
               {balance.toLocaleString("fr-FR")}
