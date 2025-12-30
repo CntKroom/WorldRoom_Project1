@@ -63,6 +63,7 @@ export default {
         gold: {
           DEFAULT: "hsl(var(--gold))",
           soft: "hsl(var(--gold-soft))",
+          bright: "hsl(var(--gold-bright))",
         },
         rose: "hsl(var(--rose))",
         velvet: "hsl(var(--velvet))",

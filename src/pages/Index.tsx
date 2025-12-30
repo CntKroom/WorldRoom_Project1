@@ -7,6 +7,7 @@ import FocusModeToggle from "@/components/FocusModeToggle";
 import DesktopGiftButton from "@/components/DesktopGiftButton";
 import DesktopDonationBar from "@/components/DesktopDonationBar";
 import FlyingCoins from "@/components/FlyingCoins";
+import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
 
 import BottomNav from "@/components/BottomNav";
@@ -97,12 +98,21 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
-        {/* Focus Mode Toggle with viewers count */}
-        <FocusModeToggle 
-          isFocusMode={isFocusMode} 
-          onToggle={() => setIsFocusMode(!isFocusMode)}
-          viewers={mockLives[currentLiveIndex]?.viewers}
-        />
+        {/* Header with Focus Mode Toggle and Koi Coins Counter */}
+        <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-between pointer-events-none">
+          <div className="pointer-events-auto">
+            <FocusModeToggle 
+              isFocusMode={isFocusMode} 
+              onToggle={() => setIsFocusMode(!isFocusMode)}
+              viewers={mockLives[currentLiveIndex]?.viewers}
+            />
+          </div>
+          
+          {/* Koi Coins Counter - Desktop only */}
+          <div className="hidden lg:block pointer-events-auto">
+            <KoiCoinsCounter />
+          </div>
+        </div>
 
         {/* Desktop Navigation Arrows - positioned just outside the video (9/16 aspect = ~28vh half-width) */}
         <button
