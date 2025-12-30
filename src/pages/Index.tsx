@@ -194,7 +194,6 @@ const Index = () => {
                 live={live}
                 isActive={index === currentLiveIndex}
                 isFocusMode={isFocusMode}
-                onToggleFocus={() => setIsFocusMode(!isFocusMode)}
               />
             </div>
           ))}
