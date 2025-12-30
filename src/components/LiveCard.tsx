@@ -158,70 +158,26 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           )}
         </div>
 
-        {/* Desktop Right Panel - Profile, Info, Actions stacked vertically */}
+        {/* Desktop Right Side Actions only */}
         {!isFocusMode && (
-          <div className="hidden lg:flex absolute right-4 top-4 bottom-20 flex-col items-end gap-4 z-10">
-            {/* Profile & Info */}
-            <div className="flex flex-col items-end gap-3">
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate('/profile');
-                }}
-                className="relative cursor-pointer transition-transform hover:scale-105"
-              >
-                <img 
-                  src={live.avatar} 
-                  alt={live.streamerName}
-                  className="w-14 h-14 rounded-full border-2 border-crimson object-cover"
-                />
-              </button>
-              <div className="text-right">
-                <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
-                <p className="text-sm text-muted-foreground">{live.title}</p>
-              </div>
-              {/* Viewers */}
-              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                <Eye className="w-4 h-4 text-crimson" />
-                {live.viewers.toLocaleString()}
-              </div>
-            </div>
-
-            {/* Tags - vertical on desktop */}
-            <div className="flex flex-col items-end gap-2 max-h-32 overflow-y-auto hide-scrollbar">
-              {live.tags.map((tag) => (
-                <span 
-                  key={tag}
-                  className="px-3 py-1 rounded-full bg-plum/60 backdrop-blur-sm text-xs font-medium text-gold-soft border border-gold/20"
-                >
-                  #{tag}
-                </span>
-              ))}
-            </div>
-
-            {/* Spacer to push actions to bottom */}
-            <div className="flex-1" />
-
-            {/* Actions stacked at bottom right */}
-            <div className="flex flex-col items-center gap-4">
-              <ReactionButton
-                icon={Coins}
-                onClick={() => {}}
-              />
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsMuted(!isMuted);
-                }}
-                className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
-              >
-                {isMuted ? (
-                  <VolumeX className="w-6 h-6" />
-                ) : (
-                  <Volume2 className="w-6 h-6 text-gold" />
-                )}
-              </button>
-            </div>
+          <div className="hidden lg:flex absolute right-4 bottom-20 flex-col items-center gap-4 z-10">
+            <ReactionButton
+              icon={Coins}
+              onClick={() => {}}
+            />
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMuted(!isMuted);
+              }}
+              className="p-3 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60"
+            >
+              {isMuted ? (
+                <VolumeX className="w-6 h-6" />
+              ) : (
+                <Volume2 className="w-6 h-6 text-gold" />
+              )}
+            </button>
           </div>
         )}
 
@@ -231,6 +187,49 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
         {/* Bottom Gradient */}
         <div className="absolute bottom-0 left-0 right-0 h-40 gradient-fade-up pointer-events-none" />
       </div>
+
+      {/* Desktop Left Panel - Profile, Info, Tags in black area */}
+      {!isFocusMode && (
+        <div className="hidden lg:flex absolute left-[calc(50%-45vh+1rem)] xl:left-[calc(50%-45vh)] top-4 flex-col items-start gap-4 z-10 -translate-x-full pr-6">
+          {/* Profile & Info */}
+          <div className="flex flex-col items-start gap-3">
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate('/profile');
+              }}
+              className="relative cursor-pointer transition-transform hover:scale-105"
+            >
+              <img 
+                src={live.avatar} 
+                alt={live.streamerName}
+                className="w-14 h-14 rounded-full border-2 border-crimson object-cover"
+              />
+            </button>
+            <div className="text-left">
+              <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
+              <p className="text-sm text-muted-foreground">{live.title}</p>
+            </div>
+            {/* Viewers */}
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Eye className="w-4 h-4 text-crimson" />
+              {live.viewers.toLocaleString()}
+            </div>
+          </div>
+
+          {/* Tags - vertical on desktop */}
+          <div className="flex flex-col items-start gap-2 max-h-40 overflow-y-auto hide-scrollbar">
+            {live.tags.map((tag) => (
+              <span 
+                key={tag}
+                className="px-3 py-1 rounded-full bg-plum/60 backdrop-blur-sm text-xs font-medium text-gold-soft border border-gold/20"
+              >
+                #{tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Desktop Chat Panel - Left side */}
       {!isFocusMode && (
