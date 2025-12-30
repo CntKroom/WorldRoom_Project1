@@ -33,7 +33,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const isInitialLoad = useRef(true);
   const touchStartY = useRef<number>(0);
   const wasAtBottomOnTouchStart = useRef(false);
-  const shouldTriggerNextLive = useRef(false);
+  const feedScrollTopOnTouchStart = useRef<number>(0);
   const prevFeedOverflowY = useRef<string | null>(null);
 
   const isNearBottom = useCallback(() => {
@@ -95,15 +95,17 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const handleMobileTouchStart = useCallback(
     (e: TouchEvent<HTMLDivElement>) => {
       touchStartY.current = e.touches[0].clientY;
-      shouldTriggerNextLive.current = false;
+
+      const feed = document.querySelector<HTMLElement>(".snap-mandatory");
+      feedScrollTopOnTouchStart.current = feed?.scrollTop ?? 0;
 
       wasAtBottomOnTouchStart.current = isMobileAtBottom();
 
       // Default: prevent scroll chaining to the live feed
       setMobileOverscrollBehavior("contain");
 
-      // If we're NOT at the bottom, lock the feed immediately to avoid accidental live switching.
-      // If we ARE at the bottom, keep it unlocked so the same swipe can switch live.
+      // If we're NOT at the bottom, lock the feed to avoid accidental live switching.
+      // If we ARE at the bottom, keep it unlocked so a swipe can switch live.
       if (wasAtBottomOnTouchStart.current) {
         unlockFeedScroll();
       } else {
@@ -120,16 +122,14 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       const deltaY = touchStartY.current - currentY;
       const isSwipingUp = deltaY > 0;
 
-      // Only when the user started at the bottom and keeps swiping up: allow global scroll
-      if (wasAtBottomOnTouchStart.current && isSwipingUp && Math.abs(deltaY) > 18) {
-        shouldTriggerNextLive.current = true;
+      // If user started at bottom and is swiping up: allow global scroll to chain
+      if (wasAtBottomOnTouchStart.current && isSwipingUp) {
         unlockFeedScroll();
         setMobileOverscrollBehavior("auto");
         return;
       }
 
       // Otherwise: keep scroll inside the comments
-      shouldTriggerNextLive.current = false;
       setMobileOverscrollBehavior("contain");
       lockFeedScroll();
       e.stopPropagation();
@@ -137,21 +137,26 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
     [lockFeedScroll, setMobileOverscrollBehavior, unlockFeedScroll]
   );
 
-  const handleMobileTouchEnd = useCallback(() => {
-    const shouldGoNext = shouldTriggerNextLive.current;
+  const handleMobileTouchEnd = useCallback(
+    (e: TouchEvent<HTMLDivElement>) => {
+      const endY = e.changedTouches?.[0]?.clientY ?? touchStartY.current;
+      const deltaY = touchStartY.current - endY;
+      const isSwipingUp = deltaY > 30;
 
-    shouldTriggerNextLive.current = false;
-    wasAtBottomOnTouchStart.current = false;
-    setMobileOverscrollBehavior("contain");
-    unlockFeedScroll();
-
-    // Fallback: if the browser didn't chain-scroll to the feed, trigger it manually.
-    if (shouldGoNext) {
       const feed = document.querySelector<HTMLElement>(".snap-mandatory");
-      feed?.scrollBy({ top: window.innerHeight, behavior: "smooth" });
-    }
-  }, [setMobileOverscrollBehavior, unlockFeedScroll]);
+      const feedDidNotMove = Math.abs((feed?.scrollTop ?? 0) - feedScrollTopOnTouchStart.current) < 4;
 
+      // Fallback: if chaining didn't happen, manually move to next live.
+      if (wasAtBottomOnTouchStart.current && isSwipingUp && feedDidNotMove) {
+        feed?.scrollBy({ top: window.innerHeight, behavior: "smooth" });
+      }
+
+      wasAtBottomOnTouchStart.current = false;
+      setMobileOverscrollBehavior("contain");
+      unlockFeedScroll();
+    },
+    [setMobileOverscrollBehavior, unlockFeedScroll]
+  );
   // Auto-scroll to bottom
   const scrollToBottom = useCallback((force = false) => {
     if (messagesEndRef.current) {
