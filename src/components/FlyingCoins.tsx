@@ -52,8 +52,8 @@ const FlyingCoins = ({ amount, onComplete }: FlyingCoinsProps) => {
             "animate-fly-to-center"
           )}
           style={{
-            right: "185px",
-            bottom: "290px",
+            right: "220px",
+            bottom: "305px",
             animationDelay: `${coin.delay}s`,
             transform: `translateX(${coin.x}px)`,
           }}
