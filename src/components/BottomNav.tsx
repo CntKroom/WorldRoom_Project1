@@ -1,4 +1,4 @@
-import { Home, Heart, Bell, User, Shield } from "lucide-react";
+import { Home, Gift, Bell, User, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -12,7 +12,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
 
   const navItems = [
     { icon: User, label: "Profil", path: "/profile" },
-    { icon: Heart, label: "Favoris", path: "/favorites" },
+    { icon: Gift, label: "Cadeaux", path: "/gifts" },
     { icon: Home, label: "Accueil", path: "/" },
     { icon: Bell, label: "Notifications", path: "/notifications" },
     { icon: Shield, label: "Règles", onClick: onRulesClick },
