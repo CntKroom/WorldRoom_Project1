@@ -33,6 +33,7 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const isInitialLoad = useRef(true);
   const touchStartY = useRef<number>(0);
   const wasAtBottomOnTouchStart = useRef(false);
+  const shouldTriggerNextLive = useRef(false);
   const prevFeedOverflowY = useRef<string | null>(null);
 
   const isNearBottom = useCallback(() => {
@@ -94,13 +95,22 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   const handleMobileTouchStart = useCallback(
     (e: TouchEvent<HTMLDivElement>) => {
       touchStartY.current = e.touches[0].clientY;
+      shouldTriggerNextLive.current = false;
+
       wasAtBottomOnTouchStart.current = isMobileAtBottom();
 
       // Default: prevent scroll chaining to the live feed
       setMobileOverscrollBehavior("contain");
-      lockFeedScroll();
+
+      // If we're NOT at the bottom, lock the feed immediately to avoid accidental live switching.
+      // If we ARE at the bottom, keep it unlocked so the same swipe can switch live.
+      if (wasAtBottomOnTouchStart.current) {
+        unlockFeedScroll();
+      } else {
+        lockFeedScroll();
+      }
     },
-    [isMobileAtBottom, lockFeedScroll, setMobileOverscrollBehavior]
+    [isMobileAtBottom, lockFeedScroll, setMobileOverscrollBehavior, unlockFeedScroll]
   );
 
   // Handle touch move with smart scroll priority
@@ -110,14 +120,16 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
       const deltaY = touchStartY.current - currentY;
       const isSwipingUp = deltaY > 0;
 
-      // Only when the user STARTED at the bottom and keeps swiping up: allow global scroll
+      // Only when the user started at the bottom and keeps swiping up: allow global scroll
       if (wasAtBottomOnTouchStart.current && isSwipingUp && Math.abs(deltaY) > 18) {
+        shouldTriggerNextLive.current = true;
         unlockFeedScroll();
         setMobileOverscrollBehavior("auto");
         return;
       }
 
       // Otherwise: keep scroll inside the comments
+      shouldTriggerNextLive.current = false;
       setMobileOverscrollBehavior("contain");
       lockFeedScroll();
       e.stopPropagation();
@@ -126,9 +138,18 @@ const ChatOverlay = ({ isActive, variant = "mobile", liveId = "default", viewers
   );
 
   const handleMobileTouchEnd = useCallback(() => {
+    const shouldGoNext = shouldTriggerNextLive.current;
+
+    shouldTriggerNextLive.current = false;
     wasAtBottomOnTouchStart.current = false;
     setMobileOverscrollBehavior("contain");
     unlockFeedScroll();
+
+    // Fallback: if the browser didn't chain-scroll to the feed, trigger it manually.
+    if (shouldGoNext) {
+      const feed = document.querySelector<HTMLElement>(".snap-mandatory");
+      feed?.scrollBy({ top: window.innerHeight, behavior: "smooth" });
+    }
   }, [setMobileOverscrollBehavior, unlockFeedScroll]);
 
   // Auto-scroll to bottom
