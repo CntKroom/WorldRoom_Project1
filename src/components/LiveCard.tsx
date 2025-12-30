@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Coins, Volume2, VolumeX, ArrowUpDown } from "lucide-react";
+import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay from "./ChatOverlay";
@@ -165,10 +165,10 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
           </div>
         )}
 
-        {/* Right Side Actions - Mobile/Tablet only */}
+        {/* Side Actions - Mobile/Tablet only */}
         <div className={cn(
-          "absolute right-4 flex flex-col items-center gap-4 z-20 lg:hidden transition-all duration-300",
-          isLayoutInverted ? "bottom-4" : "bottom-36"
+          "absolute bottom-36 flex flex-col items-center gap-4 z-20 lg:hidden transition-all duration-300",
+          isLayoutInverted ? "left-4" : "right-4"
         )}>
           {/* Toggle Layout Button */}
           <button 
@@ -178,7 +178,7 @@ const LiveCard = ({ live, isActive, isFocusMode }: LiveCardProps) => {
             }}
             className="p-2.5 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60 active:scale-90"
           >
-            <ArrowUpDown className="w-5 h-5 text-muted-foreground" />
+            <ArrowLeftRight className="w-5 h-5 text-muted-foreground" />
           </button>
           <button 
             onClick={(e) => {
