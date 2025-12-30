@@ -159,18 +159,6 @@ const LiveCard = ({ live, isActive, isFocusMode, onToggleFocus }: LiveCardProps)
           )}
         </div>
 
-        {/* Desktop Bottom Right Gift Button with Mute */}
-        {!isFocusMode && (
-          <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
-            <DesktopGiftButton
-              isMuted={isMuted}
-              onMuteToggle={() => setIsMuted(!isMuted)}
-              onSendGift={() => {
-                // Gift action
-              }}
-            />
-          </div>
-        )}
 
         {/* Chat Overlay - Mobile only */}
         {!isFocusMode && <ChatOverlay isActive={isActive} variant="mobile" />}

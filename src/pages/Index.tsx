@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { mockLives } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
 import FocusModeToggle from "@/components/FocusModeToggle";
+import DesktopGiftButton from "@/components/DesktopGiftButton";
 import { cn } from "@/lib/utils";
 
 import BottomNav from "@/components/BottomNav";
@@ -13,6 +14,7 @@ import AgeVerificationModal from "@/components/AgeVerificationModal";
 const Index = () => {
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [isAgeVerified, setIsAgeVerified] = useState(() => {
@@ -153,6 +155,19 @@ const Index = () => {
             </div>
           ))}
         </div>
+
+        {/* Desktop Gift Button - Single instance for all lives */}
+        {!isFocusMode && (
+          <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
+            <DesktopGiftButton
+              isMuted={isMuted}
+              onMuteToggle={() => setIsMuted(!isMuted)}
+              onSendGift={() => {
+                // Gift action
+              }}
+            />
+          </div>
+        )}
 
         {/* Bottom Navigation */}
         <BottomNav onRulesClick={() => setIsRulesOpen(true)} />
