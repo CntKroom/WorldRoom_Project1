@@ -31,7 +31,6 @@ interface ChatOverlayProps {
   inputValue?: string;
   onInputChange?: (value: string) => void;
   hideSendButton?: boolean;
-  onSwipeToNextLive?: () => void;
 }
 
 const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({ 
@@ -43,8 +42,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   onSendMessage,
   inputValue: externalInputValue,
   onInputChange,
-  hideSendButton = false,
-  onSwipeToNextLive
+  hideSendButton = false
 }, ref) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [internalInputValue, setInternalInputValue] = useState("");
@@ -63,11 +61,6 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const isInitialLoad = useRef(true);
   const mobileHideTimerRef = useRef<NodeJS.Timeout | null>(null);
   const handleSendRef = useRef<() => void>(() => {});
-  
-  // Smart scroll tracking for swipe to next live
-  const lastScrollTop = useRef(0);
-  const touchStartY = useRef(0);
-  const isAtBottomRef = useRef(true);
 
   // Reset mobile hide timer (15 seconds)
   const resetMobileHideTimer = useCallback(() => {
@@ -102,44 +95,12 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   // Handle mobile scroll interaction - also track if user scrolled up
   const handleMobileScroll = useCallback(() => {
     resetMobileHideTimer();
-    const container = messagesContainerRef.current;
-    if (!container) return;
-    
     const nearBottom = isNearBottom();
     isUserScrolledUp.current = !nearBottom;
-    isAtBottomRef.current = container.scrollHeight - container.scrollTop - container.clientHeight < 10;
-    
     if (nearBottom) {
       setHasNewMessages(false);
     }
-    
-    lastScrollTop.current = container.scrollTop;
   }, [resetMobileHideTimer, isNearBottom]);
-
-  // Touch start handler - capture initial position
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    const container = messagesContainerRef.current;
-    if (!container) return;
-    touchStartY.current = e.touches[0].clientY;
-    isAtBottomRef.current = container.scrollHeight - container.scrollTop - container.clientHeight < 10;
-    console.log('[ChatOverlay] Touch start, isAtBottom:', isAtBottomRef.current);
-  }, []);
-
-  // Touch move handler - detect if trying to scroll up when at bottom
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    const container = messagesContainerRef.current;
-    if (!container || !isAtBottomRef.current) return;
-    
-    const touchCurrentY = e.touches[0].clientY;
-    const deltaY = touchStartY.current - touchCurrentY;
-    
-    // If at bottom and trying to scroll down (swipe up gesture), trigger next live
-    if (deltaY < -50 && variant === "mobile" && onSwipeToNextLive) {
-      console.log('[ChatOverlay] Swipe up detected at bottom, going to next live');
-      e.preventDefault();
-      onSwipeToNextLive();
-    }
-  }, [variant, onSwipeToNextLive]);
 
   // Handle scroll to track if user scrolled up
   const handleScroll = useCallback(() => {
@@ -507,8 +468,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           ref={messagesContainerRef}
           className="space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar"
           onScroll={handleMobileScroll}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
+          onTouchStart={handleMobileScroll}
         >
           {messages.map((msg, index) => {
             const level = getLevelFromXp(msg.totalXp || 0);

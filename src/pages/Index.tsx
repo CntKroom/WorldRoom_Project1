@@ -203,7 +203,6 @@ const Index = () => {
                 onLayoutInvertedChange={setIsLayoutInverted}
                 isMuted={isMuted}
                 onMuteChange={setIsMuted}
-                onSwipeToNextLive={goToNextLive}
               />
             </div>
           ))}
