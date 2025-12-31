@@ -224,6 +224,13 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       return;
     }
 
+    // Fetch current user's XP for proper rank color
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("username, avatar_url, total_xp")
+      .eq("id", user.id)
+      .maybeSingle();
+
     const { data, error } = await supabase
       .from("live_messages")
       .insert({
@@ -236,6 +243,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
     if (!error && data) {
       const username =
+        profile?.username ||
         (user.user_metadata as any)?.username ||
         (user.email ? user.email.split("@")[0] : null) ||
         "Moi";
@@ -244,9 +252,10 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         id: data.id,
         userId: user.id,
         username,
-        avatarUrl: null,
+        avatarUrl: profile?.avatar_url || null,
         message: trimmed,
         timestamp: new Date(data.created_at).getTime(),
+        totalXp: profile?.total_xp || 0,
       };
 
       setMessages((prev) => {
