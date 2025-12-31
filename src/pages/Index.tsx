@@ -201,6 +201,8 @@ const Index = () => {
                 isFocusMode={isFocusMode}
                 isLayoutInverted={isLayoutInverted}
                 onLayoutInvertedChange={setIsLayoutInverted}
+                isMuted={isMuted}
+                onMuteChange={setIsMuted}
               />
             </div>
           ))}

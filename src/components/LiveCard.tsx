@@ -15,12 +15,18 @@ interface LiveCardProps {
   isFocusMode: boolean;
   isLayoutInverted?: boolean;
   onLayoutInvertedChange?: (inverted: boolean) => void;
+  isMuted?: boolean;
+  onMuteChange?: (muted: boolean) => void;
 }
 
-const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayoutInverted, onLayoutInvertedChange }: LiveCardProps) => {
+const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayoutInverted, onLayoutInvertedChange, isMuted: externalMuted, onMuteChange }: LiveCardProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [isMuted, setIsMuted] = useState(true);
+  const [internalMuted, setInternalMuted] = useState(true);
+  
+  // Use external mute state if provided, otherwise use internal
+  const isMuted = externalMuted !== undefined ? externalMuted : internalMuted;
+  const setIsMuted = onMuteChange || setInternalMuted;
   const [isLiked, setIsLiked] = useState(false);
   const [showReaction, setShowReaction] = useState(false);
   const [showOverlay, setShowOverlay] = useState(true);
