@@ -20,7 +20,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
     { icon: User, label: "Profil", path: "/profile", requiresAuth: true },
     { icon: ShoppingBag, label: "Shop", path: "/shop", requiresAuth: true },
     { icon: Radio, label: "Live", path: "/", requiresAuth: false },
-    { icon: Search, label: "Recherche", path: "/search", requiresAuth: false },
+    { icon: Search, label: "Recherche", path: "/search", requiresAuth: true },
     { icon: Shield, label: "Règles", onClick: onRulesClick, requiresAuth: false },
   ];
 
