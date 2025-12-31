@@ -17,9 +17,10 @@ interface LiveCardProps {
   onLayoutInvertedChange?: (inverted: boolean) => void;
   isMuted?: boolean;
   onMuteChange?: (muted: boolean) => void;
+  onSwipeToNextLive?: () => void;
 }
 
-const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayoutInverted, onLayoutInvertedChange, isMuted: externalMuted, onMuteChange }: LiveCardProps) => {
+const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayoutInverted, onLayoutInvertedChange, isMuted: externalMuted, onMuteChange, onSwipeToNextLive }: LiveCardProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [internalMuted, setInternalMuted] = useState(true);
@@ -269,6 +270,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
             liveId={live.id} 
             isInverted={isLayoutInverted}
             hideSendButton={isLayoutInverted}
+            onSwipeToNextLive={onSwipeToNextLive}
           />
         )}
 
