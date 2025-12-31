@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { Radio, ShoppingBag, Search, User, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import AuthPromptDialog from "@/components/AuthPromptDialog";
 
 interface BottomNavProps {
   onRulesClick: () => void;
@@ -9,20 +12,27 @@ interface BottomNavProps {
 const BottomNav = ({ onRulesClick }: BottomNavProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useAuth();
+  const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
   // Creator link removed - access only through profile page
   const navItems = [
-    { icon: User, label: "Profil", path: "/profile" },
-    { icon: ShoppingBag, label: "Shop", path: "/shop" },
-    { icon: Radio, label: "Live", path: "/" },
-    { icon: Search, label: "Recherche", path: "/search" },
-    { icon: Shield, label: "Règles", onClick: onRulesClick },
+    { icon: User, label: "Profil", path: "/profile", requiresAuth: true },
+    { icon: ShoppingBag, label: "Shop", path: "/shop", requiresAuth: true },
+    { icon: Radio, label: "Live", path: "/", requiresAuth: false },
+    { icon: Search, label: "Recherche", path: "/search", requiresAuth: false },
+    { icon: Shield, label: "Règles", onClick: onRulesClick, requiresAuth: false },
   ];
 
   const handleClick = (item: typeof navItems[0]) => {
     if (item.onClick) {
       item.onClick();
     } else if (item.path) {
+      // Check if auth is required and user is not logged in
+      if (item.requiresAuth && !user) {
+        setShowAuthPrompt(true);
+        return;
+      }
       navigate(item.path);
     }
   };
@@ -70,6 +80,12 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
           );
         })}
       </nav>
+
+      {/* Auth Prompt Dialog */}
+      <AuthPromptDialog 
+        open={showAuthPrompt} 
+        onOpenChange={setShowAuthPrompt} 
+      />
     </>
   );
 };
