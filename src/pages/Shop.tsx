@@ -109,7 +109,7 @@ const shopPacks: ShopPack[] = [
     price: 439.99,
     pricePerCoin: 0.088,
     discount: 20,
-    adFreeDuration: "À vie",
+    adFreeDuration: "À vie!",
     adFreePrice: 439.99,
     icon: <Gem className="w-4 h-4 text-gold" />,
     featured: true,
@@ -297,10 +297,7 @@ const Shop = () => {
                     )}
                   </TableCell>
                   <TableCell className="text-center">
-                    <div className="flex flex-col items-center gap-0.5">
-                      <span className="text-xs text-muted-foreground">{pack.adFreeDuration}</span>
-                      <span className="text-xs font-medium text-crimson">{formatPrice(pack.adFreePrice)}</span>
-                    </div>
+                    <span className="text-xs text-muted-foreground">{pack.adFreeDuration}</span>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
