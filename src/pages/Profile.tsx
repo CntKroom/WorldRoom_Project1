@@ -1,18 +1,17 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Shield, Calendar, Edit3, Play, Heart, Video, Loader2 } from "lucide-react";
+import { ArrowLeft, Edit3, Play, Heart, Clock, Eye, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router-dom";
 import {
-  CreatorStats,
-  CreatorActions,
   ProfileHeader,
   ProfileTags,
   ProfileSettings,
   BecomeCreatorCTA,
 } from "@/components/profile";
+import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -54,26 +53,17 @@ const Profile = () => {
     fetchCreatorStatus();
   }, [user]);
   
-  // Mock user data
+  // User data for standard profile
   const [userData, setUserData] = useState({
     pseudo: "Mystique_Luna",
     bio: "Passionnée d'ambiances intimes et de conversations profondes ✨",
-    creatorBio: "Je crée des moments de douceur et de complicité. Rejoins-moi pour des lives chaleureux et captivants 💫",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop&crop=face",
-    coverImage: "https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=800&h=1200&fit=crop",
     tags: ["Charme", "Conversation", "Détente"],
-    creatorTags: ["Ambiance cosy", "Musique douce", "Late night"],
     stats: {
-      livesFollowed: 24,
+      livesWatched: 24,
       favoriteCreators: 8,
+      totalWatchTime: 156,
     },
-    creatorStats: {
-      totalLives: 47,
-      followers: 1.2,
-      engagement: 89,
-    },
-    isLive: false,
-    nextLive: "Ce soir, 22h",
   });
 
   const handleBecomeCreator = async () => {
@@ -115,11 +105,6 @@ const Profile = () => {
       description: "Votre espace créateur est maintenant accessible.",
     });
     
-    // Redirect to creator dashboard
-    navigate("/creator");
-  };
-
-  const handleGoToCreatorDashboard = () => {
     navigate("/creator");
   };
 
@@ -131,16 +116,22 @@ const Profile = () => {
     );
   }
 
+  // If user is a creator, redirect to creator dashboard
+  if (isCreator) {
+    navigate("/creator");
+    return null;
+  }
+
   return (
     <>
       <Helmet>
-        <title>{userData.pseudo} - Profil | Velours</title>
-        <meta name="description" content={`Profil de ${userData.pseudo} sur Velours`} />
+        <title>{userData.pseudo} - Mon Profil | Velours</title>
+        <meta name="description" content={`Profil de ${userData.pseudo} sur Velours - Plateforme de lives intimistes`} />
       </Helmet>
 
       <main className="min-h-screen bg-background">
         {/* Header with back button */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background via-background/80 to-transparent">
+        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
           <Button
             variant="ghost"
             size="icon"
@@ -161,135 +152,145 @@ const Profile = () => {
         </header>
 
         <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar">
-          {/* Profile Header Section */}
-          <ProfileHeader 
-            userData={userData}
-            isCreator={isCreator}
-            isEditing={isEditing}
-          />
+          {/* ====== SECTION 1: Identité ====== */}
+          <section className="animate-fade-in-up">
+            {/* Profile Avatar & Info */}
+            <div className="px-6 pt-4 pb-6">
+              <div className="flex flex-col items-center text-center">
+                {/* Avatar */}
+                <div className="relative mb-4">
+                  <div className="w-28 h-28 md:w-32 md:h-32 rounded-full overflow-hidden border-3 border-border/50 shadow-lg">
+                    <img
+                      src={userData.avatar}
+                      alt={userData.pseudo}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  {isEditing && (
+                    <button className="absolute bottom-1 right-1 w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors">
+                      <Edit3 className="w-4 h-4 text-primary-foreground" />
+                    </button>
+                  )}
+                </div>
 
-          {/* Tags Section */}
-          <ProfileTags 
-            tags={isCreator ? userData.creatorTags : userData.tags}
-            isCreator={isCreator}
-          />
+                {/* Pseudo */}
+                <h2 className="font-serif text-2xl md:text-3xl font-medium text-foreground mb-2">
+                  {userData.pseudo}
+                </h2>
 
-          {/* Creator Status Badge */}
-          {isCreator && (
-            <div className="px-6 mb-6 animate-fade-in-up">
-              <div className="flex items-center justify-center gap-3">
-                {userData.isLive ? (
-                  <Badge className="bg-crimson/20 text-crimson border-crimson/30 px-4 py-2 animate-glow-pulse">
-                    <span className="w-2 h-2 bg-crimson rounded-full mr-2 animate-pulse" />
-                    En Live
+                {/* 18+ Badge */}
+                <div className="flex items-center gap-2 mb-3">
+                  <Badge 
+                    variant="outline" 
+                    className="border-gold/40 text-gold bg-gold/10 px-3 py-1"
+                  >
+                    <ShieldCheck className="w-3 h-3 mr-1.5" />
+                    18+ vérifié
                   </Badge>
-                ) : (
-                  <Badge variant="outline" className="border-muted-foreground/30 text-muted-foreground px-4 py-2">
-                    Hors ligne
-                  </Badge>
-                )}
-                {userData.nextLive && !userData.isLive && (
-                  <Badge variant="outline" className="border-gold/30 text-gold px-4 py-2">
-                    <Calendar className="w-3 h-3 mr-1" />
-                    {userData.nextLive}
-                  </Badge>
-                )}
+                </div>
+
+                {/* Bio */}
+                <p className="text-muted-foreground text-sm md:text-base max-w-sm leading-relaxed">
+                  {userData.bio}
+                </p>
               </div>
             </div>
-          )}
 
-          {/* Stats Section */}
-          <section className="px-6 mb-8">
-            {isCreator ? (
-              <CreatorStats stats={userData.creatorStats} />
-            ) : (
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-card/50 backdrop-blur-sm border border-border/30 rounded-xl p-4 text-center">
-                  <div className="flex items-center justify-center mb-2">
-                    <Play className="w-5 h-5 text-primary" />
-                  </div>
-                  <p className="text-2xl font-semibold text-foreground">{userData.stats.livesFollowed}</p>
-                  <p className="text-xs text-muted-foreground">Lives suivis</p>
-                </div>
-                <button 
-                  onClick={() => navigate("/favorites")}
-                  className="bg-card/50 backdrop-blur-sm border border-border/30 rounded-xl p-4 text-center hover:bg-card/70 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center justify-center mb-2">
-                    <Heart className="w-5 h-5 text-rose" />
-                  </div>
-                  <p className="text-2xl font-semibold text-foreground">{userData.stats.favoriteCreators}</p>
-                  <p className="text-xs text-muted-foreground">Créateurs favoris</p>
-                </button>
-              </div>
-            )}
+            {/* Tags */}
+            <ProfileTags 
+              tags={userData.tags}
+              isCreator={false}
+            />
           </section>
 
-          <Separator className="mx-6 mb-6 bg-border/30" />
+          <Separator className="mx-6 my-4 bg-border/30" />
 
-          {/* Creator Dashboard Access Button (only for creators) */}
-          {isCreator && (
-            <>
-              <section className="px-6 mb-6 animate-fade-in-up">
-                <Button
-                  onClick={handleGoToCreatorDashboard}
-                  className={cn(
-                    "w-full py-6 bg-gradient-to-r from-crimson to-crimson-glow",
-                    "hover:from-crimson-glow hover:to-crimson",
-                    "text-foreground font-medium glow-crimson"
-                  )}
-                  size="lg"
-                >
-                  <Video className="w-5 h-5 mr-2" />
-                  Accéder à mon espace créateur
-                </Button>
-              </section>
-              <Separator className="mx-6 mb-6 bg-border/30" />
-            </>
-          )}
-
-          {/* Creator Actions */}
-          {isCreator && (
-            <>
-              <CreatorActions isLive={userData.isLive} />
-              <Separator className="mx-6 my-6 bg-border/30" />
-            </>
-          )}
-
-          {/* Settings Section */}
-          <ProfileSettings />
-
-          {/* Become Creator CTA (only for non-creators) */}
-          {!isCreator && (
-            <>
-              <Separator className="mx-6 my-6 bg-border/30" />
-              <BecomeCreatorCTA 
-                onBecomeCreator={handleBecomeCreator} 
-                isLoading={isBecomingCreator}
-              />
-            </>
-          )}
-
-          {/* Creator Rules & Consent (only for creators) */}
-          {isCreator && (
-            <section className="px-6 mt-6 mb-8 animate-fade-in-up">
-              <div className="bg-plum/20 border border-plum-light/30 rounded-xl p-5">
-                <div className="flex items-start gap-3">
-                  <Shield className="w-5 h-5 text-gold mt-0.5" />
+          {/* ====== SECTION 2: Koi Coins (Mise en avant) ====== */}
+          <section className="px-6 mb-6 animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+            <h3 className="text-sm font-medium text-muted-foreground mb-3 uppercase tracking-wider">
+              Mon Portefeuille
+            </h3>
+            <div className="bg-gradient-to-br from-card/80 via-card/60 to-velvet/30 backdrop-blur-sm border border-gold/20 rounded-2xl p-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-full bg-gold/20 flex items-center justify-center">
+                    <KoiCoinsCounter variant="inline" className="!p-0" />
+                  </div>
                   <div>
-                    <h3 className="font-medium text-foreground mb-2">Règles & Consentement</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      En tant que créateur, je m'engage à respecter les règles de la communauté 
-                      et à maintenir un environnement bienveillant et respectueux.
-                    </p>
-                    <Button variant="link" className="text-gold p-0 h-auto mt-2 text-sm">
-                      Voir mes règles personnelles →
-                    </Button>
+                    <p className="text-foreground font-medium">Koi Coins</p>
+                    <p className="text-xs text-muted-foreground">Utilisez-les pour soutenir vos créateurs favoris</p>
                   </div>
                 </div>
+                <Button 
+                  onClick={() => navigate("/shop")}
+                  size="sm"
+                  className="bg-gold hover:bg-gold-bright text-accent-foreground font-medium"
+                >
+                  Acheter
+                </Button>
               </div>
-            </section>
-          )}
+            </div>
+          </section>
+
+          <Separator className="mx-6 my-4 bg-border/30" />
+
+          {/* ====== SECTION 3: Activité ====== */}
+          <section className="px-6 mb-6 animate-fade-in-up" style={{ animationDelay: "150ms" }}>
+            <h3 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">
+              Mon Activité
+            </h3>
+            <div className="grid grid-cols-3 gap-3">
+              {/* Lives vus */}
+              <div className="bg-card/50 backdrop-blur-sm border border-border/30 rounded-xl p-4 text-center">
+                <div className="flex items-center justify-center mb-2">
+                  <Play className="w-5 h-5 text-primary" />
+                </div>
+                <p className="text-xl font-semibold text-foreground">{userData.stats.livesWatched}</p>
+                <p className="text-xs text-muted-foreground">Lives vus</p>
+              </div>
+
+              {/* Créateurs suivis */}
+              <button 
+                onClick={() => navigate("/favorites")}
+                className="bg-card/50 backdrop-blur-sm border border-border/30 rounded-xl p-4 text-center hover:bg-card/70 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-center mb-2">
+                  <Heart className="w-5 h-5 text-rose" />
+                </div>
+                <p className="text-xl font-semibold text-foreground">{userData.stats.favoriteCreators}</p>
+                <p className="text-xs text-muted-foreground">Favoris</p>
+              </button>
+
+              {/* Temps de visionnage */}
+              <div className="bg-card/50 backdrop-blur-sm border border-border/30 rounded-xl p-4 text-center">
+                <div className="flex items-center justify-center mb-2">
+                  <Clock className="w-5 h-5 text-gold" />
+                </div>
+                <p className="text-xl font-semibold text-foreground">{userData.stats.totalWatchTime}h</p>
+                <p className="text-xs text-muted-foreground">Regardées</p>
+              </div>
+            </div>
+          </section>
+
+          <Separator className="mx-6 my-4 bg-border/30" />
+
+          {/* ====== SECTION 4: Paramètres ====== */}
+          <section className="animate-fade-in-up" style={{ animationDelay: "200ms" }}>
+            <ProfileSettings />
+          </section>
+
+          <Separator className="mx-6 my-4 bg-border/30" />
+
+          {/* ====== SECTION 5: Devenir Créateur CTA ====== */}
+          <section className="animate-fade-in-up" style={{ animationDelay: "250ms" }}>
+            <BecomeCreatorCTA 
+              onBecomeCreator={handleBecomeCreator} 
+              isLoading={isBecomingCreator}
+            />
+          </section>
+
+          {/* Footer spacing */}
+          <div className="h-8" />
         </div>
       </main>
     </>
