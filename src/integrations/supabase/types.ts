@@ -133,6 +133,7 @@ export type Database = {
           id: string
           is_creator: boolean
           koi_coins: number
+          total_xp: number
           username: string
         }
         Insert: {
@@ -144,6 +145,7 @@ export type Database = {
           id: string
           is_creator?: boolean
           koi_coins?: number
+          total_xp?: number
           username: string
         }
         Update: {
@@ -155,6 +157,7 @@ export type Database = {
           id?: string
           is_creator?: boolean
           koi_coins?: number
+          total_xp?: number
           username?: string
         }
         Relationships: []

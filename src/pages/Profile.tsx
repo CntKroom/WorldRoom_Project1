@@ -13,6 +13,7 @@ import {
   UserNotifications,
   UserSettings,
 } from "@/components/profile";
+import UserProgression from "@/components/profile/UserProgression";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -22,6 +23,7 @@ const Profile = () => {
   const { user, loading: authLoading, signOut } = useAuth();
   const [isCreator, setIsCreator] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [totalXp, setTotalXp] = useState(0);
   
   const [isEditing, setIsEditing] = useState(false);
   
@@ -35,12 +37,13 @@ const Profile = () => {
     const fetchCreatorStatus = async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("is_creator, username, avatar_url")
+        .select("is_creator, username, avatar_url, total_xp")
         .eq("id", user.id)
         .maybeSingle();
       
       if (!error && data) {
         setIsCreator(data.is_creator || false);
+        setTotalXp(data.total_xp || 0);
         setUserData(prev => ({
           ...prev,
           pseudo: data.username || prev.pseudo,
@@ -146,8 +149,15 @@ const Profile = () => {
 
           <Separator className="mx-6 my-4 bg-border/30" />
 
-          {/* ====== SECTION 2: Koi Coins ====== */}
+          {/* ====== SECTION 2: Progression ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+            <UserProgression totalXp={totalXp} />
+          </section>
+
+          <Separator className="mx-6 my-4 bg-border/30" />
+
+          {/* ====== SECTION 3: Koi Coins ====== */}
+          <section className="animate-fade-in-up" style={{ animationDelay: "150ms" }}>
             <UserKoiCoins />
           </section>
 
