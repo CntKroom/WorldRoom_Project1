@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { Send, Eye, ChevronDown } from "lucide-react";
+import { Send, Eye, ChevronDown, Sparkles, Star, Trophy, Crown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -280,6 +280,14 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   };
 
+  // Get rank icon based on level
+  const getRankIcon = (level: number, size: string = "w-3 h-3") => {
+    if (level >= 90) return <Crown className={size} />;
+    if (level >= 60) return <Trophy className={size} />;
+    if (level >= 30) return <Star className={size} />;
+    return <Sparkles className={size} />;
+  };
+
   // Message component for reuse
   const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => {
     const level = getLevelFromXp(msg.totalXp || 0);
@@ -294,11 +302,12 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             <button 
               onClick={() => navigate(`/profile/${msg.userId}`)}
               className={cn(
-                "font-medium cursor-pointer",
+                "font-medium cursor-pointer flex items-center gap-1",
                 rank.color,
                 isDesktop ? "text-xs" : "text-[11px]"
               )}
             >
+              {getRankIcon(level, isDesktop ? "w-3 h-3" : "w-2.5 h-2.5")}
               {msg.username}
             </button>
             {isDesktop && (
@@ -473,8 +482,9 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                 <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
                   <button 
                     onClick={() => navigate(`/profile/${msg.userId}`)}
-                    className={cn("text-[11px] font-medium block cursor-pointer", rank.color)}
+                    className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color)}
                   >
+                    {getRankIcon(level, "w-2.5 h-2.5")}
                     {msg.username}
                   </button>
                   <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
