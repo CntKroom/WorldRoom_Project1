@@ -8,12 +8,14 @@ import DesktopDonationBar from "@/components/DesktopDonationBar";
 import FlyingCoins from "@/components/FlyingCoins";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
 import AgeVerificationModal from "@/components/AgeVerificationModal";
 
 const Index = () => {
+  const { user } = useAuth();
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -202,8 +204,8 @@ const Index = () => {
           ))}
         </div>
 
-        {/* Desktop Donation Bar */}
-        {!isFocusMode && (
+        {/* Desktop Donation Bar - Only if logged in */}
+        {!isFocusMode && user && (
           <div className="hidden lg:flex fixed right-[135px] bottom-[280px] z-40">
             <DesktopDonationBar 
               onSendCoins={(amount) => {
@@ -222,8 +224,8 @@ const Index = () => {
           />
         )}
 
-        {/* Desktop Gift Button - Single instance for all lives */}
-        {!isFocusMode && (
+        {/* Desktop Gift Button - Only if logged in */}
+        {!isFocusMode && user && (
           <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
             <DesktopGiftButton
               isMuted={isMuted}
