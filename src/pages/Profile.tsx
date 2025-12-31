@@ -22,7 +22,7 @@ const Profile = () => {
   const { user, loading: authLoading, signOut } = useAuth();
   const [isCreator, setIsCreator] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [isBecomingCreator, setIsBecomingCreator] = useState(false);
+  
   const [isEditing, setIsEditing] = useState(false);
   
   // Fetch creator status from database
@@ -66,7 +66,7 @@ const Profile = () => {
     },
   });
 
-  const handleBecomeCreator = async () => {
+  const handleBecomeCreator = () => {
     if (!user) {
       toast({
         title: "Connexion requise",
@@ -77,35 +77,7 @@ const Profile = () => {
       return;
     }
     
-    setIsBecomingCreator(true);
-    
-    const { error } = await supabase
-      .from("profiles")
-      .update({ 
-        is_creator: true,
-        creator_activated_at: new Date().toISOString(),
-      })
-      .eq("id", user.id);
-    
-    if (error) {
-      toast({
-        title: "Erreur",
-        description: "Impossible d'activer le statut créateur.",
-        variant: "destructive",
-      });
-      setIsBecomingCreator(false);
-      return;
-    }
-    
-    setIsCreator(true);
-    setIsBecomingCreator(false);
-    
-    toast({
-      title: "Bienvenue créateur !",
-      description: "Votre espace créateur est maintenant accessible.",
-    });
-    
-    navigate("/creator");
+    navigate("/become-creator");
   };
 
   const handleSignOut = async () => {
@@ -294,7 +266,6 @@ const Profile = () => {
           <section className="animate-fade-in-up" style={{ animationDelay: "250ms" }}>
             <BecomeCreatorCTA 
               onBecomeCreator={handleBecomeCreator} 
-              isLoading={isBecomingCreator}
             />
           </section>
 
