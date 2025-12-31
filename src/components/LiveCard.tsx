@@ -4,7 +4,6 @@ import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight, Send, Gift } from "luci
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay, { ChatOverlayRef } from "./ChatOverlay";
-import ReactionButton from "./ReactionButton";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
