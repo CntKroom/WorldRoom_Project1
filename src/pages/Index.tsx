@@ -32,6 +32,7 @@ const Index = () => {
   const handleAgeConfirm = () => {
     sessionStorage.setItem("age-verified", "true");
     setIsAgeVerified(true);
+    setIsMuted(false); // Activer le son après confirmation
   };
 
 
