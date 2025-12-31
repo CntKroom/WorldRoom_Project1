@@ -148,15 +148,15 @@ const getLevelFromXp = (totalXp: number): number => {
  * Get rank based on level
  */
 const getRankFromLevel = (level: number): UserRank => {
-  if (level >= 91) return RANKS.legendaire;
-  if (level >= 81) return RANKS.supreme;
-  if (level >= 71) return RANKS.prestige;
-  if (level >= 61) return RANKS.excellence;
-  if (level >= 51) return RANKS.maitre;
-  if (level >= 41) return RANKS.elite;
-  if (level >= 31) return RANKS.avance;
-  if (level >= 21) return RANKS.confirme;
-  if (level >= 11) return RANKS.initie;
+  if (level >= 90) return RANKS.legendaire;
+  if (level >= 80) return RANKS.supreme;
+  if (level >= 70) return RANKS.prestige;
+  if (level >= 60) return RANKS.excellence;
+  if (level >= 50) return RANKS.maitre;
+  if (level >= 40) return RANKS.elite;
+  if (level >= 30) return RANKS.avance;
+  if (level >= 20) return RANKS.confirme;
+  if (level >= 10) return RANKS.initie;
   return RANKS.novice;
 };
 
