@@ -15,10 +15,6 @@ const BecomeCreatorCTA = ({ onBecomeCreator, isLoading = false }: BecomeCreatorC
         <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/20 rounded-full blur-2xl" />
         
         <div className="relative z-10">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="w-5 h-5 text-gold animate-pulse-soft" />
-            <span className="text-sm font-medium text-gold">Nouveauté</span>
-          </div>
           
           <h3 className="font-serif text-xl font-medium text-foreground mb-2">
             Devenir créateur
