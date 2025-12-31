@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHand
 import { Send, Eye, ChevronDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
 import AuthPromptDialog from "./AuthPromptDialog";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +12,7 @@ export interface ChatOverlayRef {
 
 interface ChatMessage {
   id: string;
+  userId: string;
   username: string;
   avatarUrl?: string | null;
   message: string;
@@ -50,6 +52,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const [hasNewMessages, setHasNewMessages] = useState(false);
   const [mobileCommentsVisible, setMobileCommentsVisible] = useState(true);
   const { user } = useAuth();
+  const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const isUserScrolledUp = useRef(false);
@@ -146,6 +149,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           id,
           message,
           created_at,
+          user_id,
           profiles:user_id (username, avatar_url)
         `)
         .eq("live_id", liveId)
@@ -155,6 +159,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       if (data && data.length > 0) {
         const formattedMessages: ChatMessage[] = data.map((msg) => ({
           id: msg.id,
+          userId: msg.user_id,
           username: (msg.profiles as any)?.username || "Anonyme",
           avatarUrl: (msg.profiles as any)?.avatar_url,
           message: msg.message,
@@ -186,6 +191,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
           const newMsg: ChatMessage = {
             id: payload.new.id,
+            userId: payload.new.user_id,
             username: profile?.username || "Anonyme",
             avatarUrl: profile?.avatar_url,
             message: payload.new.message,
@@ -232,6 +238,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
       const optimisticMsg: ChatMessage = {
         id: data.id,
+        userId: user.id,
         username,
         avatarUrl: null,
         message: trimmed,
@@ -267,12 +274,15 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         isDesktop ? "bg-background/50 rounded-lg px-3 py-2 border border-border/20" : ""
       )}>
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span className={cn(
-            "font-medium text-gold-soft",
-            isDesktop ? "text-xs" : "text-[11px]"
-          )}>
+          <button 
+            onClick={() => navigate(`/profile/${msg.userId}`)}
+            className={cn(
+              "font-medium text-gold-soft hover:underline cursor-pointer",
+              isDesktop ? "text-xs" : "text-[11px]"
+            )}
+          >
             {msg.username}
-          </span>
+          </button>
           {isDesktop && (
             <span className="text-[10px] text-muted-foreground/50">
               {formatTime(msg.timestamp)}
@@ -438,9 +448,12 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
               style={{ animationDelay: `${index * 80}ms` }}
             >
               <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
-                <span className="text-[11px] font-medium text-gold-soft block">
+                <button 
+                  onClick={() => navigate(`/profile/${msg.userId}`)}
+                  className="text-[11px] font-medium text-gold-soft block hover:underline cursor-pointer"
+                >
                   {msg.username}
-                </span>
+                </button>
                 <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
                   {msg.message}
                 </p>
