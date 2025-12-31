@@ -10,10 +10,11 @@ const UserProgression = ({ totalXp }: UserProgressionProps) => {
   const progression = useUserProgression(totalXp);
 
   const getRankIcon = () => {
-    if (progression.level >= 91) return <Crown className="w-5 h-5" />;
-    if (progression.level >= 71) return <Trophy className="w-5 h-5" />;
-    if (progression.level >= 41) return <Star className="w-5 h-5" />;
-    return <Sparkles className="w-5 h-5" />;
+    // Aligner les icônes avec les rangs définis dans useUserProgression
+    if (progression.level >= 90) return <Crown className="w-5 h-5" />;  // Légendaire
+    if (progression.level >= 70) return <Trophy className="w-5 h-5" />;  // Prestige, Suprême
+    if (progression.level >= 40) return <Star className="w-5 h-5" />;    // Élite, Maître, Excellence
+    return <Sparkles className="w-5 h-5" />;                              // Novice, Initié, Confirmé, Avancé
   };
 
   return (
