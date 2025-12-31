@@ -5,9 +5,9 @@ interface ProfileHeaderProps {
   userData: {
     pseudo: string;
     bio: string;
-    creatorBio: string;
+    creatorBio?: string;
     avatar: string;
-    coverImage: string;
+    coverImage?: string;
   };
   isCreator: boolean;
   isEditing: boolean;
@@ -17,7 +17,7 @@ const ProfileHeader = ({ userData, isCreator, isEditing }: ProfileHeaderProps) =
   return (
     <section className="relative mb-6">
       {/* Cover Image (only for creators) */}
-      {isCreator && (
+      {isCreator && userData.coverImage && (
         <div className="relative h-48 overflow-hidden">
           <img
             src={userData.coverImage}
@@ -38,7 +38,7 @@ const ProfileHeader = ({ userData, isCreator, isEditing }: ProfileHeaderProps) =
       )}
 
       {/* Avatar and Info */}
-      <div className={`px-6 ${isCreator ? "-mt-16 relative z-10" : "pt-4"}`}>
+      <div className={`px-6 ${isCreator && userData.coverImage ? "-mt-16 relative z-10" : "pt-4"}`}>
         <div className={`flex ${isCreator ? "flex-col items-center text-center" : "items-start gap-4"}`}>
           {/* Avatar */}
           <div className="relative">
@@ -71,7 +71,7 @@ const ProfileHeader = ({ userData, isCreator, isEditing }: ProfileHeaderProps) =
               {userData.pseudo}
             </h2>
             <p className={`text-muted-foreground text-sm mt-2 leading-relaxed ${isCreator ? "max-w-xs mx-auto" : ""}`}>
-              {isCreator ? userData.creatorBio : userData.bio}
+              {isCreator && userData.creatorBio ? userData.creatorBio : userData.bio}
             </p>
           </div>
         </div>
