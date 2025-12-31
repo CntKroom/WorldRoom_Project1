@@ -87,14 +87,14 @@ const UserProgression = ({ totalXp }: UserProgressionProps) => {
         </div>
 
         {/* Special Milestones */}
-        {(progression.level === 50 || progression.level === 100) && (
+        {(progression.level >= 90 || progression.level >= 50) && (
           <div className={`mt-4 p-3 rounded-xl ${progression.rank.bgColor} ${progression.rank.borderColor} border`}>
             <div className="flex items-center gap-2">
               <Crown className={`w-4 h-4 ${progression.rank.color}`} />
               <span className={`text-sm font-medium ${progression.rank.color}`}>
-                {progression.level === 100 
+                {progression.level >= 90 
                   ? "🎉 Statut Légendaire débloqué !" 
-                  : "⭐ Statut Élite débloqué !"
+                  : "⭐ Statut Maître débloqué !"
                 }
               </span>
             </div>
