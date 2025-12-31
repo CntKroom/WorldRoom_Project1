@@ -21,10 +21,10 @@ export interface UserProgression {
 const RANKS: Record<string, UserRank> = {
   novice: {
     name: "Novice",
-    color: "text-slate-300",
-    bgColor: "bg-slate-300/20",
-    borderColor: "border-slate-300/30",
-    glowColor: "shadow-slate-300/20",
+    color: "text-slate-500",
+    bgColor: "bg-slate-500/20",
+    borderColor: "border-slate-500/30",
+    glowColor: "shadow-slate-500/20",
   },
   initie: {
     name: "Initié",
@@ -35,17 +35,17 @@ const RANKS: Record<string, UserRank> = {
   },
   confirme: {
     name: "Confirmé",
-    color: "text-slate-500",
-    bgColor: "bg-slate-500/20",
-    borderColor: "border-slate-500/30",
-    glowColor: "shadow-slate-500/20",
+    color: "text-slate-200",
+    bgColor: "bg-slate-200/20",
+    borderColor: "border-slate-200/30",
+    glowColor: "shadow-slate-200/20",
   },
   avance: {
     name: "Avancé",
-    color: "text-red-300",
-    bgColor: "bg-red-300/20",
-    borderColor: "border-red-300/30",
-    glowColor: "shadow-red-300/20",
+    color: "text-red-400/70",
+    bgColor: "bg-red-400/20",
+    borderColor: "border-red-400/30",
+    glowColor: "shadow-red-400/20",
   },
   elite: {
     name: "Élite",
@@ -63,10 +63,10 @@ const RANKS: Record<string, UserRank> = {
   },
   excellence: {
     name: "Excellence",
-    color: "text-amber-300",
-    bgColor: "bg-amber-300/20",
-    borderColor: "border-amber-300/30",
-    glowColor: "shadow-amber-300/20",
+    color: "text-amber-400/70",
+    bgColor: "bg-amber-400/20",
+    borderColor: "border-amber-400/30",
+    glowColor: "shadow-amber-400/20",
   },
   prestige: {
     name: "Prestige",
