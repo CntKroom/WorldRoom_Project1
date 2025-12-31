@@ -236,9 +236,9 @@ const Index = () => {
           </div>
         )}
 
-        {/* Desktop Mute Button - Always visible when not logged in */}
+        {/* Desktop Mute Button - Always visible when not logged in (same position as in DesktopGiftButton) */}
         {!isFocusMode && !user && (
-          <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
+          <div className="hidden lg:flex fixed right-[316px] bottom-4 z-40">
             <DesktopMuteButton
               isMuted={isMuted}
               onMuteToggle={() => setIsMuted(!isMuted)}
