@@ -39,6 +39,14 @@ interface CoinPack {
 
 const coinPacks: CoinPack[] = [
   {
+    id: "mini",
+    name: "Mini",
+    coins: 20,
+    price: 2.99,
+    pricePerCoin: 0.15,
+    discount: null,
+  },
+  {
     id: "starter",
     name: "Starter",
     coins: 100,
