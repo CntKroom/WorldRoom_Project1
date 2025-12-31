@@ -31,6 +31,7 @@ interface ChatOverlayProps {
   inputValue?: string;
   onInputChange?: (value: string) => void;
   hideSendButton?: boolean;
+  onSwipeToNextLive?: () => void;
 }
 
 const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({ 
@@ -42,7 +43,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   onSendMessage,
   inputValue: externalInputValue,
   onInputChange,
-  hideSendButton = false
+  hideSendButton = false,
+  onSwipeToNextLive
 }, ref) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [internalInputValue, setInternalInputValue] = useState("");
@@ -61,6 +63,11 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const isInitialLoad = useRef(true);
   const mobileHideTimerRef = useRef<NodeJS.Timeout | null>(null);
   const handleSendRef = useRef<() => void>(() => {});
+  
+  // Smart scroll tracking for swipe to next live
+  const lastScrollTop = useRef(0);
+  const consecutiveUpScrolls = useRef(0);
+  const swipeThreshold = 3; // Number of consecutive upward scrolls needed
 
   // Reset mobile hide timer (15 seconds)
   const resetMobileHideTimer = useCallback(() => {
@@ -95,12 +102,32 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   // Handle mobile scroll interaction - also track if user scrolled up
   const handleMobileScroll = useCallback(() => {
     resetMobileHideTimer();
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    
     const nearBottom = isNearBottom();
     isUserScrolledUp.current = !nearBottom;
     if (nearBottom) {
       setHasNewMessages(false);
     }
-  }, [resetMobileHideTimer, isNearBottom]);
+    
+    // Smart scroll detection: if at bottom and scrolling up, trigger next live
+    const currentScrollTop = container.scrollTop;
+    const isAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 10;
+    const isScrollingUp = currentScrollTop < lastScrollTop.current;
+    
+    if (isAtBottom && isScrollingUp && variant === "mobile" && onSwipeToNextLive) {
+      consecutiveUpScrolls.current += 1;
+      if (consecutiveUpScrolls.current >= swipeThreshold) {
+        onSwipeToNextLive();
+        consecutiveUpScrolls.current = 0;
+      }
+    } else if (!isScrollingUp) {
+      consecutiveUpScrolls.current = 0;
+    }
+    
+    lastScrollTop.current = currentScrollTop;
+  }, [resetMobileHideTimer, isNearBottom, variant, onSwipeToNextLive, swipeThreshold]);
 
   // Handle scroll to track if user scrolled up
   const handleScroll = useCallback(() => {
