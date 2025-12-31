@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
 import { mockLives } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
 import DesktopGiftButton from "@/components/DesktopGiftButton";
+import DesktopMuteButton from "@/components/DesktopMuteButton";
 import DesktopDonationBar from "@/components/DesktopDonationBar";
 import FlyingCoins from "@/components/FlyingCoins";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
@@ -231,6 +232,16 @@ const Index = () => {
               isMuted={isMuted}
               onMuteToggle={() => setIsMuted(!isMuted)}
               creatorId={mockLives[currentLiveIndex]?.id}
+            />
+          </div>
+        )}
+
+        {/* Desktop Mute Button - Always visible when not logged in */}
+        {!isFocusMode && !user && (
+          <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
+            <DesktopMuteButton
+              isMuted={isMuted}
+              onMuteToggle={() => setIsMuted(!isMuted)}
             />
           </div>
         )}
