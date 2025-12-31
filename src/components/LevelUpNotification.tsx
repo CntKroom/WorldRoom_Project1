@@ -42,7 +42,7 @@ export const LevelUpNotification = ({ totalXp }: LevelUpNotificationProps) => {
   return (
     <div 
       className={cn(
-        "fixed top-[4.5rem] md:top-[7rem] right-2 md:right-4 z-[100]",
+        "fixed top-[5.75rem] md:top-[7rem] right-2 md:right-4 z-[100]",
         "flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1 md:py-1.5 rounded-md md:rounded-lg",
         "bg-background/90 backdrop-blur-md border",
         rank.borderColor,
