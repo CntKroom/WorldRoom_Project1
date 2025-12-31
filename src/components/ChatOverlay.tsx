@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { Send, Eye, ChevronDown, Sparkles, Star, Trophy, Crown } from "lucide-react";
+import { Send, Eye, ChevronDown, Trophy, Crown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -280,12 +280,11 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   };
 
-  // Get rank icon based on level (only for level >= 30)
+  // Get rank icon based on level (only for level >= 60)
   const getRankIcon = (level: number, size: string = "w-3 h-3") => {
     if (level >= 90) return <Crown className={size} />;
     if (level >= 60) return <Trophy className={size} />;
-    if (level >= 30) return <Star className={size} />;
-    return null; // No icon for Sparkles ranks (level < 30)
+    return null; // No icon for Star and Sparkles ranks (level < 60)
   };
 
   // Message component for reuse
@@ -486,7 +485,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                     className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color)}
                   >
                     {msg.username}
-                    {level >= 30 && getRankIcon(level, "w-2.5 h-2.5")}
+                    {level >= 60 && getRankIcon(level, "w-2.5 h-2.5")}
                   </button>
                   <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
                     {msg.message}
