@@ -6,6 +6,7 @@ export interface UserRank {
   bgColor: string;
   borderColor: string;
   glowColor: string;
+  textGlow: string;
 }
 
 export interface UserProgression {
@@ -25,6 +26,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-slate-400/20",
     borderColor: "border-slate-400/30",
     glowColor: "shadow-slate-400/20",
+    textGlow: "",
   },
   initie: {
     name: "Initié",
@@ -32,6 +34,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-slate-300/20",
     borderColor: "border-slate-300/30",
     glowColor: "shadow-slate-300/20",
+    textGlow: "drop-shadow-[0_0_4px_rgba(203,213,225,0.5)]",
   },
   confirme: {
     name: "Confirmé",
@@ -39,6 +42,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-slate-100/20",
     borderColor: "border-slate-100/30",
     glowColor: "shadow-slate-100/20",
+    textGlow: "drop-shadow-[0_0_8px_rgba(241,245,249,0.7)]",
   },
   avance: {
     name: "Avancé",
@@ -46,6 +50,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-red-300/20",
     borderColor: "border-red-300/30",
     glowColor: "shadow-red-300/20",
+    textGlow: "",
   },
   elite: {
     name: "Élite",
@@ -53,6 +58,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-red-400/20",
     borderColor: "border-red-400/30",
     glowColor: "shadow-red-400/20",
+    textGlow: "drop-shadow-[0_0_4px_rgba(248,113,113,0.5)]",
   },
   maitre: {
     name: "Maître",
@@ -60,6 +66,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-red-500/20",
     borderColor: "border-red-500/30",
     glowColor: "shadow-red-500/20",
+    textGlow: "drop-shadow-[0_0_8px_rgba(239,68,68,0.7)]",
   },
   excellence: {
     name: "Excellence",
@@ -67,6 +74,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-amber-300/20",
     borderColor: "border-amber-300/30",
     glowColor: "shadow-amber-300/20",
+    textGlow: "",
   },
   prestige: {
     name: "Prestige",
@@ -74,6 +82,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-amber-400/20",
     borderColor: "border-amber-400/30",
     glowColor: "shadow-amber-400/20",
+    textGlow: "drop-shadow-[0_0_4px_rgba(251,191,36,0.5)]",
   },
   supreme: {
     name: "Suprême",
@@ -81,6 +90,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-amber-500/20",
     borderColor: "border-amber-500/30",
     glowColor: "shadow-amber-500/20",
+    textGlow: "drop-shadow-[0_0_8px_rgba(245,158,11,0.7)]",
   },
   legendaire: {
     name: "Légendaire",
@@ -88,6 +98,7 @@ const RANKS: Record<string, UserRank> = {
     bgColor: "bg-gold/20",
     borderColor: "border-gold/30",
     glowColor: "shadow-gold/20",
+    textGlow: "drop-shadow-[0_0_12px_rgba(212,175,55,0.9)]",
   },
 };
 
