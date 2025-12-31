@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Sparkles, Loader2, Camera, User, FileText, Tag } from "lucide-react";
+import { ArrowLeft, Sparkles, Loader2, User, FileText, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
