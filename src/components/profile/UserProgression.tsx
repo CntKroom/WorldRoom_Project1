@@ -67,10 +67,7 @@ const UserProgression = ({ totalXp }: UserProgressionProps) => {
             <Progress 
               value={progression.progressPercent} 
               className="h-3 bg-muted/30"
-            />
-            <div 
-              className={`absolute inset-0 h-3 rounded-full opacity-30 ${progression.rank.bgColor}`}
-              style={{ width: `${progression.progressPercent}%` }}
+              indicatorClassName={progression.rank.bgColor}
             />
           </div>
           
