@@ -16,7 +16,7 @@ const BecomeCreatorCTA = ({ onBecomeCreator, isLoading = false }: BecomeCreatorC
         
         <div className="relative z-10">
           
-          <h3 className="font-serif text-xl font-medium text-foreground mb-2">
+          <h3 className="font-serif text-xl font-medium text-gold mb-2">
             Devenir créateur
           </h3>
           
