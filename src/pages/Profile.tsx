@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Edit3, Play, Heart, Clock, Eye, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Edit3, Play, Heart, Clock, Eye, Loader2, ShieldCheck, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 const Profile = () => {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const [isCreator, setIsCreator] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isBecomingCreator, setIsBecomingCreator] = useState(false);
@@ -106,6 +106,15 @@ const Profile = () => {
     });
     
     navigate("/creator");
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast({
+      title: "Déconnexion réussie",
+      description: "À bientôt !",
+    });
+    navigate("/");
   };
 
   if (authLoading || isLoading) {
@@ -287,6 +296,20 @@ const Profile = () => {
               onBecomeCreator={handleBecomeCreator} 
               isLoading={isBecomingCreator}
             />
+          </section>
+
+          <Separator className="mx-6 my-4 bg-border/30" />
+
+          {/* ====== SECTION 6: Déconnexion ====== */}
+          <section className="px-6 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
+            <Button
+              variant="outline"
+              onClick={handleSignOut}
+              className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Se déconnecter
+            </Button>
           </section>
 
           {/* Footer spacing */}

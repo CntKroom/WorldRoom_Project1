@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,7 @@ import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
@@ -57,7 +59,7 @@ interface CreatorStats {
 
 const CreatorDashboard = () => {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   
   // Profile state
@@ -134,6 +136,14 @@ const CreatorDashboard = () => {
 
   const canStartLive = liveTitle.trim() !== "" && rulesAccepted && micReady && cameraReady;
 
+  const handleSignOut = async () => {
+    await signOut();
+    toast({
+      title: "Déconnexion réussie",
+      description: "À bientôt !",
+    });
+    navigate("/");
+  };
   if (authLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -495,6 +505,18 @@ const CreatorDashboard = () => {
                   <span className="text-sm">Historique des Koi Coins</span>
                 </div>
                 <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              </button>
+              
+              <Separator className="my-2" />
+              
+              <button 
+                onClick={handleSignOut}
+                className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-destructive/10 transition-colors text-destructive"
+              >
+                <div className="flex items-center gap-3">
+                  <LogOut className="w-5 h-5" />
+                  <span className="text-sm">Se déconnecter</span>
+                </div>
               </button>
             </CardContent>
           </Card>
