@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Profile from "./pages/Profile";
+import PublicProfile from "./pages/PublicProfile";
 import Search from "./pages/Search";
 import Auth from "./pages/Auth";
 import Shop from "./pages/Shop";
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/:id" element={<PublicProfile />} />
             <Route path="/search" element={<Search />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/creator" element={<CreatorDashboard />} />

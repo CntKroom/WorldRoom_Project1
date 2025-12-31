@@ -1,0 +1,147 @@
+import { useState, useEffect } from "react";
+import { Helmet } from "react-helmet";
+import { ArrowLeft, ShieldCheck, User, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import PublicCreatorProfile from "@/components/profile/PublicCreatorProfile";
+
+interface ProfileData {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+  is_creator: boolean;
+  creator_bio: string | null;
+  creator_tags: string[] | null;
+}
+
+const PublicProfile = () => {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!id) {
+      setNotFound(true);
+      setIsLoading(false);
+      return;
+    }
+
+    // If viewing own profile, redirect to private profile
+    if (user && user.id === id) {
+      navigate("/profile");
+      return;
+    }
+
+    const fetchProfile = async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, username, avatar_url, is_creator, creator_bio, creator_tags")
+        .eq("id", id)
+        .maybeSingle();
+
+      if (error || !data) {
+        setNotFound(true);
+      } else {
+        setProfileData(data);
+      }
+      setIsLoading(false);
+    };
+
+    fetchProfile();
+  }, [id, user, navigate]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (notFound || !profileData) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
+        <User className="w-16 h-16 text-muted-foreground mb-4" />
+        <h1 className="font-serif text-xl text-foreground mb-2">Profil introuvable</h1>
+        <p className="text-muted-foreground text-sm mb-6">Ce profil n'existe pas ou a été supprimé.</p>
+        <Button onClick={() => navigate(-1)} variant="outline">
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Retour
+        </Button>
+      </div>
+    );
+  }
+
+  // If the profile is a creator, show the full creator public profile
+  if (profileData.is_creator) {
+    return <PublicCreatorProfile profile={profileData} />;
+  }
+
+  // Otherwise, show minimal user profile
+  return (
+    <>
+      <Helmet>
+        <title>{profileData.username} | Velours</title>
+        <meta name="description" content={`Profil de ${profileData.username} sur Velours`} />
+      </Helmet>
+
+      <main className="min-h-screen bg-background">
+        {/* Header */}
+        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="text-foreground/80 hover:text-foreground"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="font-serif text-lg">Profil</h1>
+          <div className="w-10" />
+        </header>
+
+        <div className="pt-20 pb-12 px-6">
+          {/* Minimal User Profile View */}
+          <div className="flex flex-col items-center text-center animate-fade-in-up">
+            {/* Avatar */}
+            <div className="w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden border-2 border-border/50 shadow-lg mb-4">
+              {profileData.avatar_url ? (
+                <img
+                  src={profileData.avatar_url}
+                  alt={profileData.username}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-muted flex items-center justify-center">
+                  <User className="w-10 h-10 text-muted-foreground" />
+                </div>
+              )}
+            </div>
+
+            {/* Pseudo */}
+            <h2 className="font-serif text-2xl font-medium text-foreground mb-3">
+              {profileData.username}
+            </h2>
+
+            {/* 18+ Badge - discret */}
+            <Badge 
+              variant="outline" 
+              className="border-muted-foreground/30 text-muted-foreground bg-muted/30 px-2 py-0.5 text-xs"
+            >
+              <ShieldCheck className="w-3 h-3 mr-1" />
+              18+
+            </Badge>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+};
+
+export default PublicProfile;
