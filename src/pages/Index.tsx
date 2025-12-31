@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
-import { ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Volume2, VolumeX } from "lucide-react";
 import { mockLives } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
 import DesktopGiftButton from "@/components/DesktopGiftButton";
@@ -233,6 +233,30 @@ const Index = () => {
               creatorId={mockLives[currentLiveIndex]?.id}
             />
           </div>
+        )}
+
+        {/* Desktop Mute Button - Only if NOT logged in */}
+        {!isFocusMode && !user && (
+          <button
+            onClick={() => setIsMuted(!isMuted)}
+            className={cn(
+              "hidden lg:flex fixed right-4 bottom-4 z-40",
+              "w-16 h-16 items-center justify-center rounded-2xl",
+              "transition-all duration-200 ease-out",
+              "cursor-pointer",
+              isMuted
+                ? "bg-background/80 backdrop-blur-md border-2 border-border/50"
+                : "bg-background/95 backdrop-blur-md border-2 border-gold/40",
+              "hover:bg-background hover:border-gold/60",
+              "active:scale-95"
+            )}
+          >
+            {isMuted ? (
+              <VolumeX className="w-8 h-8 text-muted-foreground" />
+            ) : (
+              <Volume2 className="w-8 h-8 text-gold" />
+            )}
+          </button>
         )}
 
         {/* Bottom Navigation */}
