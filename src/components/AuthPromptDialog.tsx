@@ -11,9 +11,16 @@ import { Button } from "@/components/ui/button";
 interface AuthPromptDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  title?: string;
+  description?: string;
 }
 
-const AuthPromptDialog = ({ open, onOpenChange }: AuthPromptDialogProps) => {
+const AuthPromptDialog = ({ 
+  open, 
+  onOpenChange,
+  title = "Rejoignez la conversation",
+  description = "Inscrivez-vous ou connectez-vous pour envoyer des messages dans le chat."
+}: AuthPromptDialogProps) => {
   const navigate = useNavigate();
 
   const handleLogin = () => {
@@ -26,10 +33,10 @@ const AuthPromptDialog = ({ open, onOpenChange }: AuthPromptDialogProps) => {
       <DialogContent className="sm:max-w-md bg-background border-border/50">
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl text-gold-soft">
-            Rejoignez la conversation
+            {title}
           </DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            Inscrivez-vous ou connectez-vous pour envoyer des messages dans le chat.
+            {description}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 mt-4">

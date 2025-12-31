@@ -84,7 +84,9 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
       {/* Auth Prompt Dialog */}
       <AuthPromptDialog 
         open={showAuthPrompt} 
-        onOpenChange={setShowAuthPrompt} 
+        onOpenChange={setShowAuthPrompt}
+        title="Connectez-vous pour continuer"
+        description="Créez un compte ou connectez-vous pour accéder à toutes les fonctionnalités de l'application."
       />
     </>
   );
