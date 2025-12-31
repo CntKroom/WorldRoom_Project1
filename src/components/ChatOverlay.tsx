@@ -304,6 +304,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
               className={cn(
                 "font-medium cursor-pointer flex items-center gap-1",
                 rank.color,
+                rank.textGlow,
                 isDesktop ? "text-xs" : "text-[11px]"
               )}
             >
@@ -482,7 +483,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                 <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
                   <button 
                     onClick={() => navigate(`/profile/${msg.userId}`)}
-                    className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color)}
+                    className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color, rank.textGlow)}
                   >
                     {msg.username}
                     {level >= 60 && getRankIcon(level, "w-2.5 h-2.5")}
