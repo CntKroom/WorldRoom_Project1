@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import AuthPromptDialog from "./AuthPromptDialog";
 import { cn } from "@/lib/utils";
+import { getRankFromLevel, getLevelFromXp } from "@/hooks/useUserProgression";
 
 export interface ChatOverlayRef {
   handleSend: () => void;
@@ -17,6 +18,7 @@ interface ChatMessage {
   avatarUrl?: string | null;
   message: string;
   timestamp: number;
+  totalXp?: number;
 }
 
 interface ChatOverlayProps {
@@ -150,7 +152,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           message,
           created_at,
           user_id,
-          profiles:user_id (username, avatar_url)
+          profiles:user_id (username, avatar_url, total_xp)
         `)
         .eq("live_id", liveId)
         .order("created_at", { ascending: true })
@@ -164,6 +166,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           avatarUrl: (msg.profiles as any)?.avatar_url,
           message: msg.message,
           timestamp: new Date(msg.created_at).getTime(),
+          totalXp: (msg.profiles as any)?.total_xp || 0,
         }));
         setMessages(formattedMessages);
       }
@@ -185,7 +188,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         async (payload) => {
           const { data: profile } = await supabase
             .from("profiles")
-            .select("username, avatar_url")
+            .select("username, avatar_url, total_xp")
             .eq("id", payload.new.user_id)
             .maybeSingle();
 
@@ -196,6 +199,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             avatarUrl: profile?.avatar_url,
             message: payload.new.message,
             timestamp: new Date(payload.new.created_at).getTime(),
+            totalXp: profile?.total_xp || 0,
           };
 
           setMessages((prev) => {
@@ -268,36 +272,42 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   };
 
   // Message component for reuse
-  const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => (
-    <div className="animate-fade-in">
-      <div className={cn(
-        isDesktop ? "bg-background/50 rounded-lg px-3 py-2 border border-border/20" : ""
-      )}>
-        <div className="flex items-baseline gap-2 flex-wrap">
-          <button 
-            onClick={() => navigate(`/profile/${msg.userId}`)}
-            className={cn(
-              "font-medium text-gold-soft cursor-pointer",
-              isDesktop ? "text-xs" : "text-[11px]"
-            )}
-          >
-            {msg.username}
-          </button>
-          {isDesktop && (
-            <span className="text-[10px] text-muted-foreground/50">
-              {formatTime(msg.timestamp)}
-            </span>
-          )}
-        </div>
-        <p className={cn(
-          "text-foreground/90 break-words whitespace-pre-wrap",
-          isDesktop ? "text-sm mt-0.5" : "text-xs"
+  const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => {
+    const level = getLevelFromXp(msg.totalXp || 0);
+    const rank = getRankFromLevel(level);
+    
+    return (
+      <div className="animate-fade-in">
+        <div className={cn(
+          isDesktop ? "bg-background/50 rounded-lg px-3 py-2 border border-border/20" : ""
         )}>
-          {msg.message}
-        </p>
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <button 
+              onClick={() => navigate(`/profile/${msg.userId}`)}
+              className={cn(
+                "font-medium cursor-pointer",
+                rank.color,
+                isDesktop ? "text-xs" : "text-[11px]"
+              )}
+            >
+              {msg.username}
+            </button>
+            {isDesktop && (
+              <span className="text-[10px] text-muted-foreground/50">
+                {formatTime(msg.timestamp)}
+              </span>
+            )}
+          </div>
+          <p className={cn(
+            "text-foreground/90 break-words whitespace-pre-wrap",
+            isDesktop ? "text-sm mt-0.5" : "text-xs"
+          )}>
+            {msg.message}
+          </p>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   // Desktop variant - full sidebar
   if (variant === "desktop") {
@@ -441,25 +451,30 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           onScroll={handleMobileScroll}
           onTouchStart={handleMobileScroll}
         >
-          {messages.map((msg, index) => (
-            <div
-              key={msg.id}
-              className="animate-fade-in-up"
-              style={{ animationDelay: `${index * 80}ms` }}
-            >
-              <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
-                <button 
-                  onClick={() => navigate(`/profile/${msg.userId}`)}
-                  className="text-[11px] font-medium text-gold-soft block cursor-pointer"
-                >
-                  {msg.username}
-                </button>
-                <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
-                  {msg.message}
-                </p>
+          {messages.map((msg, index) => {
+            const level = getLevelFromXp(msg.totalXp || 0);
+            const rank = getRankFromLevel(level);
+            
+            return (
+              <div
+                key={msg.id}
+                className="animate-fade-in-up"
+                style={{ animationDelay: `${index * 80}ms` }}
+              >
+                <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
+                  <button 
+                    onClick={() => navigate(`/profile/${msg.userId}`)}
+                    className={cn("text-[11px] font-medium block cursor-pointer", rank.color)}
+                  >
+                    {msg.username}
+                  </button>
+                  <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
+                    {msg.message}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           <div ref={messagesEndRef} />
         </div>
       </div>
