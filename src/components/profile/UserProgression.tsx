@@ -48,14 +48,14 @@ const UserProgression = ({ totalXp }: UserProgressionProps) => {
             </div>
           </div>
 
-          {/* XP Counter */}
+          {/* XP Counter - shows XP progress within current level */}
           <div className="text-right">
             <p className="text-sm font-medium text-foreground">
-              {progression.currentXp.toLocaleString()} XP
+              {(progression.currentXp - progression.xpForCurrentLevel).toLocaleString()} / {(progression.xpForNextLevel - progression.xpForCurrentLevel).toLocaleString()} XP
             </p>
-            {!progression.isMaxLevel && (
+            {progression.isMaxLevel && (
               <p className="text-xs text-muted-foreground">
-                / {progression.xpForNextLevel.toLocaleString()} XP
+                Niveau max
               </p>
             )}
           </div>
