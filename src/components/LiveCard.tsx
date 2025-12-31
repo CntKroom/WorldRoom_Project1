@@ -180,36 +180,42 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
           "absolute bottom-36 flex flex-col items-center gap-3 z-20 lg:hidden transition-all duration-300",
           isLayoutInverted ? "left-4" : "right-4"
         )}>
-          {/* Coin Button */}
-          <button 
-            onClick={(e) => {
-              e.stopPropagation();
-              handleSendCoin();
-            }}
-            className="p-4 rounded-full bg-gold/20 backdrop-blur-sm border border-gold/50 transition-all active:scale-90 active:bg-gold/40 glow-gold"
-          >
-            <Coins className="w-8 h-8 text-gold-bright" />
-          </button>
-          {/* Donation Button - Oval */}
-          <button 
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowDonationPopover(true);
-            }}
-            className="px-4 py-2 rounded-full bg-gradient-to-r from-gold/30 to-crimson/30 backdrop-blur-sm border border-gold/40 transition-all hover:bg-gold/40 active:scale-90"
-          >
-            <Gift className="w-5 h-5 text-gold" />
-          </button>
-          {/* Toggle Layout Button - Oval */}
-          <button 
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsLayoutInverted(!isLayoutInverted);
-            }}
-            className="px-4 py-2 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60 active:scale-90"
-          >
-            <ArrowLeftRight className="w-5 h-5 text-muted-foreground" />
-          </button>
+          {/* Coin Button - Only if logged in */}
+          {user && (
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSendCoin();
+              }}
+              className="p-4 rounded-full bg-gold/20 backdrop-blur-sm border border-gold/50 transition-all active:scale-90 active:bg-gold/40 glow-gold"
+            >
+              <Coins className="w-8 h-8 text-gold-bright" />
+            </button>
+          )}
+          {/* Donation Button - Only if logged in */}
+          {user && (
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDonationPopover(true);
+              }}
+              className="px-4 py-2 rounded-full bg-gradient-to-r from-gold/30 to-crimson/30 backdrop-blur-sm border border-gold/40 transition-all hover:bg-gold/40 active:scale-90"
+            >
+              <Gift className="w-5 h-5 text-gold" />
+            </button>
+          )}
+          {/* Toggle Layout Button - Only if logged in */}
+          {user && (
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsLayoutInverted(!isLayoutInverted);
+              }}
+              className="px-4 py-2 rounded-full bg-background/40 backdrop-blur-sm border border-border/50 transition-all hover:bg-background/60 active:scale-90"
+            >
+              <ArrowLeftRight className="w-5 h-5 text-muted-foreground" />
+            </button>
+          )}
           {/* Mute Button - Oval */}
           <button 
             onClick={(e) => {
