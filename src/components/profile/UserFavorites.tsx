@@ -80,7 +80,7 @@ const UserFavorites = () => {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => navigate("/search")}
+              onClick={() => navigate("/")}
               className="border-primary/30 text-primary hover:bg-primary/10"
             >
               <Plus className="w-4 h-4 mr-2" />
