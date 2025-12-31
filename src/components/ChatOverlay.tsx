@@ -277,7 +277,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           <button 
             onClick={() => navigate(`/profile/${msg.userId}`)}
             className={cn(
-              "font-medium text-gold-soft hover:underline cursor-pointer",
+              "font-medium text-gold-soft cursor-pointer",
               isDesktop ? "text-xs" : "text-[11px]"
             )}
           >
@@ -450,7 +450,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
               <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
                 <button 
                   onClick={() => navigate(`/profile/${msg.userId}`)}
-                  className="text-[11px] font-medium text-gold-soft block hover:underline cursor-pointer"
+                  className="text-[11px] font-medium text-gold-soft block cursor-pointer"
                 >
                   {msg.username}
                 </button>
