@@ -280,18 +280,19 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     return date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   };
 
-  // Get rank icon based on level
+  // Get rank icon based on level (only for level >= 30)
   const getRankIcon = (level: number, size: string = "w-3 h-3") => {
     if (level >= 90) return <Crown className={size} />;
     if (level >= 60) return <Trophy className={size} />;
     if (level >= 30) return <Star className={size} />;
-    return <Sparkles className={size} />;
+    return null; // No icon for Sparkles ranks (level < 30)
   };
 
   // Message component for reuse
   const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => {
     const level = getLevelFromXp(msg.totalXp || 0);
     const rank = getRankFromLevel(level);
+    const icon = getRankIcon(level, isDesktop ? "w-3 h-3" : "w-2.5 h-2.5");
     
     return (
       <div className="animate-fade-in">
@@ -307,8 +308,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                 isDesktop ? "text-xs" : "text-[11px]"
               )}
             >
-              {getRankIcon(level, isDesktop ? "w-3 h-3" : "w-2.5 h-2.5")}
               {msg.username}
+              {icon}
             </button>
             {isDesktop && (
               <span className="text-[10px] text-muted-foreground/50">
@@ -484,8 +485,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                     onClick={() => navigate(`/profile/${msg.userId}`)}
                     className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color)}
                   >
-                    {getRankIcon(level, "w-2.5 h-2.5")}
                     {msg.username}
+                    {level >= 30 && getRankIcon(level, "w-2.5 h-2.5")}
                   </button>
                   <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
                     {msg.message}
