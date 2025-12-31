@@ -42,8 +42,8 @@ export const LevelUpNotification = ({ totalXp }: LevelUpNotificationProps) => {
   return (
     <div 
       className={cn(
-        "fixed top-[7rem] right-4 z-[100]",
-        "flex items-center gap-2 px-3 py-1.5 rounded-lg",
+        "fixed top-[7rem] right-2 md:right-4 z-[100]",
+        "flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1 md:py-1.5 rounded-md md:rounded-lg",
         "bg-background/90 backdrop-blur-md border",
         rank.borderColor,
         "shadow-lg",
@@ -53,8 +53,8 @@ export const LevelUpNotification = ({ totalXp }: LevelUpNotificationProps) => {
         animation: "fade-in 0.2s ease-out, fade-out 0.2s ease-in 2.3s forwards"
       }}
     >
-      <ArrowUp className={cn("w-4 h-4", rank.color)} />
-      <span className={cn("text-sm font-semibold", rank.color, rank.textGlow)}>
+      <ArrowUp className={cn("w-3 h-3 md:w-4 md:h-4", rank.color)} />
+      <span className={cn("text-xs md:text-sm font-semibold", rank.color, rank.textGlow)}>
         Niveau {newLevel}
       </span>
     </div>
