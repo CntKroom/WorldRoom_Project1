@@ -174,17 +174,8 @@ const Profile = () => {
 
           <Separator className="mx-6 my-4 bg-border/30" />
 
-          {/* ====== SECTION 6: Devenir Créateur CTA ====== */}
-          <section className="animate-fade-in-up" style={{ animationDelay: "300ms" }}>
-            <BecomeCreatorCTA 
-              onBecomeCreator={handleBecomeCreator} 
-            />
-          </section>
-
-          <Separator className="mx-6 my-4 bg-border/30" />
-
-          {/* ====== SECTION 7: Déconnexion ====== */}
-          <section className="px-6 animate-fade-in-up" style={{ animationDelay: "350ms" }}>
+          {/* ====== SECTION 6: Déconnexion ====== */}
+          <section className="px-6 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
             <Button
               variant="outline"
               onClick={handleSignOut}
@@ -193,6 +184,15 @@ const Profile = () => {
               <LogOut className="w-4 h-4 mr-2" />
               Se déconnecter
             </Button>
+          </section>
+
+          <Separator className="mx-6 my-4 bg-border/30" />
+
+          {/* ====== SECTION 7: Devenir Créateur CTA ====== */}
+          <section className="animate-fade-in-up" style={{ animationDelay: "350ms" }}>
+            <BecomeCreatorCTA 
+              onBecomeCreator={handleBecomeCreator} 
+            />
           </section>
 
           {/* Footer spacing */}
