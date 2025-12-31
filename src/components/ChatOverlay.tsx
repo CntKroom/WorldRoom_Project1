@@ -118,17 +118,25 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
   // Touch start handler - capture initial position
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    const container = messagesContainerRef.current;
+    if (!container) return;
     touchStartY.current = e.touches[0].clientY;
+    isAtBottomRef.current = container.scrollHeight - container.scrollTop - container.clientHeight < 10;
+    console.log('[ChatOverlay] Touch start, isAtBottom:', isAtBottomRef.current);
   }, []);
 
-  // Touch end handler - detect swipe up when at bottom
-  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
-    const touchEndY = e.changedTouches[0].clientY;
-    const deltaY = touchStartY.current - touchEndY;
-    const isSwipeUp = deltaY > 30; // Minimum 30px swipe up
+  // Touch move handler - detect if trying to scroll up when at bottom
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    const container = messagesContainerRef.current;
+    if (!container || !isAtBottomRef.current) return;
     
-    // If at bottom and swiping up, go to next live
-    if (isAtBottomRef.current && isSwipeUp && variant === "mobile" && onSwipeToNextLive) {
+    const touchCurrentY = e.touches[0].clientY;
+    const deltaY = touchStartY.current - touchCurrentY;
+    
+    // If at bottom and trying to scroll down (swipe up gesture), trigger next live
+    if (deltaY < -50 && variant === "mobile" && onSwipeToNextLive) {
+      console.log('[ChatOverlay] Swipe up detected at bottom, going to next live');
+      e.preventDefault();
       onSwipeToNextLive();
     }
   }, [variant, onSwipeToNextLive]);
@@ -500,7 +508,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           className="space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar"
           onScroll={handleMobileScroll}
           onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
+          onTouchMove={handleTouchMove}
         >
           {messages.map((msg, index) => {
             const level = getLevelFromXp(msg.totalXp || 0);
