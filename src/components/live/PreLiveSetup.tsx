@@ -1,12 +1,9 @@
 import { useState } from "react";
 import {
   Video,
-  Mic,
-  Camera,
   MessageSquare,
   Clock,
   CheckCircle2,
-  AlertCircle,
   Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +13,6 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { AMBIANCE_TAGS } from "@/lib/constants";
-import { useMediaDevices } from "@/hooks/useMediaDevices";
 import type { LiveConfig } from "@/hooks/useLive";
 
 interface PreLiveSetupProps {
@@ -28,21 +24,9 @@ interface PreLiveSetupProps {
 const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps) => {
   const [title, setTitle] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [videoEnabled, setVideoEnabled] = useState(true);
-  const [audioEnabled, setAudioEnabled] = useState(true);
   const [chatEnabled, setChatEnabled] = useState(true);
   const [slowChatEnabled, setSlowChatEnabled] = useState(false);
   const [rulesAccepted, setRulesAccepted] = useState(false);
-
-  const {
-    hasCamera,
-    hasMicrophone,
-    cameraPermission,
-    microphonePermission,
-    isChecking,
-    error: deviceError,
-    requestPermissions,
-  } = useMediaDevices();
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
@@ -50,16 +34,7 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
     );
   };
 
-  const deviceReady = hasCamera && hasMicrophone;
-
-  const permissionsReady = cameraPermission !== "denied" && microphonePermission !== "denied";
-
-  const canStartLive =
-    title.trim() !== "" &&
-    rulesAccepted &&
-    deviceReady &&
-    permissionsReady &&
-    !isLoading;
+  const canStartLive = title.trim() !== "" && rulesAccepted && !isLoading;
 
   const handleSubmit = async () => {
     if (!canStartLive) return;
@@ -72,8 +47,8 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
       chatEnabled,
       slowChatEnabled,
       muteByDefault: false,
-      videoEnabled,
-      audioEnabled,
+      videoEnabled: true,
+      audioEnabled: true,
     });
   };
 
@@ -122,105 +97,8 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
           </div>
         </div>
 
-        {/* Device Status */}
-        <div className="space-y-2">
-          <Label>Vérifications techniques</Label>
-          <div className="grid sm:grid-cols-2 gap-3">
-            <div
-              className={cn(
-                "flex items-center gap-3 p-3 rounded-lg",
-                hasCamera && cameraPermission !== "denied"
-                  ? "bg-green-500/10 text-green-500"
-                  : "bg-destructive/10 text-destructive"
-              )}
-            >
-              {isChecking ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : hasCamera && cameraPermission !== "denied" ? (
-                <CheckCircle2 className="w-5 h-5" />
-              ) : (
-                <AlertCircle className="w-5 h-5" />
-              )}
-              <div className="flex-1">
-                <p className="text-sm font-medium">Caméra</p>
-                <p className="text-xs opacity-80">
-                  {isChecking
-                    ? "Vérification..."
-                    : hasCamera
-                    ? cameraPermission === "denied"
-                      ? "Accès refusé"
-                      : "Prête"
-                    : "Non détectée"}
-                </p>
-              </div>
-              <Camera className="w-5 h-5 opacity-50" />
-            </div>
-
-            <div
-              className={cn(
-                "flex items-center gap-3 p-3 rounded-lg",
-                hasMicrophone && microphonePermission !== "denied"
-                  ? "bg-green-500/10 text-green-500"
-                  : "bg-destructive/10 text-destructive"
-              )}
-            >
-              {isChecking ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : hasMicrophone && microphonePermission !== "denied" ? (
-                <CheckCircle2 className="w-5 h-5" />
-              ) : (
-                <AlertCircle className="w-5 h-5" />
-              )}
-              <div className="flex-1">
-                <p className="text-sm font-medium">Microphone</p>
-                <p className="text-xs opacity-80">
-                  {isChecking
-                    ? "Vérification..."
-                    : hasMicrophone
-                    ? microphonePermission === "denied"
-                      ? "Accès refusé"
-                      : "Prêt"
-                    : "Non détecté"}
-                </p>
-              </div>
-              <Mic className="w-5 h-5 opacity-50" />
-            </div>
-          </div>
-
-          {deviceError && (
-            <p className="text-sm text-destructive">{deviceError}</p>
-          )}
-
-          {(!deviceReady || !permissionsReady) && !isChecking && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => requestPermissions(true, true)}
-              className="mt-2"
-            >
-              Autoriser l'accès
-            </Button>
-          )}
-        </div>
-
         {/* Options */}
         <div className="grid sm:grid-cols-2 gap-4">
-          <div className="flex items-center justify-between p-3 rounded-lg bg-background/30">
-            <div className="flex items-center gap-2">
-              <Camera className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm">Vidéo</span>
-            </div>
-            <Switch checked={videoEnabled} onCheckedChange={setVideoEnabled} />
-          </div>
-
-          <div className="flex items-center justify-between p-3 rounded-lg bg-background/30">
-            <div className="flex items-center gap-2">
-              <Mic className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm">Audio</span>
-            </div>
-            <Switch checked={audioEnabled} onCheckedChange={setAudioEnabled} />
-          </div>
-
           <div className="flex items-center justify-between p-3 rounded-lg bg-background/30">
             <div className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-muted-foreground" />
