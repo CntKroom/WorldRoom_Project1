@@ -7,10 +7,10 @@ import {
   AlertCircle,
   Loader2,
   RefreshCw,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useMediaDevices } from "@/hooks/useMediaDevices";
 
@@ -31,6 +31,7 @@ const TechnicalCheck = ({
 }: TechnicalCheckProps) => {
   const [networkStatus, setNetworkStatus] = useState<"checking" | "good" | "poor">("checking");
   const [streamReady, setStreamReady] = useState(false);
+  const [audioReturnEnabled, setAudioReturnEnabled] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -48,7 +49,6 @@ const TechnicalCheck = ({
     const checkNetwork = async () => {
       setNetworkStatus("checking");
 
-      // Simple check using navigator.onLine and connection API
       const connection = (navigator as any).connection;
 
       setTimeout(() => {
@@ -103,6 +103,13 @@ const TechnicalCheck = ({
     };
   }, [videoEnabled, audioEnabled, isChecking]);
 
+  // Handle audio return (mute/unmute video element)
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = !audioReturnEnabled;
+    }
+  }, [audioReturnEnabled]);
+
   const cameraReady = !videoEnabled || (hasCamera && cameraPermission !== "denied" && streamReady);
   const micReady = !audioEnabled || (hasMicrophone && microphonePermission !== "denied" && streamReady);
   const networkReady = networkStatus === "good";
@@ -120,13 +127,6 @@ const TechnicalCheck = ({
               : cameraReady
               ? "ready"
               : "error",
-            message: isChecking
-              ? "Vérification..."
-              : cameraReady
-              ? "Prête"
-              : cameraPermission === "denied"
-              ? "Accès refusé"
-              : "Non détectée",
           },
         ]
       : []),
@@ -134,121 +134,116 @@ const TechnicalCheck = ({
       ? [
           {
             icon: Mic,
-            label: "Microphone",
+            label: "Micro",
             status: isChecking
               ? "checking"
               : micReady
               ? "ready"
               : "error",
-            message: isChecking
-              ? "Vérification..."
-              : micReady
-              ? "Prêt"
-              : microphonePermission === "denied"
-              ? "Accès refusé"
-              : "Non détecté",
           },
         ]
       : []),
     {
       icon: Wifi,
-      label: "Connexion",
+      label: "Réseau",
       status: networkStatus === "checking" ? "checking" : networkStatus === "good" ? "ready" : "error",
-      message:
-        networkStatus === "checking"
-          ? "Vérification..."
-          : networkStatus === "good"
-          ? "Bonne connexion"
-          : "Connexion instable",
     },
   ];
 
-  const readyCount = checks.filter((c) => c.status === "ready").length;
-  const progress = (readyCount / checks.length) * 100;
-
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-      <CardHeader>
-        <CardTitle className="font-serif text-lg">Vérifications techniques</CardTitle>
-        <Progress value={progress} className="h-2 mt-2" />
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Video Preview */}
-        {videoEnabled && (
-          <div className="aspect-video rounded-lg overflow-hidden bg-black">
-            <video
-              ref={videoRef}
-              autoPlay
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-            />
+    <div className="fixed inset-0 bg-black flex flex-col">
+      {/* Fullscreen video preview */}
+      <div className="flex-1 relative">
+        {videoEnabled ? (
+          <video
+            ref={videoRef}
+            autoPlay
+            muted={!audioReturnEnabled}
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-muted/20">
+            <div className="text-center">
+              <Mic className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
+              <p className="text-muted-foreground">Live audio uniquement</p>
+            </div>
           </div>
         )}
 
-        {/* Checks */}
-        <div className="space-y-3">
-          {checks.map((check) => (
-            <div
-              key={check.label}
-              className={cn(
-                "flex items-center gap-3 p-3 rounded-lg transition-colors",
-                check.status === "ready" && "bg-green-500/10",
-                check.status === "error" && "bg-destructive/10",
-                check.status === "checking" && "bg-muted"
-              )}
-            >
+        {/* Status indicators overlay */}
+        <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+          {/* Technical checks */}
+          <div className="flex items-center gap-2">
+            {checks.map((check) => (
               <div
+                key={check.label}
                 className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center",
-                  check.status === "ready" && "bg-green-500/20 text-green-500",
+                  "flex items-center gap-2 px-3 py-2 rounded-full backdrop-blur-md",
+                  check.status === "ready" && "bg-green-500/20 text-green-400",
                   check.status === "error" && "bg-destructive/20 text-destructive",
-                  check.status === "checking" && "bg-muted text-muted-foreground"
+                  check.status === "checking" && "bg-background/40 text-muted-foreground"
                 )}
               >
                 {check.status === "checking" ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                 ) : check.status === "ready" ? (
-                  <CheckCircle2 className="w-5 h-5" />
+                  <CheckCircle2 className="w-4 h-4" />
                 ) : (
-                  <AlertCircle className="w-5 h-5" />
+                  <AlertCircle className="w-4 h-4" />
                 )}
+                <check.icon className="w-4 h-4" />
+                <span className="text-xs font-medium">{check.label}</span>
               </div>
+            ))}
+          </div>
 
-              <div className="flex-1">
-                <p
-                  className={cn(
-                    "text-sm font-medium",
-                    check.status === "ready" && "text-green-500",
-                    check.status === "error" && "text-destructive",
-                    check.status === "checking" && "text-muted-foreground"
-                  )}
-                >
-                  {check.label}
-                </p>
-                <p className="text-xs text-muted-foreground">{check.message}</p>
-              </div>
-
-              <check.icon className="w-5 h-5 text-muted-foreground" />
-            </div>
-          ))}
+          {/* Audio return toggle */}
+          {audioEnabled && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setAudioReturnEnabled(!audioReturnEnabled)}
+              className={cn(
+                "rounded-full px-3 py-2 backdrop-blur-md h-auto",
+                audioReturnEnabled
+                  ? "bg-primary/20 text-primary"
+                  : "bg-background/40 text-muted-foreground"
+              )}
+            >
+              {audioReturnEnabled ? (
+                <Volume2 className="w-4 h-4 mr-2" />
+              ) : (
+                <VolumeX className="w-4 h-4 mr-2" />
+              )}
+              <span className="text-xs font-medium">Retour audio</span>
+            </Button>
+          )}
         </div>
 
-        {/* Error state - retry button */}
+        {/* Retry button if error */}
         {!allReady && !isChecking && (
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            <Button
+              variant="outline"
+              onClick={() => requestPermissions(videoEnabled, audioEnabled)}
+              className="bg-background/60 backdrop-blur-md"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Réessayer les vérifications
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom actions */}
+      <div className="p-4 bg-gradient-to-t from-black/80 to-transparent">
+        <div className="flex gap-3 max-w-md mx-auto">
           <Button
             variant="outline"
-            onClick={() => requestPermissions(videoEnabled, audioEnabled)}
-            className="w-full"
+            onClick={onCancel}
+            className="flex-1 bg-background/20 backdrop-blur-sm border-border/50"
           >
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Réessayer
-          </Button>
-        )}
-
-        {/* Actions */}
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={onCancel} className="flex-1">
             Annuler
           </Button>
           <Button
@@ -269,8 +264,8 @@ const TechnicalCheck = ({
             )}
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 
