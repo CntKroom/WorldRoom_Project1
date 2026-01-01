@@ -334,17 +334,17 @@ const TechnicalCheck = ({
               variant="ghost"
               size="icon"
               onClick={onCancel}
-              className="w-12 h-12 rounded-full text-white hover:bg-white/20"
+              className="w-14 h-14 rounded-full text-white hover:bg-white/20"
             >
-              <X className="w-8 h-8" />
+              <X className="w-10 h-10" />
             </Button>
-            <span className="text-white font-medium text-sm">Vérification technique</span>
-            <div className="w-20" /> {/* Spacer for balance */}
+            <span className="text-white font-medium text-sm absolute left-1/2 -translate-x-1/2">Vérification technique</span>
+            <div className="w-14" /> {/* Spacer for balance */}
           </div>
         </div>
 
         {/* Technical checks overlay */}
-        <div className="absolute left-4 right-4 top-20 space-y-2">
+        <div className="absolute left-4 right-4 top-28 space-y-2">
           <div className="backdrop-blur-md bg-black/40 rounded-xl p-4 space-y-3">
             {/* Camera check */}
             {videoEnabled && (
