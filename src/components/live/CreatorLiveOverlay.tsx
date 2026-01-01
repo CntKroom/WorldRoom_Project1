@@ -172,44 +172,22 @@ const CreatorLiveOverlay = ({
         onClick={handleTap}
       />
 
-      {/* Permanent stats - always visible */}
+      {/* Permanent stats - always visible (only viewers and coins) */}
       <div className="absolute top-0 left-0 right-0 p-4 z-30 pointer-events-none">
         <div className="flex items-center justify-between gap-2">
-          {/* Live indicator with duration */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-crimson text-foreground">
-            <Radio className="w-4 h-4 animate-pulse" />
-            <span className="text-sm font-mono">
-              {formatDuration(duration)}
-            </span>
-          </div>
-
           {/* Viewers count - always visible */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
             <Users className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm text-foreground">{live.viewerCount}</span>
           </div>
-        </div>
 
-        {/* Koi Coins received - always visible */}
-        <div className="flex items-center justify-center gap-3 mt-3">
+          {/* Koi Coins received - always visible */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm">
             <Fish className="w-4 h-4 text-gold" />
             <span className="text-sm font-semibold text-gold">{totalDonations}</span>
           </div>
         </div>
       </div>
-
-      {/* Donations history button - always visible */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setShowDonationsHistory(true);
-        }}
-        className="absolute top-28 left-4 z-30 flex items-center gap-2 px-3 py-2 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors pointer-events-auto"
-      >
-        <List className="w-4 h-4 text-muted-foreground" />
-        <span className="text-sm text-foreground">Dons</span>
-      </button>
 
       {/* Overlay container - for controls that hide */}
       <div
@@ -218,6 +196,30 @@ const CreatorLiveOverlay = ({
           isOverlayVisible ? "opacity-100" : "opacity-0"
         )}
       >
+        {/* Top bar with duration and donations history */}
+        <div className="absolute top-14 left-0 right-0 px-4 pointer-events-auto">
+          <div className="flex items-center justify-between">
+            {/* Live indicator with duration */}
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-crimson text-foreground">
+              <Radio className="w-4 h-4 animate-pulse" />
+              <span className="text-sm font-mono">
+                {formatDuration(duration)}
+              </span>
+            </div>
+
+            {/* Donations history button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDonationsHistory(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <List className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Dons</span>
+            </button>
+          </div>
+        </div>
         {/* Bottom control bar */}
         <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background/80 to-transparent pointer-events-auto">
           <div className="flex items-center justify-center gap-4">
