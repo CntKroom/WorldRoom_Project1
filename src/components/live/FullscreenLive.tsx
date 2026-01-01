@@ -1,0 +1,189 @@
+import { useState, useEffect, useRef } from "react";
+import { CameraOff, Mic } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { LiveSession, LiveStats } from "@/hooks/useLive";
+import CreatorLiveOverlay from "./CreatorLiveOverlay";
+
+interface FullscreenLiveProps {
+  live: LiveSession;
+  isCreator: boolean;
+  koiCredits?: number;
+  onEndLive?: () => Promise<LiveStats | null>;
+  isLoading?: boolean;
+}
+
+const FullscreenLive = ({
+  live,
+  isCreator,
+  koiCredits = 0,
+  onEndLive,
+  isLoading = false,
+}: FullscreenLiveProps) => {
+  const [isMuted, setIsMuted] = useState(live.muteByDefault);
+  const [isAudioReturnMuted, setIsAudioReturnMuted] = useState(true);
+  const [isChatEnabled, setIsChatEnabled] = useState(live.chatEnabled);
+  const [isCameraOff, setIsCameraOff] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  // Initialize camera/mic for creator
+  useEffect(() => {
+    if (!isCreator || live.status !== "live") return;
+
+    const initStream = async () => {
+      try {
+        const constraints: MediaStreamConstraints = {
+          audio: live.audioEnabled,
+          video: live.videoEnabled
+            ? {
+                facingMode: "user",
+                aspectRatio: 9 / 16,
+                width: { ideal: 1080 },
+                height: { ideal: 1920 },
+              }
+            : false,
+        };
+
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        streamRef.current = stream;
+
+        if (videoRef.current && live.videoEnabled) {
+          videoRef.current.srcObject = stream;
+        }
+
+        // Apply initial mute state
+        if (isMuted) {
+          stream.getAudioTracks().forEach((track) => {
+            track.enabled = false;
+          });
+        }
+      } catch (error) {
+        console.error("Error accessing media devices:", error);
+      }
+    };
+
+    initStream();
+
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, [isCreator, live.status, live.videoEnabled, live.audioEnabled]);
+
+  const toggleMute = () => {
+    if (streamRef.current) {
+      const audioTracks = streamRef.current.getAudioTracks();
+      audioTracks.forEach((track) => {
+        track.enabled = isMuted;
+      });
+    }
+    setIsMuted(!isMuted);
+  };
+
+  const toggleAudioReturn = () => {
+    setIsAudioReturnMuted(!isAudioReturnMuted);
+  };
+
+  const toggleChat = () => {
+    setIsChatEnabled(!isChatEnabled);
+  };
+
+  const handleEndLive = async (): Promise<LiveStats | null> => {
+    if (onEndLive) {
+      return await onEndLive();
+    }
+    return null;
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-background">
+      {/* 9:16 container - full height, centered on desktop */}
+      <div
+        className={cn(
+          "relative w-full h-full mx-auto bg-black overflow-hidden",
+          "lg:max-w-[calc(100vh*9/16)]"
+        )}
+      >
+        {/* Video stream */}
+        {live.videoEnabled ? (
+          <div className="absolute inset-0">
+            <video
+              ref={videoRef}
+              autoPlay
+              muted={isCreator} // Mute own video to prevent echo
+              playsInline
+              className={cn(
+                "w-full h-full object-cover",
+                isCameraOff && "hidden"
+              )}
+            />
+            {isCameraOff && (
+              <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                <CameraOff className="w-16 h-16 text-muted-foreground" />
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Audio-only mode */
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-sensual">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-32 h-32 rounded-full bg-crimson/20 flex items-center justify-center">
+                <Mic
+                  className={cn(
+                    "w-16 h-16",
+                    isMuted
+                      ? "text-muted-foreground"
+                      : "text-crimson animate-pulse"
+                  )}
+                />
+              </div>
+              <div className="text-center px-8">
+                <h3 className="text-xl font-serif text-foreground">{live.title}</h3>
+                {live.description && (
+                  <p className="text-sm text-muted-foreground mt-2">
+                    {live.description}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Creator overlay - only visible to creator */}
+        {isCreator && (
+          <CreatorLiveOverlay
+            live={live}
+            koiCredits={koiCredits}
+            onEndLive={handleEndLive}
+            onToggleMute={toggleMute}
+            onToggleAudioReturn={toggleAudioReturn}
+            onToggleChat={toggleChat}
+            isMuted={isMuted}
+            isAudioReturnMuted={isAudioReturnMuted}
+            isChatEnabled={isChatEnabled}
+            isLoading={isLoading}
+          />
+        )}
+
+        {/* Title overlay at bottom (always visible) */}
+        {live.videoEnabled && (
+          <div className="absolute bottom-24 left-4 right-4 pointer-events-none">
+            <div className="bg-background/60 backdrop-blur-sm rounded-lg p-3">
+              <h3 className="font-medium text-foreground truncate">
+                {live.title}
+              </h3>
+              {live.description && (
+                <p className="text-sm text-muted-foreground truncate">
+                  {live.description}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default FullscreenLive;
