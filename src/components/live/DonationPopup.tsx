@@ -85,6 +85,8 @@ const DonationPopup = ({ liveId, maxVisible = 5 }: DonationPopupProps) => {
   useEffect(() => {
     if (!liveId) return;
 
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
     // First get the creator_id for this live
     const fetchCreatorAndSubscribe = async () => {
       const { data: liveData } = await supabase
@@ -97,8 +99,8 @@ const DonationPopup = ({ liveId, maxVisible = 5 }: DonationPopupProps) => {
 
       const creatorId = liveData.creator_id;
 
-      // Subscribe to tip_received transactions for this creator
-      const channel = supabase
+      // Subscribe to all koi_transactions
+      channel = supabase
         .channel(`live-donations-${liveId}`)
         .on(
           "postgres_changes",
@@ -116,36 +118,67 @@ const DonationPopup = ({ liveId, maxVisible = 5 }: DonationPopupProps) => {
               metadata: { from_user_id?: string; creator_id?: string; tip_amount?: number } | null;
             };
 
-            // Only process tip_received for this creator
-            if (transaction.type !== "tip_received") return;
-            if (transaction.user_id !== creatorId) return;
+            let donorUsername: string | null = null;
+            let donationAmount: number = 0;
 
-            // Get the donor's user_id from metadata
-            const donorId = transaction.metadata?.from_user_id;
-            if (!donorId) return;
+            // Handle tip_sent (from viewer perspective - they see their own tip)
+            if (transaction.type === "tip_sent") {
+              // Check if this tip is for this live's creator
+              const tipCreatorId = transaction.metadata?.creator_id;
+              if (tipCreatorId !== creatorId) return;
 
-            // Fetch the donor's username
-            const { data: profileData } = await supabase
-              .from("profiles")
-              .select("username")
-              .eq("id", donorId)
-              .single();
+              // Fetch the donor's username (the sender)
+              const { data: profileData } = await supabase
+                .from("profiles")
+                .select("username")
+                .eq("id", transaction.user_id)
+                .single();
 
-            if (!profileData) return;
+              if (!profileData) return;
 
-            // Add the donation popup
-            const amount = Math.abs(transaction.amount);
-            addDonation(transaction.id, profileData.username, amount);
+              donorUsername = profileData.username;
+              donationAmount = transaction.metadata?.tip_amount || Math.abs(transaction.amount);
+            }
+            // Handle tip_received (from creator perspective)
+            else if (transaction.type === "tip_received") {
+              // Check if this is for the right creator
+              if (transaction.user_id !== creatorId) return;
+
+              // Get the donor's user_id from metadata
+              const donorId = transaction.metadata?.from_user_id;
+              if (!donorId) return;
+
+              // Fetch the donor's username
+              const { data: profileData } = await supabase
+                .from("profiles")
+                .select("username")
+                .eq("id", donorId)
+                .single();
+
+              if (!profileData) return;
+
+              donorUsername = profileData.username;
+              donationAmount = Math.abs(transaction.amount);
+            } else {
+              return; // Ignore other transaction types
+            }
+
+            if (donorUsername && donationAmount > 0) {
+              // Add the donation popup
+              addDonation(transaction.id, donorUsername, donationAmount);
+            }
           }
         )
         .subscribe();
-
-      return () => {
-        supabase.removeChannel(channel);
-      };
     };
 
     fetchCreatorAndSubscribe();
+
+    return () => {
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
+    };
   }, [liveId, addDonation]);
 
   if (donations.length === 0) return null;
