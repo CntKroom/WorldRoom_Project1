@@ -8,7 +8,6 @@ import {
   Bell, 
   BellOff,
   Play,
-  Sparkles,
   Loader2,
   Check
 } from "lucide-react";
@@ -18,6 +17,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { CreatorLevelBadge } from "@/components/creator";
+import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 
 interface ProfileData {
   id: string;
@@ -26,6 +27,7 @@ interface ProfileData {
   is_creator: boolean;
   creator_bio: string | null;
   creator_tags: string[] | null;
+  total_coins_received?: number;
 }
 
 interface PublicCreatorProfileProps {
@@ -40,6 +42,9 @@ const PublicCreatorProfile = ({ profile }: PublicCreatorProfileProps) => {
   const [isLoadingFavorite, setIsLoadingFavorite] = useState(false);
   const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
   const [favoriteCount, setFavoriteCount] = useState(0);
+  
+  // Creator level progression
+  const creatorProgression = useCreatorLevel(profile.total_coins_received || 0);
 
   // Mock live status - in real app, this would come from a live stream service
   const isLive = false;
@@ -211,10 +216,11 @@ const PublicCreatorProfile = ({ profile }: PublicCreatorProfileProps) => {
 
               {/* Badges */}
               <div className="flex items-center gap-2 mb-4">
-                <Badge className="bg-primary/20 text-primary border-primary/30 px-3 py-1">
-                  <Sparkles className="w-3 h-3 mr-1.5" />
-                  Créateur
-                </Badge>
+                <CreatorLevelBadge 
+                  tier={creatorProgression.currentTier.tier} 
+                  level={creatorProgression.currentTier} 
+                  size="md"
+                />
                 <Badge 
                   variant="outline" 
                   className="border-gold/40 text-gold bg-gold/10 px-2 py-1"

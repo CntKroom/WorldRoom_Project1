@@ -8,6 +8,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import MobileDonationPopover from "./MobileDonationPopover";
+import { CreatorLevelBadge } from "@/components/creator";
+import { CREATOR_TIERS, type CreatorTier } from "@/lib/creatorLevels";
 
 interface LiveCardProps {
   live: Live;
@@ -156,7 +158,17 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
                 "transition-opacity duration-500",
                 showOverlay ? "opacity-100" : "opacity-0"
               )}>
-                <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-serif text-lg font-medium">{live.streamerName}</h3>
+                  {live.creatorTier && (
+                    <CreatorLevelBadge 
+                      tier={live.creatorTier} 
+                      level={CREATOR_TIERS[live.creatorTier]} 
+                      size="sm"
+                      showLabel={false}
+                    />
+                  )}
+                </div>
                 <p className="text-sm text-muted-foreground">{live.title}</p>
               </div>
             </div>
@@ -295,7 +307,17 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
               />
             </button>
             <div className="flex flex-col">
-              <h3 className="font-serif text-lg font-medium text-foreground">{live.streamerName}</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="font-serif text-lg font-medium text-foreground">{live.streamerName}</h3>
+                {live.creatorTier && (
+                  <CreatorLevelBadge 
+                    tier={live.creatorTier} 
+                    level={CREATOR_TIERS[live.creatorTier]} 
+                    size="sm"
+                    showLabel={false}
+                  />
+                )}
+              </div>
               <p className="text-sm text-muted-foreground">{live.title}</p>
             </div>
           </div>
