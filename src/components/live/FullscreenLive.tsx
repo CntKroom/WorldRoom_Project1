@@ -161,6 +161,8 @@ const FullscreenLive = ({
             variant="mobile"
             liveId={live.id}
             viewers={live.viewerCount}
+            hideInputBar={isCreator}
+            showInputToggle={isCreator}
           />
         )}
 

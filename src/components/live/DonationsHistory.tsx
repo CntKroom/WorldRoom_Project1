@@ -14,11 +14,12 @@ interface Donation {
 interface DonationsHistoryProps {
   liveId: string;
   creatorId: string;
+  liveStartedAt?: string;
   isOpen: boolean;
   onClose: () => void;
 }
 
-const DonationsHistory = ({ liveId, creatorId, isOpen, onClose }: DonationsHistoryProps) => {
+const DonationsHistory = ({ liveId, creatorId, liveStartedAt, isOpen, onClose }: DonationsHistoryProps) => {
   const [donations, setDonations] = useState<Donation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalAmount, setTotalAmount] = useState(0);
@@ -29,13 +30,20 @@ const DonationsHistory = ({ liveId, creatorId, isOpen, onClose }: DonationsHisto
     const fetchDonations = async () => {
       setIsLoading(true);
       
-      // Fetch all tip_received transactions for this creator during this live
-      const { data, error } = await supabase
+      // Build query - filter by live start time if available
+      let query = supabase
         .from("koi_transactions")
         .select("id, amount, created_at, metadata")
         .eq("user_id", creatorId)
         .eq("type", "tip_received")
         .order("created_at", { ascending: false });
+
+      // Only show donations since the live started
+      if (liveStartedAt) {
+        query = query.gte("created_at", liveStartedAt);
+      }
+
+      const { data, error } = await query;
 
       if (error) {
         console.error("Error fetching donations:", error);
@@ -126,7 +134,7 @@ const DonationsHistory = ({ liveId, creatorId, isOpen, onClose }: DonationsHisto
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isOpen, creatorId]);
+  }, [isOpen, creatorId, liveStartedAt]);
 
   if (!isOpen) return null;
 
