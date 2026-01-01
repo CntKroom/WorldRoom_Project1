@@ -163,12 +163,7 @@ const CreatorProfileHeader = ({
         <div className="flex flex-col items-center text-center">
           {/* Avatar */}
           <div className="relative mb-4">
-            <div
-              className={cn(
-                "w-32 h-32 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-background shadow-xl",
-                isLive && "ring-4 ring-rose"
-              )}
-            >
+            <div className="w-32 h-32 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-background shadow-xl">
               {profile.avatar_url ? (
                 <img
                   src={profile.avatar_url}
@@ -183,7 +178,7 @@ const CreatorProfileHeader = ({
             </div>
 
             {/* Status Indicator - Bottom Right */}
-            <div className="absolute bottom-1 right-1">
+            <div className="absolute bottom-2 right-2">
               {isLive ? (
                 <div className="relative">
                   {/* Glow effect */}
@@ -194,14 +189,6 @@ const CreatorProfileHeader = ({
                 <div className="w-5 h-5 bg-muted-foreground/50 rounded-full border-2 border-background shadow-lg" />
               )}
             </div>
-
-            {/* Live Badge */}
-            {isLive && (
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-rose text-white text-xs font-bold px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
-                <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                EN LIVE
-              </div>
-            )}
 
             {/* Edit Avatar Button */}
             {isOwner && isEditMode && (
