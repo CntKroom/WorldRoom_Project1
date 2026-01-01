@@ -117,7 +117,7 @@ const RANKS: Record<string, UserRank> = {
 const BASE_XP = 50;
 const GROWTH_RATE = 1.077;
 const MAX_LEVEL = 100;
-const FINAL_LEVEL_JUMP = 150000; // Extra XP for level 99→100
+const FINAL_LEVEL_JUMP = 1108000; // Extra XP for level 99→100 (total: ~1,201,000)
 
 // Bonus coins progression - normalized to reach exactly 25,000 at level 99
 const TARGET_COINS_AT_99 = 25000;
