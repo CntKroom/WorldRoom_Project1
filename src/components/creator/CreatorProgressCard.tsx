@@ -1,21 +1,23 @@
 /**
  * Creator Progress Card Component
- * Displays creator level progression in dashboard
+ * Displays creator level progression and Koi Credits wallet
  */
 
-import { Coins, TrendingUp } from "lucide-react";
+import { Coins, TrendingUp, Wallet } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { CreatorLevelBadge } from "./CreatorLevelBadge";
 import type { CreatorProgression } from "@/lib/creatorLevels";
 
 interface CreatorProgressCardProps {
   progression: CreatorProgression;
+  koiCredits?: number;
   className?: string;
 }
 
-export function CreatorProgressCard({ progression, className }: CreatorProgressCardProps) {
+export function CreatorProgressCard({ progression, koiCredits = 0, className }: CreatorProgressCardProps) {
   const { currentTier, nextTier, totalCoinsReceived, progressToNext, coinsToNextTier, isMaxTier } = progression;
 
   return (
@@ -23,10 +25,30 @@ export function CreatorProgressCard({ progression, className }: CreatorProgressC
       <CardHeader className="pb-3">
         <CardTitle className="font-serif text-lg flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-gold" />
-          Niveau créateur
+          Niveau & Portefeuille
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Koi Credits Wallet */}
+        <div className="p-4 rounded-xl bg-gradient-to-br from-gold/20 via-gold/10 to-transparent border border-gold/30">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center">
+              <Wallet className="w-6 h-6 text-gold" />
+            </div>
+            <div className="flex-1">
+              <p className="text-2xl font-bold text-foreground">
+                {koiCredits.toLocaleString("fr-FR")}
+              </p>
+              <p className="text-sm text-gold">Koi Credits</p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            Crédits gagnés grâce aux dons de votre communauté
+          </p>
+        </div>
+
+        <Separator className="bg-border/30" />
+
         {/* Current Tier */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -35,14 +57,14 @@ export function CreatorProgressCard({ progression, className }: CreatorProgressC
           </div>
         </div>
 
-        {/* Total Coins Received */}
+        {/* Total Coins Received (cumulative for level calculation) */}
         <div className="flex items-center gap-2 p-3 rounded-lg bg-background/30">
           <Coins className="w-5 h-5 text-gold" />
           <div>
             <p className="text-lg font-semibold text-foreground">
               {totalCoinsReceived.toLocaleString("fr-FR")}
             </p>
-            <p className="text-xs text-muted-foreground">Koi Coins reçus</p>
+            <p className="text-xs text-muted-foreground">Total cumulé (pour le niveau)</p>
           </div>
         </div>
 

@@ -46,6 +46,7 @@ interface CreatorProfile {
   username: string;
   avatar_url: string | null;
   koi_coins: number;
+  koi_credits: number;
   total_coins_received: number;
 }
 
@@ -96,7 +97,7 @@ const CreatorDashboard = () => {
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("username, avatar_url, koi_coins, is_creator, total_coins_received")
+        .select("username, avatar_url, koi_coins, koi_credits, is_creator, total_coins_received")
         .eq("id", user.id)
         .maybeSingle();
       
@@ -432,8 +433,11 @@ const CreatorDashboard = () => {
             </CardContent>
           </Card>
 
-          {/* 4. Creator Level Progression */}
-          <CreatorProgressCard progression={creatorProgression} />
+          {/* 4. Creator Level Progression & Wallet */}
+          <CreatorProgressCard 
+            progression={creatorProgression} 
+            koiCredits={profile?.koi_credits || 0}
+          />
 
           {/* 5. Personal Statistics */}
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">

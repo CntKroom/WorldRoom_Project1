@@ -133,6 +133,7 @@ export type Database = {
           id: string
           is_creator: boolean
           koi_coins: number
+          koi_credits: number
           total_coins_received: number
           total_xp: number
           username: string
@@ -146,6 +147,7 @@ export type Database = {
           id: string
           is_creator?: boolean
           koi_coins?: number
+          koi_credits?: number
           total_coins_received?: number
           total_xp?: number
           username: string
@@ -159,6 +161,7 @@ export type Database = {
           id?: string
           is_creator?: boolean
           koi_coins?: number
+          koi_credits?: number
           total_coins_received?: number
           total_xp?: number
           username?: string
