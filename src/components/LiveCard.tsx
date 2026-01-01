@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight, Send, Gift } from "lucide-react";
+import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight, Send, Gift, Radio } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay, { ChatOverlayRef } from "./ChatOverlay";
@@ -108,14 +108,35 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
       >
         {/* Background Image/Video */}
         <div className="absolute inset-0">
-          <img 
-            src={live.thumbnail} 
-            alt={live.title}
-            className="h-full w-full object-cover"
-          />
+          {/* Placeholder gradient for real lives without video stream */}
+          {live.isLive && !live.thumbnail?.includes('unsplash') ? (
+            <div className="h-full w-full bg-gradient-to-br from-crimson/30 via-background to-plum/30 flex items-center justify-center">
+              <div className="text-center">
+                <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-crimson/20 border-2 border-crimson/50 flex items-center justify-center animate-pulse">
+                  <Radio className="w-12 h-12 text-crimson" />
+                </div>
+                <p className="text-lg font-serif text-foreground/80">Live en cours</p>
+                <p className="text-sm text-muted-foreground mt-1">{live.streamerName}</p>
+              </div>
+            </div>
+          ) : (
+            <img 
+              src={live.thumbnail} 
+              alt={live.title}
+              className="h-full w-full object-cover"
+            />
+          )}
           {/* Gradient overlays */}
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-transparent to-transparent" />
+          
+          {/* Live Badge - Prominently displayed */}
+          {live.isLive && (
+            <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1.5 bg-crimson/90 backdrop-blur-sm rounded-full z-20">
+              <Radio className="w-3.5 h-3.5 text-white animate-pulse" />
+              <span className="text-xs font-semibold text-white uppercase tracking-wide">En direct</span>
+            </div>
+          )}
         </div>
 
         {/* Suggestion Text */}
