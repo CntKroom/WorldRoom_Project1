@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Fish, Sparkles } from "lucide-react";
+import { Fish } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -151,74 +151,39 @@ const DonationPopup = ({ liveId, maxVisible = 5 }: DonationPopupProps) => {
   if (donations.length === 0) return null;
 
   return (
-    <div className="fixed top-24 left-4 z-50 flex flex-col gap-2 pointer-events-none">
+    <div className="fixed top-4 right-4 z-50 flex flex-col gap-1.5 pointer-events-none">
       {donations.map((donation, index) => (
         <div
           key={donation.id}
           className={cn(
-            "flex items-center gap-3 px-4 py-3 rounded-xl",
-            "bg-background/90 backdrop-blur-md border",
-            "animate-slide-in-left shadow-lg",
+            "flex items-center gap-2 px-2.5 py-1.5 rounded-full",
+            "bg-background/70 backdrop-blur-sm",
+            "animate-slide-in-left",
             "transition-all duration-300",
-            donation.amount >= 100
-              ? "border-gold/60 shadow-gold/30"
-              : donation.amount >= 50
-              ? "border-gold/40 shadow-gold/20"
-              : donation.amount >= 20
-              ? "border-crimson/40 shadow-crimson/20"
-              : "border-border/50"
+            donation.amount >= 50 && "ring-1 ring-gold/40"
           )}
           style={{
             animationDelay: `${index * 50}ms`,
-            opacity: 1 - (index * 0.1),
+            opacity: 1 - (index * 0.15),
           }}
         >
-          {/* Koi icon */}
-          <div
+          <Fish
             className={cn(
-              "flex items-center justify-center w-10 h-10 rounded-full",
-              donation.amount >= 100
-                ? "bg-gradient-to-br from-gold/30 to-gold/10"
-                : donation.amount >= 50
-                ? "bg-gradient-to-br from-gold/20 to-crimson/10"
-                : "bg-gradient-to-br from-crimson/20 to-plum/10"
+              "w-3.5 h-3.5 shrink-0",
+              donation.amount >= 50 ? "text-gold" : "text-crimson"
+            )}
+          />
+          <span className="text-[11px] text-foreground/90 truncate max-w-[100px]">
+            {donation.username}
+          </span>
+          <span
+            className={cn(
+              "text-[11px] font-semibold",
+              donation.amount >= 50 ? "text-gold" : "text-crimson"
             )}
           >
-            <Fish
-              className={cn(
-                "w-5 h-5",
-                donation.amount >= 50 ? "text-gold" : "text-crimson"
-              )}
-            />
-          </div>
-
-          {/* Content */}
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <span className="font-medium text-foreground text-sm">
-                {donation.username}
-              </span>
-              {donation.amount >= 50 && (
-                <Sparkles className="w-3.5 h-3.5 text-gold animate-pulse" />
-              )}
-            </div>
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span>a envoyé</span>
-              <span
-                className={cn(
-                  "font-semibold",
-                  donation.amount >= 100
-                    ? "text-gold"
-                    : donation.amount >= 50
-                    ? "text-gold/80"
-                    : "text-crimson"
-                )}
-              >
-                {donation.amount}
-              </span>
-              <span>Koi coins</span>
-            </div>
-          </div>
+            +{donation.amount}
+          </span>
         </div>
       ))}
     </div>
