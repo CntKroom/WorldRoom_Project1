@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { Helmet } from "react-helmet";
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Radio } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
 import { mockLives, type Live } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
 import DesktopGiftButton from "@/components/DesktopGiftButton";
@@ -10,8 +10,7 @@ import FlyingCoins from "@/components/FlyingCoins";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
-import { useActiveLives, type ActiveLive } from "@/hooks/useActiveLives";
-
+import { useActiveLives } from "@/hooks/useActiveLives";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
 import AgeVerificationModal from "@/components/AgeVerificationModal";
@@ -52,8 +51,6 @@ const Index = () => {
     return mockLives;
   }, [activeLives]);
 
-  // Show loading state
-  const showEmptyState = !livesLoading && activeLives.length === 0 && displayLives === mockLives;
 
   const handleAgeConfirm = () => {
     sessionStorage.setItem("age-verified", "true");
