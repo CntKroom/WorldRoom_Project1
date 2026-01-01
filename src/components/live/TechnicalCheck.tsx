@@ -332,11 +332,11 @@ const TechnicalCheck = ({
           <div className="flex items-center justify-between">
             <Button
               variant="ghost"
+              size="icon"
               onClick={onCancel}
-              className="text-white hover:bg-white/20 gap-2"
+              className="w-12 h-12 rounded-full text-white hover:bg-white/20"
             >
-              <X className="w-5 h-5" />
-              <span className="text-sm">Annuler</span>
+              <X className="w-8 h-8" />
             </Button>
             <span className="text-white font-medium text-sm">Vérification technique</span>
             <div className="w-20" /> {/* Spacer for balance */}
