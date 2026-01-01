@@ -37,9 +37,6 @@ const FullscreenLive = ({
           video: live.videoEnabled
             ? {
                 facingMode: "user",
-                aspectRatio: 9 / 16,
-                width: { ideal: 1080 },
-                height: { ideal: 1920 },
               }
             : false,
         };
