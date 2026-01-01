@@ -41,14 +41,19 @@ const Index = () => {
         viewers: live.viewers,
         tags: live.tags,
         isLive: true,
-        thumbnail: live.thumbnail || "https://images.unsplash.com/photo-1518791841217-8f162f1e1131?w=400&h=700&fit=crop",
-        avatar: live.avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
+        // Use avatar as thumbnail if no dedicated thumbnail, with a gradient placeholder
+        thumbnail: live.avatar || `https://images.unsplash.com/photo-1557683316-973673baf926?w=400&h=700&fit=crop`,
+        avatar: live.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(live.streamerName)}&background=8b1538&color=fff&size=100`,
         creatorTier: live.creatorTier,
+        suggestion: live.description || undefined,
       }));
     }
     // Fallback to mock lives when no active lives
     return mockLives;
   }, [activeLives]);
+
+  // Show loading state
+  const showEmptyState = !livesLoading && activeLives.length === 0 && displayLives === mockLives;
 
   const handleAgeConfirm = () => {
     sessionStorage.setItem("age-verified", "true");
