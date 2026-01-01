@@ -2,8 +2,6 @@ import { useState } from "react";
 import {
   Calendar as CalendarIcon,
   Clock,
-  Video,
-  Mic,
   Loader2,
   CheckCircle2,
   X,
@@ -67,9 +65,8 @@ const ScheduleLiveForm = ({
   const [selectedDuration, setSelectedDuration] = useState<number | undefined>(
     initialData?.estimatedDurationMinutes
   );
-  const [liveType, setLiveType] = useState<"video" | "audio">(
-    initialData?.type || "video"
-  );
+  // Always use video type (audio option removed)
+  const liveType: "video" | "audio" = "video";
   const [selectedTags, setSelectedTags] = useState<string[]>(
     initialData?.tags || []
   );
@@ -179,7 +176,11 @@ const ScheduleLiveForm = ({
                   mode="single"
                   selected={selectedDate}
                   onSelect={setSelectedDate}
-                  disabled={(date) => date < new Date()}
+                  disabled={(date) => {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    return date < today;
+                  }}
                   initialFocus
                   className="p-3 pointer-events-auto"
                 />
@@ -247,38 +248,6 @@ const ScheduleLiveForm = ({
           </div>
         </div>
 
-        {/* Live Type */}
-        <div className="space-y-2">
-          <Label>Type de live</Label>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setLiveType("video")}
-              className={cn(
-                "flex items-center justify-center gap-2 p-4 rounded-lg transition-all",
-                liveType === "video"
-                  ? "bg-crimson text-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              )}
-            >
-              <Video className="w-5 h-5" />
-              Vidéo
-            </button>
-            <button
-              type="button"
-              onClick={() => setLiveType("audio")}
-              className={cn(
-                "flex items-center justify-center gap-2 p-4 rounded-lg transition-all",
-                liveType === "audio"
-                  ? "bg-crimson text-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              )}
-            >
-              <Mic className="w-5 h-5" />
-              Audio
-            </button>
-          </div>
-        </div>
 
         {/* Tags */}
         <div className="space-y-2">

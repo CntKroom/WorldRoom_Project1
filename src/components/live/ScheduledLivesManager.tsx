@@ -5,7 +5,6 @@ import {
   Calendar,
   Clock,
   Video,
-  Mic,
   Edit3,
   Trash2,
   Play,
@@ -173,11 +172,7 @@ const ScheduledLivesManager = ({
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          {live.type === "video" ? (
-                            <Video className="w-4 h-4 text-crimson flex-shrink-0" />
-                          ) : (
-                            <Mic className="w-4 h-4 text-crimson flex-shrink-0" />
-                          )}
+                          <Video className="w-4 h-4 text-crimson flex-shrink-0" />
                           <h4 className="font-medium text-foreground truncate">
                             {live.title}
                           </h4>
