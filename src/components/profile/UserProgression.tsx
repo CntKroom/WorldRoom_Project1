@@ -1,6 +1,6 @@
-import { useUserProgression } from "@/hooks/useUserProgression";
+import { useUserProgression, getBonusCoinsForLevel } from "@/hooks/useUserProgression";
 import { Progress } from "@/components/ui/progress";
-import { Sparkles, Star, Crown, Trophy } from "lucide-react";
+import { Sparkles, Star, Crown, Trophy, Coins } from "lucide-react";
 
 interface UserProgressionProps {
   totalXp: number;
@@ -85,6 +85,16 @@ const UserProgression = ({ totalXp }: UserProgressionProps) => {
               </span>
             )}
           </div>
+
+          {/* Next Level Bonus Coins */}
+          {!progression.isMaxLevel && (
+            <div className="flex items-center justify-center gap-2 mt-3 py-2 px-3 bg-gold/10 border border-gold/20 rounded-xl">
+              <Coins className="w-4 h-4 text-gold" />
+              <span className="text-sm font-medium text-gold">
+                +{getBonusCoinsForLevel(progression.level + 1).coinsForLevel.toLocaleString()} Koi Coins au niveau {progression.level + 1}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Special Milestones */}
