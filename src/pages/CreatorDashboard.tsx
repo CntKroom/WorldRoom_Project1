@@ -34,6 +34,7 @@ import RulesModal from "@/components/RulesModal";
 import { CreatorLevelBadge, CreatorProgressCard } from "@/components/creator";
 import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 import { useLive, LiveConfig, LiveStats } from "@/hooks/useLive";
+import { useLiveSummary, LiveSummaryData } from "@/hooks/useLiveSummary";
 import { useScheduledLives } from "@/hooks/useScheduledLives";
 import {
   PreLiveSetup,
@@ -70,7 +71,8 @@ const CreatorDashboard = () => {
   // Live flow state
   const [liveStep, setLiveStep] = useState<LiveFlowStep>("dashboard");
   const [pendingConfig, setPendingConfig] = useState<LiveConfig | null>(null);
-  const [liveStats, setLiveStats] = useState<LiveStats | null>(null);
+  const [liveSummaryData, setLiveSummaryData] = useState<LiveSummaryData | null>(null);
+  const [lastEndedLiveId, setLastEndedLiveId] = useState<string | null>(null);
 
   // Live hook
   const {
@@ -82,6 +84,9 @@ const CreatorDashboard = () => {
     endLive,
     cancelLive,
   } = useLive();
+
+  // Live summary hook
+  const { generateSummary } = useLiveSummary(lastEndedLiveId);
 
   // Scheduled lives hook
   const {
@@ -187,16 +192,23 @@ const CreatorDashboard = () => {
   };
 
   const handleEndLive = async (): Promise<LiveStats | null> => {
+    const liveId = currentLive?.id;
     const stats = await endLive();
-    if (stats) {
-      setLiveStats(stats);
-      setLiveStep("summary");
+    if (stats && liveId) {
+      setLastEndedLiveId(liveId);
+      // Generate comprehensive summary
+      const summaryData = await generateSummary(liveId);
+      if (summaryData) {
+        setLiveSummaryData(summaryData);
+        setLiveStep("summary");
+      }
     }
     return stats;
   };
 
   const handleSummaryClose = () => {
-    setLiveStats(null);
+    setLiveSummaryData(null);
+    setLastEndedLiveId(null);
     setLiveStep("dashboard");
   };
 
@@ -324,8 +336,8 @@ const CreatorDashboard = () => {
 
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
           {/* Live Summary Screen */}
-          {liveStep === "summary" && liveStats && (
-            <LiveSummary stats={liveStats} onClose={handleSummaryClose} />
+          {liveStep === "summary" && liveSummaryData && (
+            <LiveSummary summary={liveSummaryData} onClose={handleSummaryClose} />
           )}
 
           {/* Technical Check Screen - now rendered fullscreen above */}
