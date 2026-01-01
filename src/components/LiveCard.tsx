@@ -157,7 +157,9 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
               <button 
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate('/profile');
+                  if (live.creatorId) {
+                    navigate(`/user/${live.creatorId}`);
+                  }
                 }}
                 className="relative cursor-pointer transition-transform hover:scale-105"
               >
@@ -309,7 +311,9 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
             <button 
               onClick={(e) => {
                 e.stopPropagation();
-                navigate('/profile');
+                if (live.creatorId) {
+                  navigate(`/user/${live.creatorId}`);
+                }
               }}
               className="relative cursor-pointer transition-transform hover:scale-105 shrink-0"
             >
