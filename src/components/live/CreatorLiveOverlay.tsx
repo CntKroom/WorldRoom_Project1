@@ -220,7 +220,7 @@ const CreatorLiveOverlay = ({
 
         {/* Title bar - centered with 40% transparency, disappears with overlay */}
         {live.title && (
-          <div className="absolute top-24 left-4 right-4 flex justify-center pointer-events-none">
+          <div className="absolute top-32 left-4 right-4 flex justify-center pointer-events-none">
             <div className="bg-background/40 backdrop-blur-sm rounded-full px-4 py-2 max-w-[80%]">
               <p className="text-sm text-foreground text-center truncate">{live.title}</p>
             </div>
