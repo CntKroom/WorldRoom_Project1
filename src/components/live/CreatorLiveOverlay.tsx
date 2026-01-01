@@ -56,7 +56,6 @@ const CreatorLiveOverlay = ({
 }: CreatorLiveOverlayProps) => {
   const [showEndConfirm, setShowEndConfirm] = useState(false);
   const [showDonationsHistory, setShowDonationsHistory] = useState(false);
-  const [showChat, setShowChat] = useState(false);
   const [duration, setDuration] = useState(0);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
   const [hideTimeout, setHideTimeout] = useState<NodeJS.Timeout | null>(null);
@@ -180,24 +179,15 @@ const CreatorLiveOverlay = ({
           isOverlayVisible ? "opacity-100" : "opacity-0"
         )}
       >
-        {/* Top left - Koi coins received */}
-        <div className="absolute top-4 left-4 pointer-events-auto">
-          <div className="flex flex-col gap-2">
-            {/* Koi coins counter */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm">
-              <Fish className="w-4 h-4 text-gold" />
-              <span className="text-sm font-semibold text-gold">{totalDonations}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Top right - Live indicator, viewers, donations, duration */}
-        <div className="absolute top-4 right-4 pointer-events-auto">
-          <div className="flex flex-col items-end gap-2">
-            {/* Live indicator */}
+        {/* Top stats bar - indicators only */}
+        <div className="absolute top-0 left-0 right-0 p-4 pointer-events-auto">
+          <div className="flex items-center justify-between gap-2">
+            {/* Live indicator with duration */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-crimson text-foreground">
               <Radio className="w-4 h-4 animate-pulse" />
-              <span className="text-sm font-medium">LIVE</span>
+              <span className="text-sm font-mono">
+                {formatDuration(duration)}
+              </span>
             </div>
 
             {/* Viewers count */}
@@ -205,7 +195,15 @@ const CreatorLiveOverlay = ({
               <Users className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">{live.viewerCount}</span>
             </div>
+          </div>
 
+          {/* Stats row */}
+          <div className="flex items-center justify-center gap-3 mt-4">
+            {/* Total donations received since live start */}
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm">
+              <Fish className="w-4 h-4 text-gold" />
+              <span className="text-sm font-semibold text-gold">{totalDonations}</span>
+            </div>
             {/* Donations history button */}
             <button
               onClick={(e) => {
@@ -217,48 +215,17 @@ const CreatorLiveOverlay = ({
               <List className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Dons</span>
             </button>
-
-            {/* Duration */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <span className="text-sm font-mono text-foreground">
-                {formatDuration(duration)}
-              </span>
-            </div>
           </div>
         </div>
 
-        {/* Title bar - centered, moved up */}
+        {/* Title bar - centered with 40% transparency, disappears with overlay */}
         {live.title && (
-          <div className="absolute top-24 left-4 right-4 flex justify-center pointer-events-none">
+          <div className="absolute top-32 left-4 right-4 flex justify-center pointer-events-none">
             <div className="bg-background/40 backdrop-blur-sm rounded-full px-4 py-2 max-w-[80%]">
               <p className="text-sm text-foreground text-center truncate">{live.title}</p>
             </div>
           </div>
         )}
-
-        {/* Bottom left - Comments button */}
-        <div className="absolute bottom-24 left-4 pointer-events-auto">
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowChat(!showChat);
-              onToggleChat();
-              resetHideTimer();
-            }}
-            className={cn(
-              "w-14 h-14 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-              showChat && "border-primary bg-primary/20"
-            )}
-          >
-            {showChat ? (
-              <MessageSquare className="w-6 h-6 text-primary" />
-            ) : (
-              <MessageSquareOff className="w-6 h-6" />
-            )}
-          </Button>
-        </div>
 
         {/* Bottom control bar */}
         <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background/80 to-transparent pointer-events-auto">
