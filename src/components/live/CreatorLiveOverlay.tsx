@@ -179,8 +179,8 @@ const CreatorLiveOverlay = ({
           isOverlayVisible ? "opacity-100" : "opacity-0"
         )}
       >
-        {/* Top stats bar */}
-        <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-background/80 to-transparent pointer-events-auto">
+        {/* Top stats bar - indicators only */}
+        <div className="absolute top-0 left-0 right-0 p-4 pointer-events-auto">
           <div className="flex items-center justify-between gap-2">
             {/* Live indicator with duration */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-crimson text-foreground">
@@ -217,6 +217,15 @@ const CreatorLiveOverlay = ({
             </button>
           </div>
         </div>
+
+        {/* Title bar - centered with 40% transparency, disappears with overlay */}
+        {live.title && (
+          <div className="absolute top-24 left-4 right-4 flex justify-center pointer-events-none">
+            <div className="bg-background/40 backdrop-blur-sm rounded-full px-4 py-2 max-w-[80%]">
+              <p className="text-sm text-foreground text-center truncate">{live.title}</p>
+            </div>
+          </div>
+        )}
 
         {/* Bottom control bar */}
         <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background/80 to-transparent pointer-events-auto">
