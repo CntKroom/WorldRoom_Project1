@@ -183,7 +183,7 @@ const CreatorLiveOverlay = ({
             </span>
           </div>
 
-          {/* Viewers count */}
+          {/* Viewers count - always visible */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
             <Users className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm text-foreground">{live.viewerCount}</span>
@@ -199,43 +199,13 @@ const CreatorLiveOverlay = ({
         </div>
       </div>
 
-      {/* Title bar - permanently visible, positioned higher */}
-      {live.title && (
-        <div className="absolute top-24 left-4 right-4 flex justify-center pointer-events-none z-30">
-          <div className="bg-background/40 backdrop-blur-sm rounded-full px-4 py-2 max-w-[80%]">
-            <p className="text-sm text-foreground text-center truncate">{live.title}</p>
-          </div>
-        </div>
-      )}
-
-      {/* Chat toggle button - always visible at bottom left */}
-      <Button
-        variant="outline"
-        size="lg"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleChat();
-          resetHideTimer();
-        }}
-        className={cn(
-          "absolute bottom-24 left-4 z-30 w-14 h-14 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-          !isChatEnabled && "border-muted bg-muted/20"
-        )}
-      >
-        {isChatEnabled ? (
-          <MessageSquare className="w-6 h-6" />
-        ) : (
-          <MessageSquareOff className="w-6 h-6 text-muted-foreground" />
-        )}
-      </Button>
-
-      {/* Donations history button - always visible at bottom left above chat */}
+      {/* Donations history button - always visible */}
       <button
         onClick={(e) => {
           e.stopPropagation();
           setShowDonationsHistory(true);
         }}
-        className="absolute bottom-40 left-4 z-30 flex items-center gap-2 px-3 py-2 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+        className="absolute top-28 left-4 z-30 flex items-center gap-2 px-3 py-2 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors pointer-events-auto"
       >
         <List className="w-4 h-4 text-muted-foreground" />
         <span className="text-sm text-foreground">Dons</span>
