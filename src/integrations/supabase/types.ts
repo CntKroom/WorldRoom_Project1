@@ -141,6 +141,163 @@ export type Database = {
           },
         ]
       }
+      live_summaries: {
+        Row: {
+          avg_watch_time_seconds: number | null
+          biggest_donation: number | null
+          created_at: string
+          creator_id: string
+          description: string | null
+          desktop_viewers: number | null
+          duration_seconds: number | null
+          ended_at: string | null
+          engagement_score: string | null
+          generosity_score: string | null
+          id: string
+          level_after: number | null
+          level_before: number | null
+          live_id: string
+          live_type: string
+          mobile_viewers: number | null
+          new_followers: number | null
+          peak_activity_timestamps: Json | null
+          peak_viewers: number | null
+          recommendations: Json | null
+          started_at: string | null
+          tablet_viewers: number | null
+          title: string
+          top_donors: Json | null
+          total_coins_received: number | null
+          total_credits_earned: number | null
+          total_donations_count: number | null
+          total_messages: number | null
+          unique_chatters: number | null
+          unique_viewers: number | null
+          xp_after: number | null
+          xp_before: number | null
+        }
+        Insert: {
+          avg_watch_time_seconds?: number | null
+          biggest_donation?: number | null
+          created_at?: string
+          creator_id: string
+          description?: string | null
+          desktop_viewers?: number | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          engagement_score?: string | null
+          generosity_score?: string | null
+          id?: string
+          level_after?: number | null
+          level_before?: number | null
+          live_id: string
+          live_type: string
+          mobile_viewers?: number | null
+          new_followers?: number | null
+          peak_activity_timestamps?: Json | null
+          peak_viewers?: number | null
+          recommendations?: Json | null
+          started_at?: string | null
+          tablet_viewers?: number | null
+          title: string
+          top_donors?: Json | null
+          total_coins_received?: number | null
+          total_credits_earned?: number | null
+          total_donations_count?: number | null
+          total_messages?: number | null
+          unique_chatters?: number | null
+          unique_viewers?: number | null
+          xp_after?: number | null
+          xp_before?: number | null
+        }
+        Update: {
+          avg_watch_time_seconds?: number | null
+          biggest_donation?: number | null
+          created_at?: string
+          creator_id?: string
+          description?: string | null
+          desktop_viewers?: number | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          engagement_score?: string | null
+          generosity_score?: string | null
+          id?: string
+          level_after?: number | null
+          level_before?: number | null
+          live_id?: string
+          live_type?: string
+          mobile_viewers?: number | null
+          new_followers?: number | null
+          peak_activity_timestamps?: Json | null
+          peak_viewers?: number | null
+          recommendations?: Json | null
+          started_at?: string | null
+          tablet_viewers?: number | null
+          title?: string
+          top_donors?: Json | null
+          total_coins_received?: number | null
+          total_credits_earned?: number | null
+          total_donations_count?: number | null
+          total_messages?: number | null
+          unique_chatters?: number | null
+          unique_viewers?: number | null
+          xp_after?: number | null
+          xp_before?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_summaries_live_id_fkey"
+            columns: ["live_id"]
+            isOneToOne: true
+            referencedRelation: "lives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_viewers: {
+        Row: {
+          created_at: string
+          device_type: string | null
+          duration_seconds: number | null
+          id: string
+          joined_at: string
+          left_at: string | null
+          live_id: string
+          session_id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          device_type?: string | null
+          duration_seconds?: number | null
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          live_id: string
+          session_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          device_type?: string | null
+          duration_seconds?: number | null
+          id?: string
+          joined_at?: string
+          left_at?: string | null
+          live_id?: string
+          session_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_viewers_live_id_fkey"
+            columns: ["live_id"]
+            isOneToOne: false
+            referencedRelation: "lives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lives: {
         Row: {
           audio_enabled: boolean
