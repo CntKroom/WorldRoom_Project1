@@ -42,12 +42,56 @@ const PublicCreatorProfile = ({ profile }: PublicCreatorProfileProps) => {
   const [isLoadingFavorite, setIsLoadingFavorite] = useState(false);
   const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
   const [favoriteCount, setFavoriteCount] = useState(0);
+  const [isLive, setIsLive] = useState(false);
+  const [activeLiveId, setActiveLiveId] = useState<string | null>(null);
   
   // Creator level progression
   const creatorProgression = useCreatorLevel(profile.total_coins_received || 0);
 
-  // Mock live status - in real app, this would come from a live stream service
-  const isLive = false;
+  // Check if creator is live
+  useEffect(() => {
+    const checkLiveStatus = async () => {
+      const { data } = await supabase
+        .from("lives")
+        .select("id")
+        .eq("creator_id", profile.id)
+        .eq("status", "live")
+        .maybeSingle();
+
+      setIsLive(!!data);
+      setActiveLiveId(data?.id || null);
+    };
+
+    checkLiveStatus();
+
+    // Subscribe to live status changes
+    const channel = supabase
+      .channel(`creator-live-${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'lives',
+          filter: `creator_id=eq.${profile.id}`
+        },
+        (payload) => {
+          const newStatus = (payload.new as any)?.status;
+          if (newStatus === 'live') {
+            setIsLive(true);
+            setActiveLiveId((payload.new as any)?.id);
+          } else if (newStatus === 'ended' || payload.eventType === 'DELETE') {
+            setIsLive(false);
+            setActiveLiveId(null);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [profile.id]);
 
   useEffect(() => {
     if (!user) return;
