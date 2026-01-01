@@ -5,13 +5,12 @@ import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useKoiCoins } from "@/hooks/useKoiCoins";
+import { DONATION_PRESET_AMOUNTS, MAX_DONATION_AMOUNT } from "@/lib/constants";
 
 interface DesktopDonationBarProps {
   onSendCoins?: (amount: number) => void;
   creatorId?: string;
 }
-const PRESET_AMOUNTS = [5, 10, 20, 50, 100, 500];
-const MAX_AMOUNT = 99999;
 
 const DesktopDonationBar = ({ onSendCoins, creatorId }: DesktopDonationBarProps) => {
   const { user } = useAuth();
@@ -105,7 +104,7 @@ const DesktopDonationBar = ({ onSendCoins, creatorId }: DesktopDonationBarProps)
     const numValue = parseInt(value, 10);
     
     if (!isNaN(numValue)) {
-      const cappedValue = Math.min(numValue, MAX_AMOUNT);
+      const cappedValue = Math.min(numValue, MAX_DONATION_AMOUNT);
       setCustomValue(cappedValue.toString());
       setAmount(cappedValue);
       setIsCustomMode(true);
@@ -178,7 +177,7 @@ const DesktopDonationBar = ({ onSendCoins, creatorId }: DesktopDonationBarProps)
     >
       {/* Preset Buttons - 2 columns layout */}
       <div className="grid grid-cols-2 gap-2">
-        {PRESET_AMOUNTS.map((preset) => (
+        {DONATION_PRESET_AMOUNTS.map((preset) => (
           <button
             key={preset}
             onClick={() => handlePresetClick(preset)}
@@ -244,7 +243,7 @@ const DesktopDonationBar = ({ onSendCoins, creatorId }: DesktopDonationBarProps)
         ) : (
           <>
             <Send className="w-4 h-4" />
-            <span>Envoyer {Math.min(amount, MAX_AMOUNT).toLocaleString()}</span>
+            <span>Envoyer {Math.min(amount, MAX_DONATION_AMOUNT).toLocaleString()}</span>
           </>
         )}
       </button>

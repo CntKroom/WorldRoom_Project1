@@ -5,15 +5,13 @@ import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useKoiCoins } from "@/hooks/useKoiCoins";
+import { DONATION_PRESET_AMOUNTS, MAX_DONATION_AMOUNT } from "@/lib/constants";
 
 interface MobileDonationPopoverProps {
   isOpen: boolean;
   onClose: () => void;
   creatorId?: string;
 }
-
-const PRESET_AMOUNTS = [5, 10, 20, 50, 100, 500];
-const MAX_AMOUNT = 99999;
 
 const MobileDonationPopover = ({ isOpen, onClose, creatorId }: MobileDonationPopoverProps) => {
   const { user } = useAuth();
@@ -87,7 +85,7 @@ const MobileDonationPopover = ({ isOpen, onClose, creatorId }: MobileDonationPop
     const numValue = parseInt(value, 10);
     
     if (!isNaN(numValue)) {
-      const cappedValue = Math.min(numValue, MAX_AMOUNT);
+      const cappedValue = Math.min(numValue, MAX_DONATION_AMOUNT);
       setCustomValue(cappedValue.toString());
       setAmount(cappedValue);
       setIsCustomMode(true);
@@ -208,7 +206,7 @@ const MobileDonationPopover = ({ isOpen, onClose, creatorId }: MobileDonationPop
 
           {/* Preset Buttons */}
           <div className="grid grid-cols-3 gap-2 mb-4">
-            {PRESET_AMOUNTS.map((preset) => (
+            {DONATION_PRESET_AMOUNTS.map((preset) => (
               <button
                 key={preset}
                 onClick={() => handlePresetClick(preset)}

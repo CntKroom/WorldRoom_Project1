@@ -38,11 +38,7 @@ import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
-
-// Ambiance tags disponibles
-const AMBIANCE_TAGS = [
-  "Sensuel", "Doux", "Mystérieux", "Intense", "Playful", "Romantique", "Coquin", "Élégant"
-];
+import { AMBIANCE_TAGS } from "@/lib/constants";
 
 interface CreatorProfile {
   username: string;
