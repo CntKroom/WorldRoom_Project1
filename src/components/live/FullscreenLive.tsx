@@ -182,12 +182,9 @@ const FullscreenLive = ({
           />
         )}
 
-        {/* Title overlay - positioned above controls for creator, at bottom for viewers */}
-        {live.videoEnabled && (
-          <div className={cn(
-            "absolute left-4 right-4 pointer-events-none z-10",
-            isCreator ? "top-28" : "bottom-24"
-          )}>
+        {/* Title overlay - only for viewers (creators have it in CreatorLiveOverlay) */}
+        {live.videoEnabled && !isCreator && (
+          <div className="absolute left-4 right-4 bottom-24 pointer-events-none z-10">
             <div className="bg-background/60 backdrop-blur-sm rounded-lg p-3 max-w-xs">
               <h3 className="font-medium text-foreground truncate text-sm">
                 {live.title}
