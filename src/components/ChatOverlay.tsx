@@ -67,6 +67,17 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const mobileHideTimerRef = useRef<NodeJS.Timeout | null>(null);
   const handleSendRef = useRef<() => void>(() => {});
 
+  // Listen for custom event to toggle chat input (from CreatorLiveOverlay)
+  useEffect(() => {
+    const handleToggleChatInput = () => {
+      setIsInputVisible(true);
+    };
+    window.addEventListener('toggle-creator-chat-input', handleToggleChatInput);
+    return () => {
+      window.removeEventListener('toggle-creator-chat-input', handleToggleChatInput);
+    };
+  }, []);
+
   // Reset mobile hide timer (15 seconds)
   const resetMobileHideTimer = useCallback(() => {
     if (mobileHideTimerRef.current) {
@@ -477,18 +488,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         </div>
       )}
 
-      {/* Toggle input button - shown when input is hidden - positioned at very bottom left for creator */}
-      {hideInputBar && !isInputVisible && showInputToggle && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsInputVisible(true);
-          }}
-          className="fixed bottom-4 left-4 z-40 lg:hidden pointer-events-auto p-3 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors border border-border/50"
-        >
-          <MessageSquare className="w-5 h-5 text-muted-foreground" />
-        </button>
-      )}
+      {/* Toggle input button - now controlled via custom event from CreatorLiveOverlay */}
+      {hideInputBar && !isInputVisible && showInputToggle && null}
 
       {/* Messages container - different positioning for creator vs viewer */}
       <div className={cn(
