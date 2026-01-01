@@ -248,7 +248,7 @@ const Search = () => {
                     {/* Content */}
                     <div className="absolute bottom-0 left-0 right-0 p-3">
                       <div className="flex items-center gap-2 mb-1.5">
-                        {/* Avatar with live indicator */}
+                        {/* Avatar with status indicator */}
                         <div className="relative">
                           <div className={cn(
                             "w-8 h-8 rounded-full border-2 overflow-hidden",
@@ -269,12 +269,13 @@ const Search = () => {
                             )}
                           </div>
                           
-                          {/* Live indicator inside green circle */}
-                          {creator.isLive && (
-                            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full border-2 border-background flex items-center justify-center">
-                              <Radio className="w-2 h-2 text-white" />
-                            </div>
-                          )}
+                          {/* Status indicator */}
+                          <div className={cn(
+                            "absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-background flex items-center justify-center",
+                            creator.isLive ? "bg-emerald-500" : "bg-muted-foreground"
+                          )}>
+                            <Radio className={cn("w-2 h-2", creator.isLive ? "text-white" : "text-white/70")} />
+                          </div>
                         </div>
                       </div>
                       

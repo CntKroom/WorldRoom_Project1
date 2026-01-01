@@ -188,7 +188,9 @@ const CreatorProfileHeader = ({
                   </div>
                 </div>
               ) : (
-                <div className="w-5 h-5 bg-muted-foreground/50 rounded-full border-2 border-background shadow-lg" />
+                <div className="w-6 h-6 bg-muted-foreground rounded-full border-2 border-background shadow-lg flex items-center justify-center">
+                  <Radio className="w-3 h-3 text-white/70" />
+                </div>
               )}
             </div>
 
