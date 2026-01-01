@@ -167,110 +167,120 @@ const TechnicalCheck = ({
   const progress = (readyCount / checks.length) * 100;
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-      <CardHeader>
-        <CardTitle className="font-serif text-lg">Vérifications techniques</CardTitle>
-        <Progress value={progress} className="h-2 mt-2" />
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Video Preview */}
-        {videoEnabled && (
-          <div className="aspect-video rounded-lg overflow-hidden bg-black">
-            <video
-              ref={videoRef}
-              autoPlay
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
+    <div className="fixed inset-0 z-50 bg-black">
+      {/* Fullscreen Video Background */}
+      {videoEnabled && (
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      )}
 
-        {/* Checks */}
-        <div className="space-y-3">
-          {checks.map((check) => (
-            <div
-              key={check.label}
-              className={cn(
-                "flex items-center gap-3 p-3 rounded-lg transition-colors",
-                check.status === "ready" && "bg-green-500/10",
-                check.status === "error" && "bg-destructive/10",
-                check.status === "checking" && "bg-muted"
-              )}
-            >
-              <div
-                className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center",
-                  check.status === "ready" && "bg-green-500/20 text-green-500",
-                  check.status === "error" && "bg-destructive/20 text-destructive",
-                  check.status === "checking" && "bg-muted text-muted-foreground"
-                )}
-              >
-                {check.status === "checking" ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : check.status === "ready" ? (
-                  <CheckCircle2 className="w-5 h-5" />
-                ) : (
-                  <AlertCircle className="w-5 h-5" />
-                )}
-              </div>
+      {/* Audio-only background */}
+      {!videoEnabled && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-background to-muted">
+          <Mic className="w-24 h-24 text-muted-foreground/30" />
+        </div>
+      )}
 
-              <div className="flex-1">
-                <p
+      {/* Technical checks overlay */}
+      <div className="absolute inset-0 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <Card className="w-full max-w-md border-border/50 bg-card/80 backdrop-blur-md">
+          <CardHeader>
+            <CardTitle className="font-serif text-lg">Vérifications techniques</CardTitle>
+            <Progress value={progress} className="h-2 mt-2" />
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Checks */}
+            <div className="space-y-3">
+              {checks.map((check) => (
+                <div
+                  key={check.label}
                   className={cn(
-                    "text-sm font-medium",
-                    check.status === "ready" && "text-green-500",
-                    check.status === "error" && "text-destructive",
-                    check.status === "checking" && "text-muted-foreground"
+                    "flex items-center gap-3 p-3 rounded-lg transition-colors",
+                    check.status === "ready" && "bg-green-500/10",
+                    check.status === "error" && "bg-destructive/10",
+                    check.status === "checking" && "bg-muted"
                   )}
                 >
-                  {check.label}
-                </p>
-                <p className="text-xs text-muted-foreground">{check.message}</p>
-              </div>
+                  <div
+                    className={cn(
+                      "w-10 h-10 rounded-full flex items-center justify-center",
+                      check.status === "ready" && "bg-green-500/20 text-green-500",
+                      check.status === "error" && "bg-destructive/20 text-destructive",
+                      check.status === "checking" && "bg-muted text-muted-foreground"
+                    )}
+                  >
+                    {check.status === "checking" ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : check.status === "ready" ? (
+                      <CheckCircle2 className="w-5 h-5" />
+                    ) : (
+                      <AlertCircle className="w-5 h-5" />
+                    )}
+                  </div>
 
-              <check.icon className="w-5 h-5 text-muted-foreground" />
+                  <div className="flex-1">
+                    <p
+                      className={cn(
+                        "text-sm font-medium",
+                        check.status === "ready" && "text-green-500",
+                        check.status === "error" && "text-destructive",
+                        check.status === "checking" && "text-muted-foreground"
+                      )}
+                    >
+                      {check.label}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{check.message}</p>
+                  </div>
+
+                  <check.icon className="w-5 h-5 text-muted-foreground" />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        {/* Error state - retry button */}
-        {!allReady && !isChecking && (
-          <Button
-            variant="outline"
-            onClick={() => requestPermissions(videoEnabled, audioEnabled)}
-            className="w-full"
-          >
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Réessayer
-          </Button>
-        )}
+            {/* Error state - retry button */}
+            {!allReady && !isChecking && (
+              <Button
+                variant="outline"
+                onClick={() => requestPermissions(videoEnabled, audioEnabled)}
+                className="w-full"
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Réessayer
+              </Button>
+            )}
 
-        {/* Actions */}
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={onCancel} className="flex-1">
-            Annuler
-          </Button>
-          <Button
-            onClick={onReady}
-            disabled={!allReady || isLoading}
-            className={cn(
-              "flex-1 bg-gradient-to-r from-crimson to-crimson-glow",
-              "hover:from-crimson-glow hover:to-crimson text-foreground"
-            )}
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Démarrage...
-              </>
-            ) : (
-              "Démarrer le live"
-            )}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+            {/* Actions */}
+            <div className="flex gap-3">
+              <Button variant="outline" onClick={onCancel} className="flex-1">
+                Annuler
+              </Button>
+              <Button
+                onClick={onReady}
+                disabled={!allReady || isLoading}
+                className={cn(
+                  "flex-1 bg-gradient-to-r from-crimson to-crimson-glow",
+                  "hover:from-crimson-glow hover:to-crimson text-foreground"
+                )}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Démarrage...
+                  </>
+                ) : (
+                  "Démarrer le live"
+                )}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 };
 
