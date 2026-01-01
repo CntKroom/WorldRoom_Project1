@@ -33,12 +33,6 @@ const PublicProfile = () => {
       return;
     }
 
-    // If viewing own profile, redirect to private profile
-    if (user && user.id === id) {
-      navigate("/profile");
-      return;
-    }
-
     const fetchProfile = async () => {
       const { data, error } = await supabase
         .from("profiles")
@@ -49,6 +43,12 @@ const PublicProfile = () => {
       if (error || !data) {
         setNotFound(true);
       } else {
+        // If viewing own profile AND not a creator, redirect to private profile
+        // Creators can view their own public profile
+        if (user && user.id === id && !data.is_creator) {
+          navigate("/profile");
+          return;
+        }
         setProfileData(data);
       }
       setIsLoading(false);
