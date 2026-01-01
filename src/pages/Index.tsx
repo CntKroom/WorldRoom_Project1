@@ -7,6 +7,7 @@ import DesktopGiftButton from "@/components/DesktopGiftButton";
 import DesktopMuteButton from "@/components/DesktopMuteButton";
 import DesktopDonationBar from "@/components/DesktopDonationBar";
 import FlyingCoins from "@/components/FlyingCoins";
+import DonationPopup from "@/components/live/DonationPopup";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -35,19 +36,18 @@ const Index = () => {
     if (activeLives.length > 0) {
       return activeLives.map((live): Live => ({
         id: live.id,
+        creatorId: live.creatorId,
         streamerName: live.streamerName,
         title: live.title,
         viewers: live.viewers,
         tags: live.tags,
         isLive: true,
-        // Use avatar as thumbnail if no dedicated thumbnail, with a gradient placeholder
         thumbnail: live.avatar || `https://images.unsplash.com/photo-1557683316-973673baf926?w=400&h=700&fit=crop`,
         avatar: live.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(live.streamerName)}&background=8b1538&color=fff&size=100`,
         creatorTier: live.creatorTier,
         suggestion: live.description || undefined,
       }));
     }
-    // Fallback to mock lives when no active lives
     return mockLives;
   }, [activeLives]);
 
@@ -238,7 +238,7 @@ const Index = () => {
               onSendCoins={(amount) => {
                 setFlyingCoinsAmount(amount);
               }}
-              creatorId={displayLives[currentLiveIndex]?.id}
+              creatorId={displayLives[currentLiveIndex]?.creatorId}
             />
           </div>
         )}
@@ -251,13 +251,18 @@ const Index = () => {
           />
         )}
 
+        {/* Donation Popup - Show for real lives */}
+        {activeLives.length > 0 && displayLives[currentLiveIndex] && (
+          <DonationPopup liveId={displayLives[currentLiveIndex].id} />
+        )}
+
         {/* Desktop Gift Button - Only if logged in */}
         {!isFocusMode && user && (
           <div className="hidden lg:flex fixed right-4 bottom-4 z-40">
             <DesktopGiftButton
               isMuted={isMuted}
               onMuteToggle={() => setIsMuted(!isMuted)}
-              creatorId={displayLives[currentLiveIndex]?.id}
+              creatorId={displayLives[currentLiveIndex]?.creatorId}
             />
           </div>
         )}

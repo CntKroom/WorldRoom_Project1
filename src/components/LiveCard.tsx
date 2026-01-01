@@ -56,7 +56,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
       p_user_id: user.id,
       p_amount: 1,
       p_type: "tip_sent",
-      p_metadata: { creator_id: live.id, tip_amount: 1 },
+      p_metadata: { creator_id: live.creatorId, tip_amount: 1 },
     }).then(({ error }) => {
       if (error?.message?.includes("Insufficient")) {
         toast({
@@ -266,7 +266,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
         <MobileDonationPopover 
           isOpen={showDonationPopover} 
           onClose={() => setShowDonationPopover(false)}
-          creatorId={live.id}
+          creatorId={live.creatorId}
         />
 
         {/* Send Button - Fixed position next to input bar when inverted */}
