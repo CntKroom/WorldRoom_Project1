@@ -79,6 +79,80 @@ export type Database = {
           },
         ]
       }
+      lives: {
+        Row: {
+          audio_enabled: boolean
+          chat_enabled: boolean
+          created_at: string
+          creator_id: string
+          description: string | null
+          duration_seconds: number | null
+          ended_at: string | null
+          id: string
+          mute_by_default: boolean
+          peak_viewers: number
+          slow_chat_enabled: boolean
+          started_at: string | null
+          status: Database["public"]["Enums"]["live_status"]
+          tags: string[] | null
+          title: string
+          total_coins_received: number
+          type: Database["public"]["Enums"]["live_type"]
+          video_enabled: boolean
+          viewer_count: number
+        }
+        Insert: {
+          audio_enabled?: boolean
+          chat_enabled?: boolean
+          created_at?: string
+          creator_id: string
+          description?: string | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          mute_by_default?: boolean
+          peak_viewers?: number
+          slow_chat_enabled?: boolean
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["live_status"]
+          tags?: string[] | null
+          title: string
+          total_coins_received?: number
+          type?: Database["public"]["Enums"]["live_type"]
+          video_enabled?: boolean
+          viewer_count?: number
+        }
+        Update: {
+          audio_enabled?: boolean
+          chat_enabled?: boolean
+          created_at?: string
+          creator_id?: string
+          description?: string | null
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          mute_by_default?: boolean
+          peak_viewers?: number
+          slow_chat_enabled?: boolean
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["live_status"]
+          tags?: string[] | null
+          title?: string
+          total_coins_received?: number
+          type?: Database["public"]["Enums"]["live_type"]
+          video_enabled?: boolean
+          viewer_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lives_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_settings: {
         Row: {
           created_at: string
@@ -221,6 +295,15 @@ export type Database = {
           transaction_id: string
         }[]
       }
+      end_live: {
+        Args: { p_live_id: string }
+        Returns: {
+          coins: number
+          duration: number
+          viewers: number
+        }[]
+      }
+      has_active_live: { Args: { p_creator_id: string }; Returns: boolean }
       spend_koi_coins: {
         Args: {
           p_amount: number
@@ -233,6 +316,7 @@ export type Database = {
           transaction_id: string
         }[]
       }
+      start_live: { Args: { p_live_id: string }; Returns: boolean }
     }
     Enums: {
       koi_transaction_type:
@@ -241,6 +325,8 @@ export type Database = {
         | "tip_received"
         | "bonus"
         | "refund"
+      live_status: "preparing" | "live" | "ended"
+      live_type: "video" | "audio"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -375,6 +461,8 @@ export const Constants = {
         "bonus",
         "refund",
       ],
+      live_status: ["preparing", "live", "ended"],
+      live_type: ["video", "audio"],
     },
   },
 } as const
