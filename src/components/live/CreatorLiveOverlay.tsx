@@ -9,7 +9,6 @@ import {
   Radio,
   Users,
   Coins,
-  Wallet,
   PhoneOff,
   Loader2,
   Clock,
@@ -158,10 +157,6 @@ const CreatorLiveOverlay = ({
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
               <Coins className="w-4 h-4 text-gold" />
               <span className="text-sm text-foreground">{live.totalCoinsReceived}</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <Wallet className="w-4 h-4 text-gold" />
-              <span className="text-sm text-foreground">{koiCredits}</span>
             </div>
           </div>
         </div>
