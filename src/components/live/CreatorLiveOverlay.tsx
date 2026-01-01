@@ -12,6 +12,7 @@ import {
   PhoneOff,
   Loader2,
   List,
+  MessageSquare as MessageSquareIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -176,7 +177,7 @@ const CreatorLiveOverlay = ({
       <div className="absolute top-0 left-0 right-0 p-4 z-30 pointer-events-none">
         <div className="flex items-center justify-between gap-2">
           {/* Koi Coins received - left */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
             <Fish className="w-4 h-4 text-gold" />
             <span className="text-sm font-semibold text-gold">{totalDonations}</span>
           </div>
@@ -218,6 +219,21 @@ const CreatorLiveOverlay = ({
                 {formatDuration(duration)}
               </span>
             </div>
+          </div>
+
+          {/* Comment button - under the timer */}
+          <div className="flex justify-end mt-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                // Dispatch custom event to show comment input
+                window.dispatchEvent(new CustomEvent('toggle-creator-chat-input'));
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <MessageSquare className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Commenter</span>
+            </button>
           </div>
         </div>
         {/* Bottom control bar */}
