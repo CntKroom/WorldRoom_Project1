@@ -129,71 +129,58 @@ const CreatorActions = ({
   };
 
   return (
-    <section className="px-6 py-4">
-      <div className="space-y-3">
-        {/* Join Live Button */}
-        {isLive && (
-          <Button
-            onClick={handleJoinLive}
-            className="w-full py-6 bg-rose hover:bg-rose/90 text-white font-semibold text-base shadow-lg shadow-rose/25"
-          >
-            <Play className="w-5 h-5 mr-2 fill-white" />
-            Rejoindre le live
-          </Button>
-        )}
+    <section className="px-6 py-3">
+      {/* Favorite & Notifications */}
+      <div className="grid grid-cols-2 gap-3">
+        <Button
+          onClick={handleToggleFavorite}
+          disabled={isLoadingFavorite}
+          variant={isFavorite ? "default" : "outline"}
+          className={`py-5 ${
+            isFavorite
+              ? "bg-rose hover:bg-rose/90"
+              : "border-rose/50 text-rose hover:bg-rose/10"
+          }`}
+        >
+          {isLoadingFavorite ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : isFavorite ? (
+            <>
+              <Check className="w-5 h-5 mr-2" />
+              Favori
+            </>
+          ) : (
+            <>
+              <Heart className="w-5 h-5 mr-2" />
+              Favoris
+            </>
+          )}
+        </Button>
 
-        {/* Favorite & Notifications */}
-        <div className="grid grid-cols-2 gap-3">
-          <Button
-            onClick={handleToggleFavorite}
-            disabled={isLoadingFavorite}
-            variant={isFavorite ? "default" : "outline"}
-            className={`py-5 ${
-              isFavorite
-                ? "bg-rose hover:bg-rose/90"
-                : "border-rose/50 text-rose hover:bg-rose/10"
-            }`}
-          >
-            {isLoadingFavorite ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : isFavorite ? (
-              <>
-                <Check className="w-5 h-5 mr-2" />
-                Favori
-              </>
-            ) : (
-              <>
-                <Heart className="w-5 h-5 mr-2" />
-                Favoris
-              </>
-            )}
-          </Button>
-
-          <Button
-            onClick={handleToggleNotifications}
-            disabled={isLoadingNotifications}
-            variant="outline"
-            className={`py-5 ${
-              notificationsEnabled
-                ? "border-gold text-gold bg-gold/10"
-                : "border-border text-foreground"
-            }`}
-          >
-            {isLoadingNotifications ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : notificationsEnabled ? (
-              <>
-                <Bell className="w-5 h-5 mr-2" />
-                Notifié
-              </>
-            ) : (
-              <>
-                <BellOff className="w-5 h-5 mr-2" />
-                Notifier
-              </>
-            )}
-          </Button>
-        </div>
+        <Button
+          onClick={handleToggleNotifications}
+          disabled={isLoadingNotifications}
+          variant="outline"
+          className={`py-5 ${
+            notificationsEnabled
+              ? "border-gold text-gold bg-gold/10"
+              : "border-border text-foreground"
+          }`}
+        >
+          {isLoadingNotifications ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : notificationsEnabled ? (
+            <>
+              <Bell className="w-5 h-5 mr-2" />
+              Notifié
+            </>
+          ) : (
+            <>
+              <BellOff className="w-5 h-5 mr-2" />
+              Notifier
+            </>
+          )}
+        </Button>
       </div>
     </section>
   );

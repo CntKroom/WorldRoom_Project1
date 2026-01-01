@@ -159,10 +159,10 @@ const CreatorProfileHeader = ({
       </div>
 
       {/* Profile Info */}
-      <div className="relative px-6 -mt-16">
+      <div className="relative px-6 -mt-20">
         <div className="flex flex-col items-center text-center">
           {/* Avatar */}
-          <div className="relative mb-4">
+          <div className="relative mb-3">
             <div className="w-32 h-32 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-background shadow-xl">
               {profile.avatar_url ? (
                 <img
@@ -218,7 +218,7 @@ const CreatorProfileHeader = ({
           </div>
 
           {/* Username */}
-          <h1 className="font-serif text-3xl md:text-4xl font-medium text-foreground mb-3">
+          <h1 className="font-serif text-3xl md:text-4xl font-medium text-foreground mb-2">
             {profile.username}
           </h1>
 
