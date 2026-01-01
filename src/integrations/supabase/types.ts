@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      creator_gallery_photos: {
+        Row: {
+          caption: string | null
+          created_at: string
+          creator_id: string
+          display_order: number
+          id: string
+          photo_url: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          creator_id: string
+          display_order?: number
+          id?: string
+          photo_url: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          creator_id?: string
+          display_order?: number
+          id?: string
+          photo_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_gallery_photos_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       koi_transactions: {
         Row: {
           amount: number
@@ -206,9 +241,11 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          cover_photo_url: string | null
           created_at: string
           creator_activated_at: string | null
           creator_bio: string | null
+          creator_description: string | null
           creator_tags: string[] | null
           id: string
           is_creator: boolean
@@ -220,9 +257,11 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          cover_photo_url?: string | null
           created_at?: string
           creator_activated_at?: string | null
           creator_bio?: string | null
+          creator_description?: string | null
           creator_tags?: string[] | null
           id: string
           is_creator?: boolean
@@ -234,9 +273,11 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          cover_photo_url?: string | null
           created_at?: string
           creator_activated_at?: string | null
           creator_bio?: string | null
+          creator_description?: string | null
           creator_tags?: string[] | null
           id?: string
           is_creator?: boolean
