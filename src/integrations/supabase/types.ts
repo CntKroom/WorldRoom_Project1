@@ -88,9 +88,11 @@ export type Database = {
           description: string | null
           duration_seconds: number | null
           ended_at: string | null
+          estimated_duration_minutes: number | null
           id: string
           mute_by_default: boolean
           peak_viewers: number
+          scheduled_at: string | null
           slow_chat_enabled: boolean
           started_at: string | null
           status: Database["public"]["Enums"]["live_status"]
@@ -109,9 +111,11 @@ export type Database = {
           description?: string | null
           duration_seconds?: number | null
           ended_at?: string | null
+          estimated_duration_minutes?: number | null
           id?: string
           mute_by_default?: boolean
           peak_viewers?: number
+          scheduled_at?: string | null
           slow_chat_enabled?: boolean
           started_at?: string | null
           status?: Database["public"]["Enums"]["live_status"]
@@ -130,9 +134,11 @@ export type Database = {
           description?: string | null
           duration_seconds?: number | null
           ended_at?: string | null
+          estimated_duration_minutes?: number | null
           id?: string
           mute_by_default?: boolean
           peak_viewers?: number
+          scheduled_at?: string | null
           slow_chat_enabled?: boolean
           started_at?: string | null
           status?: Database["public"]["Enums"]["live_status"]
@@ -325,7 +331,7 @@ export type Database = {
         | "tip_received"
         | "bonus"
         | "refund"
-      live_status: "preparing" | "live" | "ended"
+      live_status: "scheduled" | "preparing" | "live" | "ended"
       live_type: "video" | "audio"
     }
     CompositeTypes: {
@@ -461,7 +467,7 @@ export const Constants = {
         "bonus",
         "refund",
       ],
-      live_status: ["preparing", "live", "ended"],
+      live_status: ["scheduled", "preparing", "live", "ended"],
       live_type: ["video", "audio"],
     },
   },
