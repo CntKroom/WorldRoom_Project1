@@ -39,17 +39,19 @@ import { supabase } from "@/integrations/supabase/client";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
 import { AMBIANCE_TAGS } from "@/lib/constants";
+import { CreatorLevelBadge, CreatorProgressCard } from "@/components/creator";
+import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 
 interface CreatorProfile {
   username: string;
   avatar_url: string | null;
   koi_coins: number;
+  total_coins_received: number;
 }
 
 interface CreatorStats {
   followers: number;
   totalLives: number;
-  totalCoinsReceived: number;
   avgEngagement: number;
 }
 
@@ -81,9 +83,11 @@ const CreatorDashboard = () => {
   const [stats] = useState<CreatorStats>({
     followers: 1247,
     totalLives: 42,
-    totalCoinsReceived: 15840,
     avgEngagement: 78,
   });
+  
+  // Creator level progression
+  const creatorProgression = useCreatorLevel(profile?.total_coins_received || 0);
 
   // Fetch profile and check creator status
   useEffect(() => {
@@ -92,7 +96,7 @@ const CreatorDashboard = () => {
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("username, avatar_url, koi_coins, is_creator")
+        .select("username, avatar_url, koi_coins, is_creator, total_coins_received")
         .eq("id", user.id)
         .maybeSingle();
       
@@ -102,7 +106,7 @@ const CreatorDashboard = () => {
           navigate("/profile");
           return;
         }
-        setProfile(data);
+        setProfile(data as CreatorProfile);
       }
     };
     
@@ -206,9 +210,11 @@ const CreatorDashboard = () => {
                 <div className="flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-2xl font-serif text-foreground">{profile?.username || "Créateur"}</h2>
-                    <Badge variant="secondary" className="bg-crimson/20 text-crimson-glow border-crimson/30">
-                      Créateur
-                    </Badge>
+                    <CreatorLevelBadge 
+                      tier={creatorProgression.currentTier.tier} 
+                      level={creatorProgression.currentTier} 
+                      size="md"
+                    />
                     <Badge variant="secondary" className="bg-gold/20 text-gold border-gold/30">
                       18+ vérifié
                     </Badge>
@@ -426,13 +432,16 @@ const CreatorDashboard = () => {
             </CardContent>
           </Card>
 
-          {/* 4. Personal Statistics */}
+          {/* 4. Creator Level Progression */}
+          <CreatorProgressCard progression={creatorProgression} />
+
+          {/* 5. Personal Statistics */}
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="font-serif text-lg">Statistiques</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div className="text-center p-4 rounded-lg bg-background/30">
                   <Users className="w-6 h-6 text-gold mx-auto mb-2" />
                   <p className="text-2xl font-semibold text-foreground">{stats.followers.toLocaleString()}</p>
@@ -444,11 +453,6 @@ const CreatorDashboard = () => {
                   <p className="text-xs text-muted-foreground">Lives réalisés</p>
                 </div>
                 <div className="text-center p-4 rounded-lg bg-background/30">
-                  <Coins className="w-6 h-6 text-gold mx-auto mb-2" />
-                  <p className="text-2xl font-semibold text-foreground">{stats.totalCoinsReceived.toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">Koi Coins reçus</p>
-                </div>
-                <div className="text-center p-4 rounded-lg bg-background/30">
                   <Heart className="w-6 h-6 text-rose mx-auto mb-2" />
                   <p className="text-2xl font-semibold text-foreground">{stats.avgEngagement}%</p>
                   <p className="text-xs text-muted-foreground">Engagement moyen</p>
@@ -457,7 +461,7 @@ const CreatorDashboard = () => {
             </CardContent>
           </Card>
 
-          {/* 5. Account Management */}
+          {/* 6. Account Management */}
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="font-serif text-lg">Gestion du compte</CardTitle>

@@ -15,6 +15,7 @@ interface ProfileData {
   is_creator: boolean;
   creator_bio: string | null;
   creator_tags: string[] | null;
+  total_coins_received?: number;
 }
 
 const PublicProfile = () => {
@@ -41,7 +42,7 @@ const PublicProfile = () => {
     const fetchProfile = async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, username, avatar_url, is_creator, creator_bio, creator_tags")
+        .select("id, username, avatar_url, is_creator, creator_bio, creator_tags, total_coins_received")
         .eq("id", id)
         .maybeSingle();
 
