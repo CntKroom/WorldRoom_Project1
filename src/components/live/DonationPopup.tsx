@@ -151,7 +151,7 @@ const DonationPopup = ({ liveId, maxVisible = 5 }: DonationPopupProps) => {
   if (donations.length === 0) return null;
 
   return (
-    <div className="fixed top-24 left-4 lg:top-4 lg:left-4 z-50 flex flex-col gap-1.5 pointer-events-none">
+    <div className="fixed top-24 left-4 lg:top-2 lg:left-[calc(50%-240px+8px)] z-50 flex flex-col gap-1.5 pointer-events-none">
       {donations.map((donation, index) => (
         <div
           key={donation.id}
