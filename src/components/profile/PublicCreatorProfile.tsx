@@ -1,8 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Edit3, Eye, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Edit3, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -140,28 +139,13 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => {
-              if (window.history.length > 1) {
-                navigate(-1);
-              } else {
-                navigate("/");
-              }
-            }}
+            onClick={() => navigate("/")}
             className="text-foreground/80 hover:text-foreground bg-background/50 backdrop-blur-sm"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
 
           <div className="flex items-center gap-2">
-            {/* 18+ Badge */}
-            <Badge
-              variant="outline"
-              className="border-gold/40 text-gold bg-gold/10 px-2 py-1"
-            >
-              <ShieldCheck className="w-3 h-3 mr-1" />
-              18+
-            </Badge>
-
             {/* Edit Mode Toggle (Owner only) */}
             {isOwner && (
               <Button
