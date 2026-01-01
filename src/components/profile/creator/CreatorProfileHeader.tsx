@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { User, Camera, Edit3, Loader2 } from "lucide-react";
+import { User, Camera, Edit3, Loader2, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -182,8 +182,10 @@ const CreatorProfileHeader = ({
               {isLive ? (
                 <div className="relative">
                   {/* Glow effect */}
-                  <div className="absolute inset-0 w-5 h-5 bg-emerald-500 rounded-full animate-ping opacity-75" />
-                  <div className="relative w-5 h-5 bg-emerald-500 rounded-full border-2 border-background shadow-lg" />
+                  <div className="absolute inset-0 w-6 h-6 bg-emerald-500 rounded-full animate-ping opacity-75" />
+                  <div className="relative w-6 h-6 bg-emerald-500 rounded-full border-2 border-background shadow-lg flex items-center justify-center">
+                    <Radio className="w-3 h-3 text-white" />
+                  </div>
                 </div>
               ) : (
                 <div className="w-5 h-5 bg-muted-foreground/50 rounded-full border-2 border-background shadow-lg" />
