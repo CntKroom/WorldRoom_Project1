@@ -34,7 +34,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
   const [showOverlay, setShowOverlay] = useState(true);
   const [internalLayoutInverted, setInternalLayoutInverted] = useState(false);
   const [showDonationPopover, setShowDonationPopover] = useState(false);
-  const [chatInputValue, setChatInputValue] = useState("");
+  
   const chatOverlayRef = useRef<ChatOverlayRef>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 

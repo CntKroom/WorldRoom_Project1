@@ -36,7 +36,6 @@ import { useLive, LiveConfig, LiveStats } from "@/hooks/useLive";
 import {
   PreLiveSetup,
   TechnicalCheck,
-  LiveInterface,
   LiveSummary,
   FullscreenLive,
 } from "@/components/live";
