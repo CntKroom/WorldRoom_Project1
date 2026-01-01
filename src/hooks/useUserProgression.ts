@@ -119,10 +119,10 @@ const GROWTH_RATE = 1.077;
 const MAX_LEVEL = 100;
 const FINAL_LEVEL_JUMP = 150000; // Extra XP for level 99→100
 
-// Bonus coins progression
-const BASE_COINS = 1;
-const COINS_GROWTH_RATE = 1.085; // Higher rate for more generous bonus coins
-const FINAL_COINS_JUMP = 5000; // Extra coins for level 99→100
+// Bonus coins progression - normalized to reach exactly 25,000 at level 99
+const TARGET_COINS_AT_99 = 25000;
+const COINS_AT_LEVEL_100 = 25000; // Flat 25,000 coins at level 100
+const COINS_GROWTH_RATE = 1.085;
 // Precompute cumulative XP thresholds for all levels
 const cumulativeXpThresholds: number[] = (() => {
   const thresholds = [0]; // Level 1 requires 0 XP
@@ -146,22 +146,30 @@ const cumulativeXpThresholds: number[] = (() => {
   return thresholds;
 })();
 
-// Precompute bonus coins for each level
+// Precompute bonus coins for each level - normalized to reach exactly 25,000 at level 99
 const bonusCoinsPerLevel: LevelBonus[] = (() => {
   const bonuses: LevelBonus[] = [{ coinsForLevel: 0, cumulativeCoins: 0 }]; // Level 1: no bonus
+  
+  // First, calculate raw exponential values to find the scale factor
+  const rawValues: number[] = [];
+  for (let level = 2; level <= MAX_LEVEL - 1; level++) {
+    rawValues.push(Math.pow(COINS_GROWTH_RATE, level - 2));
+  }
+  const rawSum = rawValues.reduce((a, b) => a + b, 0);
+  const scaleFactor = TARGET_COINS_AT_99 / rawSum;
+  
   let cumulative = 0;
   
-  for (let level = 2; level <= MAX_LEVEL; level++) {
-    let coinsForLevel = Math.round(BASE_COINS * Math.pow(COINS_GROWTH_RATE, level - 2));
-    
-    // Add final jump for level 100
-    if (level === MAX_LEVEL) {
-      coinsForLevel += FINAL_COINS_JUMP;
-    }
-    
+  // Levels 2 to 99: normalized exponential distribution
+  for (let level = 2; level <= MAX_LEVEL - 1; level++) {
+    const coinsForLevel = Math.round(Math.pow(COINS_GROWTH_RATE, level - 2) * scaleFactor);
     cumulative += coinsForLevel;
     bonuses.push({ coinsForLevel, cumulativeCoins: cumulative });
   }
+  
+  // Level 100: flat 25,000 coins
+  cumulative += COINS_AT_LEVEL_100;
+  bonuses.push({ coinsForLevel: COINS_AT_LEVEL_100, cumulativeCoins: cumulative });
   
   return bonuses;
 })();
