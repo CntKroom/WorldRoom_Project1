@@ -477,31 +477,27 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         </div>
       )}
 
-      {/* Toggle input button - shown when input is hidden */}
+      {/* Toggle input button - shown when input is hidden - positioned bottom right for creator */}
       {hideInputBar && !isInputVisible && showInputToggle && (
         <button
           onClick={(e) => {
             e.stopPropagation();
             setIsInputVisible(true);
           }}
-          className={cn(
-            "fixed bottom-20 z-20 lg:hidden pointer-events-auto p-3 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors border border-border/50",
-            isInverted ? "left-24" : "left-4"
-          )}
+          className="fixed bottom-24 right-4 z-20 lg:hidden pointer-events-auto p-3 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors border border-border/50"
         >
           <MessageSquare className="w-5 h-5 text-muted-foreground" />
         </button>
       )}
 
-      {/* Messages - above input bar with scroll */}
+      {/* Messages - centered at bottom, animates up when input visible */}
       <div className={cn(
-        "fixed z-10 lg:hidden pointer-events-none transition-all duration-300",
-        isInverted ? "left-24 right-4" : "left-4 right-20",
-        (isInputVisible || !hideInputBar) ? "bottom-36" : "bottom-24"
+        "fixed z-10 lg:hidden pointer-events-none transition-all duration-300 left-4 right-4 flex flex-col items-center",
+        (isInputVisible || !hideInputBar) ? "bottom-36" : "bottom-20"
       )}>
         <div 
           ref={messagesContainerRef}
-          className="space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar"
+          className="space-y-2 max-h-64 overflow-y-auto pointer-events-auto hide-scrollbar w-full max-w-md"
           onScroll={handleMobileScroll}
           onTouchStart={handleMobileScroll}
         >
@@ -515,7 +511,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                 className="animate-fade-in-up"
                 style={{ animationDelay: `${index * 80}ms` }}
               >
-                <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]">
+                <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] mx-auto">
                   <button 
                     onClick={() => navigate(`/profile/${msg.userId}`)}
                     className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color, rank.textGlow)}
