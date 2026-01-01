@@ -7,4 +7,3 @@ export { default as UserKoiCoins } from "./UserKoiCoins";
 export { default as UserNotifications } from "./UserNotifications";
 export { default as UserProgression } from "./UserProgression";
 export { default as UserSettings } from "./UserSettings";
-export { default as UpcomingLives } from "./UpcomingLives";
