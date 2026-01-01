@@ -38,6 +38,7 @@ import {
   TechnicalCheck,
   LiveInterface,
   LiveSummary,
+  FullscreenLive,
 } from "@/components/live";
 
 interface CreatorProfile {
@@ -196,6 +197,25 @@ const CreatorDashboard = () => {
 
   const isLive = currentLive?.status === "live";
 
+  // Fullscreen live mode - render outside normal layout
+  if (liveStep === "live" && currentLive) {
+    return (
+      <>
+        <Helmet>
+          <title>En direct - Velours</title>
+          <meta name="description" content="Vous êtes en direct sur Velours." />
+        </Helmet>
+        <FullscreenLive
+          live={currentLive}
+          isCreator={true}
+          koiCredits={profile?.koi_credits || 0}
+          onEndLive={handleEndLive}
+          isLoading={liveLoading}
+        />
+      </>
+    );
+  }
+
   return (
     <>
       <Helmet>
@@ -215,22 +235,19 @@ const CreatorDashboard = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => {
-                  if (liveStep !== "dashboard" && liveStep !== "live") {
+                  if (liveStep !== "dashboard") {
                     handleCancelLive();
-                  } else if (liveStep === "dashboard") {
+                  } else {
                     navigate("/");
                   }
                 }}
                 className="text-muted-foreground hover:text-foreground"
-                disabled={liveStep === "live"}
               >
                 <ArrowLeft className="w-5 h-5" />
               </Button>
               <div>
                 <h1 className="text-xl sm:text-2xl font-serif text-foreground">
-                  {liveStep === "live"
-                    ? "En direct"
-                    : liveStep === "check"
+                  {liveStep === "check"
                     ? "Vérifications"
                     : liveStep === "setup"
                     ? "Préparer le live"
@@ -239,9 +256,7 @@ const CreatorDashboard = () => {
                     : "Tableau de bord"}
                 </h1>
                 <p className="text-xs sm:text-sm text-muted-foreground">
-                  {liveStep === "live"
-                    ? "Vous êtes en direct"
-                    : liveStep === "check"
+                  {liveStep === "check"
                     ? "Vérifiez votre équipement"
                     : liveStep === "setup"
                     ? "Configurez votre live"
@@ -258,15 +273,6 @@ const CreatorDashboard = () => {
           {/* Live Summary Screen */}
           {liveStep === "summary" && liveStats && (
             <LiveSummary stats={liveStats} onClose={handleSummaryClose} />
-          )}
-
-          {/* Live Interface Screen */}
-          {liveStep === "live" && currentLive && (
-            <LiveInterface
-              live={currentLive}
-              onEndLive={handleEndLive}
-              isLoading={liveLoading}
-            />
           )}
 
           {/* Technical Check Screen */}
