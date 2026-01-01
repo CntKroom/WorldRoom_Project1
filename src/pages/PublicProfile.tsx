@@ -16,9 +16,6 @@ interface ProfileData {
   creator_bio: string | null;
   creator_tags: string[] | null;
   total_coins_received?: number;
-  cover_photo_url?: string | null;
-  creator_description?: string | null;
-  created_at?: string;
 }
 
 const PublicProfile = () => {
@@ -36,22 +33,22 @@ const PublicProfile = () => {
       return;
     }
 
+    // If viewing own profile, redirect to private profile
+    if (user && user.id === id) {
+      navigate("/profile");
+      return;
+    }
+
     const fetchProfile = async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, username, avatar_url, is_creator, creator_bio, creator_tags, total_coins_received, cover_photo_url, creator_description, created_at")
+        .select("id, username, avatar_url, is_creator, creator_bio, creator_tags, total_coins_received")
         .eq("id", id)
         .maybeSingle();
 
       if (error || !data) {
         setNotFound(true);
       } else {
-        // If viewing own profile AND not a creator, redirect to private profile
-        // Creators can view their own public profile
-        if (user && user.id === id && !data.is_creator) {
-          navigate("/profile");
-          return;
-        }
         setProfileData(data);
       }
       setIsLoading(false);
