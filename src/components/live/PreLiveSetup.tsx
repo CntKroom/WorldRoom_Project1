@@ -5,15 +5,12 @@ import {
   Camera,
   MessageSquare,
   Clock,
-  VolumeX,
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Headphones,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,14 +27,11 @@ interface PreLiveSetupProps {
 
 const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps) => {
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [liveType, setLiveType] = useState<"video" | "audio">("video");
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [chatEnabled, setChatEnabled] = useState(true);
   const [slowChatEnabled, setSlowChatEnabled] = useState(false);
-  const [muteByDefault, setMuteByDefault] = useState(true);
   const [rulesAccepted, setRulesAccepted] = useState(false);
 
   const {
@@ -56,22 +50,9 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
     );
   };
 
-  const handleTypeChange = (type: "video" | "audio") => {
-    setLiveType(type);
-    if (type === "audio") {
-      setVideoEnabled(false);
-    } else {
-      setVideoEnabled(true);
-    }
-  };
+  const deviceReady = hasCamera && hasMicrophone;
 
-  const deviceReady = liveType === "audio" 
-    ? hasMicrophone 
-    : hasCamera && hasMicrophone;
-
-  const permissionsReady = liveType === "audio"
-    ? microphonePermission !== "denied"
-    : cameraPermission !== "denied" && microphonePermission !== "denied";
+  const permissionsReady = cameraPermission !== "denied" && microphonePermission !== "denied";
 
   const canStartLive =
     title.trim() !== "" &&
@@ -85,13 +66,13 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
 
     await onStartLive({
       title: title.trim(),
-      description: description.trim() || undefined,
-      type: liveType,
+      description: undefined,
+      type: "video",
       tags: selectedTags,
       chatEnabled,
       slowChatEnabled,
-      muteByDefault,
-      videoEnabled: liveType === "video" ? videoEnabled : false,
+      muteByDefault: false,
+      videoEnabled,
       audioEnabled,
     });
   };
@@ -118,52 +99,6 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
           />
         </div>
 
-        {/* Description */}
-        <div className="space-y-2">
-          <Label htmlFor="live-description">Description courte</Label>
-          <Textarea
-            id="live-description"
-            placeholder="Décrivez l'ambiance de votre live..."
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="bg-background/50 border-border/50 resize-none"
-            rows={3}
-            maxLength={500}
-          />
-        </div>
-
-        {/* Live Type */}
-        <div className="space-y-2">
-          <Label>Type de live</Label>
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => handleTypeChange("video")}
-              className={cn(
-                "flex-1 flex items-center justify-center gap-2 p-4 rounded-lg border transition-all",
-                liveType === "video"
-                  ? "border-crimson bg-crimson/10 text-foreground"
-                  : "border-border/50 bg-background/30 text-muted-foreground hover:border-crimson/50"
-              )}
-            >
-              <Video className="w-5 h-5" />
-              <span>Vidéo</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTypeChange("audio")}
-              className={cn(
-                "flex-1 flex items-center justify-center gap-2 p-4 rounded-lg border transition-all",
-                liveType === "audio"
-                  ? "border-crimson bg-crimson/10 text-foreground"
-                  : "border-border/50 bg-background/30 text-muted-foreground hover:border-crimson/50"
-              )}
-            >
-              <Headphones className="w-5 h-5" />
-              <span>Audio</span>
-            </button>
-          </div>
-        </div>
 
         {/* Ambiance Tags */}
         <div className="space-y-2">
@@ -191,37 +126,35 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
         <div className="space-y-2">
           <Label>Vérifications techniques</Label>
           <div className="grid sm:grid-cols-2 gap-3">
-            {liveType === "video" && (
-              <div
-                className={cn(
-                  "flex items-center gap-3 p-3 rounded-lg",
-                  hasCamera && cameraPermission !== "denied"
-                    ? "bg-green-500/10 text-green-500"
-                    : "bg-destructive/10 text-destructive"
-                )}
-              >
-                {isChecking ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : hasCamera && cameraPermission !== "denied" ? (
-                  <CheckCircle2 className="w-5 h-5" />
-                ) : (
-                  <AlertCircle className="w-5 h-5" />
-                )}
-                <div className="flex-1">
-                  <p className="text-sm font-medium">Caméra</p>
-                  <p className="text-xs opacity-80">
-                    {isChecking
-                      ? "Vérification..."
-                      : hasCamera
-                      ? cameraPermission === "denied"
-                        ? "Accès refusé"
-                        : "Prête"
-                      : "Non détectée"}
-                  </p>
-                </div>
-                <Camera className="w-5 h-5 opacity-50" />
+            <div
+              className={cn(
+                "flex items-center gap-3 p-3 rounded-lg",
+                hasCamera && cameraPermission !== "denied"
+                  ? "bg-green-500/10 text-green-500"
+                  : "bg-destructive/10 text-destructive"
+              )}
+            >
+              {isChecking ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : hasCamera && cameraPermission !== "denied" ? (
+                <CheckCircle2 className="w-5 h-5" />
+              ) : (
+                <AlertCircle className="w-5 h-5" />
+              )}
+              <div className="flex-1">
+                <p className="text-sm font-medium">Caméra</p>
+                <p className="text-xs opacity-80">
+                  {isChecking
+                    ? "Vérification..."
+                    : hasCamera
+                    ? cameraPermission === "denied"
+                      ? "Accès refusé"
+                      : "Prête"
+                    : "Non détectée"}
+                </p>
               </div>
-            )}
+              <Camera className="w-5 h-5 opacity-50" />
+            </div>
 
             <div
               className={cn(
@@ -262,7 +195,7 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
             <Button
               variant="outline"
               size="sm"
-              onClick={() => requestPermissions(liveType === "video", true)}
+              onClick={() => requestPermissions(true, true)}
               className="mt-2"
             >
               Autoriser l'accès
@@ -272,15 +205,13 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
 
         {/* Options */}
         <div className="grid sm:grid-cols-2 gap-4">
-          {liveType === "video" && (
-            <div className="flex items-center justify-between p-3 rounded-lg bg-background/30">
-              <div className="flex items-center gap-2">
-                <Camera className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm">Vidéo</span>
-              </div>
-              <Switch checked={videoEnabled} onCheckedChange={setVideoEnabled} />
+          <div className="flex items-center justify-between p-3 rounded-lg bg-background/30">
+            <div className="flex items-center gap-2">
+              <Camera className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm">Vidéo</span>
             </div>
-          )}
+            <Switch checked={videoEnabled} onCheckedChange={setVideoEnabled} />
+          </div>
 
           <div className="flex items-center justify-between p-3 rounded-lg bg-background/30">
             <div className="flex items-center gap-2">
@@ -304,14 +235,6 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
               <span className="text-sm">Slow chat (5s)</span>
             </div>
             <Switch checked={slowChatEnabled} onCheckedChange={setSlowChatEnabled} />
-          </div>
-
-          <div className="flex items-center justify-between p-3 rounded-lg bg-background/30 sm:col-span-2">
-            <div className="flex items-center gap-2">
-              <VolumeX className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm">Mute par défaut pour les viewers</span>
-            </div>
-            <Switch checked={muteByDefault} onCheckedChange={setMuteByDefault} />
           </div>
         </div>
 
