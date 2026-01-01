@@ -25,6 +25,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import DonationsHistory from "./DonationsHistory";
 
@@ -58,6 +59,52 @@ const CreatorLiveOverlay = ({
   const [duration, setDuration] = useState(0);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
   const [hideTimeout, setHideTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [totalDonations, setTotalDonations] = useState(0);
+
+  // Fetch and subscribe to donations since live started
+  useEffect(() => {
+    if (!live.creatorId || !live.startedAt) return;
+
+    const fetchInitialDonations = async () => {
+      const { data } = await supabase
+        .from("koi_transactions")
+        .select("amount")
+        .eq("user_id", live.creatorId)
+        .eq("type", "tip_received")
+        .gte("created_at", live.startedAt);
+
+      if (data) {
+        const total = data.reduce((sum, tx) => sum + tx.amount, 0);
+        setTotalDonations(total);
+      }
+    };
+
+    fetchInitialDonations();
+
+    // Subscribe to new donations in real-time
+    const channel = supabase
+      .channel(`creator-donations-${live.creatorId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "koi_transactions",
+          filter: `user_id=eq.${live.creatorId}`,
+        },
+        (payload) => {
+          const tx = payload.new as any;
+          if (tx.type === "tip_received") {
+            setTotalDonations((prev) => prev + tx.amount);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [live.creatorId, live.startedAt]);
 
   // Format duration as HH:MM:SS
   const formatDuration = (seconds: number) => {
@@ -155,7 +202,7 @@ const CreatorLiveOverlay = ({
             {/* Total donations received since live start */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm">
               <Fish className="w-4 h-4 text-gold" />
-              <span className="text-sm font-semibold text-gold">{live.totalCoinsReceived || 0}</span>
+              <span className="text-sm font-semibold text-gold">{totalDonations}</span>
             </div>
             {/* Donations history button */}
             <button
