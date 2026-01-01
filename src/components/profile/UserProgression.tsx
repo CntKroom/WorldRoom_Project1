@@ -70,6 +70,15 @@ const UserProgression = ({ totalXp }: UserProgressionProps) => {
               className="h-3 bg-muted/30"
               indicatorClassName={progression.rank.bgColor}
             />
+            {/* Bonus Coins Bubble at end of progress bar */}
+            {!progression.isMaxLevel && (
+              <div className="absolute -top-3 right-0 flex items-center gap-1 px-2 py-1 bg-gold/90 border border-gold rounded-full shadow-lg transform translate-x-1/4">
+                <Coins className="w-3.5 h-3.5 text-background" />
+                <span className="text-xs font-bold text-background">
+                  +{getBonusCoinsForLevel(progression.level + 1).coinsForLevel.toLocaleString()}
+                </span>
+              </div>
+            )}
           </div>
           
           <div className="flex justify-between items-center text-xs text-muted-foreground">
@@ -85,16 +94,6 @@ const UserProgression = ({ totalXp }: UserProgressionProps) => {
               </span>
             )}
           </div>
-
-          {/* Next Level Bonus Coins */}
-          {!progression.isMaxLevel && (
-            <div className="flex items-center justify-center gap-2 mt-3 py-2 px-3 bg-gold/10 border border-gold/20 rounded-xl">
-              <Coins className="w-4 h-4 text-gold" />
-              <span className="text-sm font-medium text-gold">
-                +{getBonusCoinsForLevel(progression.level + 1).coinsForLevel.toLocaleString()} Koi Coins au niveau {progression.level + 1}
-              </span>
-            </div>
-          )}
         </div>
 
         {/* Special Milestones */}
