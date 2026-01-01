@@ -109,19 +109,19 @@ const RANKS: Record<string, UserRank> = {
 };
 
 /**
- * Smoothed exponential progression
- * Formula: XP_n = BASE_XP × GROWTH_RATE^(n-1)
- * Total ~500,000 XP to reach level 100
+ * Custom progression with exponential curve + final jump
+ * Levels 1-99: XP_n = 50 × 1.077^(n-1)
+ * Level 100: Level 99 XP + 150,000 (special final challenge)
  * 1 coin spent = 5 XP
- * Level 1→2: 50 XP, Level 99→100: ~16,000 XP
  */
 const BASE_XP = 50;
-const GROWTH_RATE = 1.06;
+const GROWTH_RATE = 1.077;
 const MAX_LEVEL = 100;
+const FINAL_LEVEL_JUMP = 150000; // Extra XP for level 99→100
 
-// Bonus coins progression: 1 coin at level 2, ~25,000 cumulative at level 100
+// Bonus coins progression
 const BASE_COINS = 1;
-const COINS_GROWTH_RATE = 1.075;
+const COINS_GROWTH_RATE = 1.077; // Match XP growth rate
 
 // Precompute cumulative XP thresholds for all levels
 const cumulativeXpThresholds: number[] = (() => {
@@ -129,7 +129,16 @@ const cumulativeXpThresholds: number[] = (() => {
   let cumulative = 0;
   
   for (let level = 1; level < MAX_LEVEL; level++) {
-    const xpForThisLevel = Math.round(BASE_XP * Math.pow(GROWTH_RATE, level - 1));
+    let xpForThisLevel: number;
+    
+    if (level === MAX_LEVEL - 1) {
+      // Level 99→100: add final jump
+      const baseXp = Math.round(BASE_XP * Math.pow(GROWTH_RATE, level - 1));
+      xpForThisLevel = baseXp + FINAL_LEVEL_JUMP;
+    } else {
+      xpForThisLevel = Math.round(BASE_XP * Math.pow(GROWTH_RATE, level - 1));
+    }
+    
     cumulative += xpForThisLevel;
     thresholds.push(cumulative);
   }
