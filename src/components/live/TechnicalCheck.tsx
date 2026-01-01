@@ -4,8 +4,6 @@ import {
   MicOff,
   Camera,
   CameraOff,
-  Wifi,
-  WifiOff,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -13,6 +11,8 @@ import {
   ChevronDown,
   X,
   Play,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,7 @@ const TechnicalCheck = ({
   const [showControls, setShowControls] = useState(true);
   const [cameraOn, setCameraOn] = useState(videoEnabled);
   const [micOn, setMicOn] = useState(audioEnabled);
+  const [audioMonitoring, setAudioMonitoring] = useState(false);
   const [availableCameras, setAvailableCameras] = useState<MediaDeviceInfo[]>([]);
   const [availableMics, setAvailableMics] = useState<MediaDeviceInfo[]>([]);
   const [selectedCamera, setSelectedCamera] = useState<string>("");
@@ -51,6 +52,7 @@ const TechnicalCheck = ({
   const [showMicSelector, setShowMicSelector] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const hideControlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -182,6 +184,12 @@ const TechnicalCheck = ({
           videoRef.current.srcObject = stream;
         }
 
+        // Setup audio monitoring element
+        if (audioRef.current && micOn) {
+          audioRef.current.srcObject = stream;
+          audioRef.current.muted = !audioMonitoring;
+        }
+
         setStreamReady(true);
       } catch (error) {
         console.error("Error accessing media devices:", error);
@@ -198,7 +206,14 @@ const TechnicalCheck = ({
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [cameraOn, micOn, selectedCamera, selectedMic, isChecking]);
+  }, [cameraOn, micOn, selectedCamera, selectedMic, isChecking, audioMonitoring]);
+
+  // Update audio monitoring state
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = !audioMonitoring;
+    }
+  }, [audioMonitoring]);
 
   // Toggle camera
   const toggleCamera = () => {
@@ -209,6 +224,15 @@ const TechnicalCheck = ({
   // Toggle mic
   const toggleMic = () => {
     setMicOn((prev) => !prev);
+    if (!micOn === false) {
+      setAudioMonitoring(false);
+    }
+    resetHideTimer();
+  };
+
+  // Toggle audio monitoring (hear yourself)
+  const toggleAudioMonitoring = () => {
+    setAudioMonitoring((prev) => !prev);
     resetHideTimer();
   };
 
@@ -270,6 +294,9 @@ const TechnicalCheck = ({
       onClick={handleInteraction}
       onTouchStart={handleInteraction}
     >
+      {/* Hidden audio element for monitoring */}
+      <audio ref={audioRef} autoPlay playsInline className="hidden" />
+
       {/* Full-screen 9:16 video feed */}
       <div className="absolute inset-0 flex items-center justify-center">
         <video
@@ -301,18 +328,18 @@ const TechnicalCheck = ({
         )}
       >
         {/* Top bar - Cancel button */}
-        <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-black/60 to-transparent">
+        <div className="absolute top-0 left-0 right-0 p-4 pt-6 bg-gradient-to-b from-black/70 to-transparent safe-area-inset-top">
           <div className="flex items-center justify-between">
             <Button
               variant="ghost"
-              size="icon"
               onClick={onCancel}
-              className="text-white hover:bg-white/20"
+              className="text-white hover:bg-white/20 gap-2"
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5" />
+              <span className="text-sm">Annuler</span>
             </Button>
             <span className="text-white font-medium text-sm">Vérification technique</span>
-            <div className="w-10" /> {/* Spacer */}
+            <div className="w-20" /> {/* Spacer for balance */}
           </div>
         </div>
 
@@ -513,7 +540,7 @@ const TechnicalCheck = ({
                 
                 {/* Mic dropdown */}
                 {showMicSelector && (
-                  <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black/90 backdrop-blur-md rounded-lg p-2 min-w-[200px]">
+                  <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black/90 backdrop-blur-md rounded-lg p-2 min-w-[200px] z-10">
                     {availableMics.map((mic) => (
                       <button
                         key={mic.deviceId}
@@ -534,6 +561,25 @@ const TechnicalCheck = ({
                   </div>
                 )}
               </div>
+            )}
+
+            {/* Audio monitoring toggle (hear yourself) */}
+            {audioEnabled && micOn && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleAudioMonitoring}
+                className={cn(
+                  "w-14 h-14 rounded-full",
+                  audioMonitoring 
+                    ? "bg-green-500/80 text-white hover:bg-green-500" 
+                    : "bg-white/20 text-white hover:bg-white/30"
+                )}
+                title={audioMonitoring ? "Désactiver le retour son" : "Activer le retour son"}
+              >
+                {audioMonitoring ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6" />}
+                
+              </Button>
             )}
           </div>
 

@@ -241,6 +241,25 @@ const CreatorDashboard = () => {
     );
   }
 
+  // Technical check mode - render fullscreen outside normal layout
+  if (liveStep === "check" && currentLive) {
+    return (
+      <>
+        <Helmet>
+          <title>Vérification technique - Velours</title>
+          <meta name="description" content="Vérifiez votre équipement avant de lancer votre live." />
+        </Helmet>
+        <TechnicalCheck
+          videoEnabled={currentLive.videoEnabled}
+          audioEnabled={currentLive.audioEnabled}
+          onReady={handleTechnicalCheckReady}
+          onCancel={handleCancelLive}
+          isLoading={liveLoading}
+        />
+      </>
+    );
+  }
+
   return (
     <>
       <Helmet>
@@ -308,16 +327,7 @@ const CreatorDashboard = () => {
             <LiveSummary stats={liveStats} onClose={handleSummaryClose} />
           )}
 
-          {/* Technical Check Screen */}
-          {liveStep === "check" && currentLive && (
-            <TechnicalCheck
-              videoEnabled={currentLive.videoEnabled}
-              audioEnabled={currentLive.audioEnabled}
-              onReady={handleTechnicalCheckReady}
-              onCancel={handleCancelLive}
-              isLoading={liveLoading}
-            />
-          )}
+          {/* Technical Check Screen - now rendered fullscreen above */}
 
           {/* Setup Screen */}
           {liveStep === "setup" && (
