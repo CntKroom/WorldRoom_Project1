@@ -1,17 +1,56 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
-import { Search as SearchIcon, X } from "lucide-react";
-import { mockLives, ambianceTags } from "@/data/mockLives";
+import { Search as SearchIcon, X, Radio } from "lucide-react";
+import { ambianceTags } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
+import { useActiveLives } from "@/hooks/useActiveLives";
+import { supabase } from "@/integrations/supabase/client";
+import { CreatorLevelBadge } from "@/components/creator";
+import { getCreatorTier, CREATOR_TIERS } from "@/lib/creatorLevels";
+
+interface CreatorProfile {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+  is_creator: boolean;
+  creator_tags: string[] | null;
+  creator_bio: string | null;
+  total_coins_received: number;
+}
 
 const Search = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [isRulesOpen, setIsRulesOpen] = useState(false);
+  const [allCreators, setAllCreators] = useState<CreatorProfile[]>([]);
+  const [isLoadingCreators, setIsLoadingCreators] = useState(true);
+  
+  const { activeLives, isLoading: livesLoading } = useActiveLives();
+
+  // Fetch all creators
+  useEffect(() => {
+    const fetchCreators = async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("is_creator", true)
+        .order("total_coins_received", { ascending: false });
+
+      if (error) {
+        console.error("Error fetching creators:", error);
+        return;
+      }
+
+      setAllCreators(data || []);
+      setIsLoadingCreators(false);
+    };
+
+    fetchCreators();
+  }, []);
 
   const handleTagToggle = (tagId: string) => {
     setSelectedTags(prev =>
@@ -21,16 +60,76 @@ const Search = () => {
     );
   };
 
-  const filteredCreators = mockLives.filter(live => {
-    const matchesSearch = searchQuery === "" || 
-      live.streamerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      live.title.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesTags = selectedTags.length === 0 || 
-      live.tags.some(tag => selectedTags.includes(tag));
-    
-    return matchesSearch && matchesTags;
-  });
+  // Create a Set of live creator IDs for quick lookup
+  const liveCreatorIds = new Set(activeLives.map((live) => live.creatorId));
+
+  // Filter and prioritize results
+  const filteredResults = (() => {
+    // Filter creators based on search query and tags
+    const matchingCreators = allCreators.filter((creator) => {
+      const matchesSearch =
+        searchQuery === "" ||
+        creator.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (creator.creator_bio?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
+
+      const matchesTags =
+        selectedTags.length === 0 ||
+        (creator.creator_tags?.some((tag) => selectedTags.includes(tag)) ?? false);
+
+      return matchesSearch && matchesTags;
+    });
+
+    // Filter active lives based on search
+    const matchingLives = activeLives.filter((live) => {
+      const matchesSearch =
+        searchQuery === "" ||
+        live.streamerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        live.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (live.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
+
+      const matchesTags =
+        selectedTags.length === 0 || live.tags.some((tag) => selectedTags.includes(tag));
+
+      return matchesSearch && matchesTags;
+    });
+
+    // Separate live creators from non-live creators
+    const liveCreatorResults = matchingCreators
+      .filter((c) => liveCreatorIds.has(c.id))
+      .map((creator) => ({
+        ...creator,
+        isLive: true,
+        liveData: activeLives.find((live) => live.creatorId === creator.id),
+      }));
+
+    const nonLiveCreatorResults = matchingCreators
+      .filter((c) => !liveCreatorIds.has(c.id))
+      .map((creator) => ({
+        ...creator,
+        isLive: false,
+        liveData: undefined,
+      }));
+
+    // Also include matching lives whose creators might not be in allCreators yet
+    const additionalLiveResults = matchingLives
+      .filter((live) => !liveCreatorResults.some((c) => c.id === live.creatorId))
+      .map((live) => ({
+        id: live.creatorId,
+        username: live.streamerName,
+        avatar_url: live.avatar,
+        is_creator: true,
+        creator_tags: live.tags,
+        creator_bio: live.description,
+        total_coins_received: live.totalCoinsReceived,
+        isLive: true,
+        liveData: live,
+      }));
+
+    // Combine: live creators first, then non-live creators
+    return [...liveCreatorResults, ...additionalLiveResults, ...nonLiveCreatorResults];
+  })();
+
+  const isLoading = isLoadingCreators || livesLoading;
 
   return (
     <>
@@ -86,41 +185,124 @@ const Search = () => {
 
         {/* Results Section */}
         <section className="px-4">
-          <h2 className="font-serif text-lg mb-3 text-foreground/80">
-            {selectedTags.length > 0 || searchQuery ? "Résultats" : "Créateurs populaires"}
-          </h2>
-          <div className="grid grid-cols-2 gap-3">
-            {filteredCreators.map((creator) => (
-              <button
-                key={creator.id}
-                onClick={() => navigate("/")}
-                className="relative aspect-[3/4] rounded-xl overflow-hidden group"
-              >
-                <img
-                  src={creator.thumbnail}
-                  alt={creator.streamerName}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-3">
-                  <div className="flex items-center gap-2 mb-1">
-                    <img
-                      src={creator.avatar}
-                      alt={creator.streamerName}
-                      className="w-8 h-8 rounded-full border-2 border-crimson object-cover"
-                    />
-                    <span className="w-2 h-2 bg-crimson rounded-full animate-pulse" />
-                  </div>
-                  <p className="font-serif text-sm font-medium text-foreground truncate">
-                    {creator.streamerName}
-                  </p>
-                  <p className="text-xs text-muted-foreground truncate">{creator.title}</p>
-                </div>
-              </button>
-            ))}
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-serif text-lg text-foreground/80">
+              {selectedTags.length > 0 || searchQuery ? "Résultats" : "Créateurs"}
+            </h2>
+            {activeLives.length > 0 && (
+              <div className="flex items-center gap-1.5 text-xs text-crimson">
+                <Radio className="w-3 h-3 animate-pulse" />
+                <span>{activeLives.length} en direct</span>
+              </div>
+            )}
           </div>
+          
+          {isLoading ? (
+            <div className="grid grid-cols-2 gap-3">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="aspect-[3/4] rounded-xl bg-card/50 animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              {filteredResults.map((creator) => {
+                const tier = getCreatorTier(creator.total_coins_received);
+                const tierData = CREATOR_TIERS[tier];
+                
+                return (
+                  <button
+                    key={creator.id}
+                    onClick={() => navigate("/")}
+                    className="relative aspect-[3/4] rounded-xl overflow-hidden group"
+                  >
+                    {/* Background Image */}
+                    <div className="absolute inset-0 bg-card/30">
+                      {creator.avatar_url ? (
+                        <img
+                          src={creator.avatar_url}
+                          alt={creator.username}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-crimson/20 to-background flex items-center justify-center">
+                          <span className="text-4xl font-serif text-foreground/30">
+                            {creator.username.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+                    
+                    {/* Live Badge - Top Right */}
+                    {creator.isLive && (
+                      <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 bg-crimson/90 backdrop-blur-sm rounded-full">
+                        <Radio className="w-3 h-3 text-white animate-pulse" />
+                        <span className="text-[10px] font-semibold text-white uppercase tracking-wide">
+                          Live
+                        </span>
+                      </div>
+                    )}
+                    
+                    {/* Content */}
+                    <div className="absolute bottom-0 left-0 right-0 p-3">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        {/* Avatar */}
+                        <div className={cn(
+                          "w-8 h-8 rounded-full border-2 overflow-hidden",
+                          creator.isLive ? "border-crimson" : "border-border/50"
+                        )}>
+                          {creator.avatar_url ? (
+                            <img
+                              src={creator.avatar_url}
+                              alt={creator.username}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-card flex items-center justify-center">
+                              <span className="text-xs font-medium">
+                                {creator.username.charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Live indicator dot */}
+                        {creator.isLive && (
+                          <span className="w-2 h-2 bg-crimson rounded-full animate-pulse" />
+                        )}
+                      </div>
+                      
+                      {/* Name */}
+                      <p className="font-serif text-sm font-medium text-foreground truncate">
+                        {creator.username}
+                      </p>
+                      
+                      {/* Live title or bio */}
+                      <p className="text-xs text-muted-foreground truncate">
+                        {creator.isLive && creator.liveData 
+                          ? creator.liveData.title 
+                          : creator.creator_bio || "Créateur"}
+                      </p>
+                      
+                      {/* Creator Level Badge */}
+                      <div className="mt-1.5">
+                        <CreatorLevelBadge 
+                          tier={tier} 
+                          level={tierData} 
+                          size="sm" 
+                          showLabel={false}
+                        />
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-          {filteredCreators.length === 0 && (
+          {!isLoading && filteredResults.length === 0 && (
             <div className="text-center py-12">
               <p className="text-muted-foreground">Aucun résultat trouvé</p>
             </div>

@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { Helmet } from "react-helmet";
-import { ChevronLeft, ChevronRight, Eye, EyeOff } from "lucide-react";
-import { mockLives } from "@/data/mockLives";
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Radio } from "lucide-react";
+import { mockLives, type Live } from "@/data/mockLives";
 import LiveCard from "@/components/LiveCard";
 import DesktopGiftButton from "@/components/DesktopGiftButton";
 import DesktopMuteButton from "@/components/DesktopMuteButton";
@@ -10,6 +10,7 @@ import FlyingCoins from "@/components/FlyingCoins";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { useActiveLives, type ActiveLive } from "@/hooks/useActiveLives";
 
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
@@ -17,6 +18,7 @@ import AgeVerificationModal from "@/components/AgeVerificationModal";
 
 const Index = () => {
   const { user } = useAuth();
+  const { activeLives, isLoading: livesLoading } = useActiveLives();
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -28,6 +30,25 @@ const Index = () => {
     return sessionStorage.getItem("age-verified") === "true";
   });
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Convert active lives to Live format, fallback to mock lives if no active lives
+  const displayLives: Live[] = useMemo(() => {
+    if (activeLives.length > 0) {
+      return activeLives.map((live): Live => ({
+        id: live.id,
+        streamerName: live.streamerName,
+        title: live.title,
+        viewers: live.viewers,
+        tags: live.tags,
+        isLive: true,
+        thumbnail: live.thumbnail || "https://images.unsplash.com/photo-1518791841217-8f162f1e1131?w=400&h=700&fit=crop",
+        avatar: live.avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
+        creatorTier: live.creatorTier,
+      }));
+    }
+    // Fallback to mock lives when no active lives
+    return mockLives;
+  }, [activeLives]);
 
   const handleAgeConfirm = () => {
     sessionStorage.setItem("age-verified", "true");
@@ -71,7 +92,7 @@ const Index = () => {
   }, [currentLiveIndex]);
 
   const goToNextLive = useCallback(() => {
-    if (currentLiveIndex >= mockLives.length - 1) return;
+    if (currentLiveIndex >= displayLives.length - 1) return;
     
     // On desktop, just change the index (lives are shown/hidden based on index)
     // On mobile, scroll to the next live
@@ -89,7 +110,7 @@ const Index = () => {
   }, [currentLiveIndex]);
 
   const canGoPrevious = currentLiveIndex > 0;
-  const canGoNext = currentLiveIndex < mockLives.length - 1;
+  const canGoNext = currentLiveIndex < displayLives.length - 1;
 
 
   return (
@@ -111,10 +132,10 @@ const Index = () => {
             {/* Top row: Viewers (mobile/tablet only) + Koi Coins */}
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               {/* Viewers count - mobile/tablet only (inline style) */}
-              {mockLives[currentLiveIndex]?.viewers !== undefined && (
+              {displayLives[currentLiveIndex]?.viewers !== undefined && (
                 <div className="flex lg:hidden items-center gap-1 text-foreground">
                   <Eye className="w-4 h-4 text-crimson" />
-                  <span>{mockLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
+                  <span>{displayLives[currentLiveIndex]?.viewers.toLocaleString()}</span>
                 </div>
               )}
               
@@ -190,7 +211,7 @@ const Index = () => {
           ref={containerRef}
           className="h-full overflow-y-auto snap-mandatory hide-scrollbar lg:overflow-hidden"
         >
-          {mockLives.map((live, index) => (
+          {displayLives.map((live, index) => (
             <div 
               key={live.id}
               className={`lg:absolute lg:inset-0 ${index === currentLiveIndex ? 'lg:block' : 'lg:hidden'}`}
@@ -215,7 +236,7 @@ const Index = () => {
               onSendCoins={(amount) => {
                 setFlyingCoinsAmount(amount);
               }}
-              creatorId={mockLives[currentLiveIndex]?.id}
+              creatorId={displayLives[currentLiveIndex]?.id}
             />
           </div>
         )}
@@ -234,7 +255,7 @@ const Index = () => {
             <DesktopGiftButton
               isMuted={isMuted}
               onMuteToggle={() => setIsMuted(!isMuted)}
-              creatorId={mockLives[currentLiveIndex]?.id}
+              creatorId={displayLives[currentLiveIndex]?.id}
             />
           </div>
         )}
