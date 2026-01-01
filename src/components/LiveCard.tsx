@@ -158,7 +158,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
                 onClick={(e) => {
                   e.stopPropagation();
                   if (live.creatorId) {
-                    navigate(`/user/${live.creatorId}`);
+                    navigate(`/profile/${live.creatorId}`);
                   }
                 }}
                 className="relative cursor-pointer transition-transform hover:scale-105"
@@ -312,7 +312,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
               onClick={(e) => {
                 e.stopPropagation();
                 if (live.creatorId) {
-                  navigate(`/user/${live.creatorId}`);
+                  navigate(`/profile/${live.creatorId}`);
                 }
               }}
               className="relative cursor-pointer transition-transform hover:scale-105 shrink-0"
