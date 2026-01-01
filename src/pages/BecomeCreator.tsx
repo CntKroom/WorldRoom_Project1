@@ -9,19 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-
-const AVAILABLE_TAGS = [
-  "Charme",
-  "Conversation",
-  "Détente",
-  "ASMR",
-  "Musique",
-  "Gaming",
-  "Lifestyle",
-  "Fitness",
-  "Cuisine",
-  "Art",
-];
+import { AVAILABLE_CREATOR_TAGS } from "@/lib/constants";
 
 const BecomeCreator = () => {
   const navigate = useNavigate();
@@ -209,7 +197,7 @@ const BecomeCreator = () => {
                 Tes thématiques (max 3)
               </label>
               <div className="flex flex-wrap gap-2">
-                {AVAILABLE_TAGS.map((tag) => {
+                {AVAILABLE_CREATOR_TAGS.map((tag) => {
                   const isSelected = formData.selectedTags.includes(tag);
                   return (
                     <Badge
