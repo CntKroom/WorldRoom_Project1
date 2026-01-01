@@ -103,30 +103,25 @@ const RANKS: Record<string, UserRank> = {
 };
 
 /**
- * Exponential progression with variable growth rate
- * Formula: XP_n = a × r^(n-1) where r decreases from 1.1 to 1.053
- * Total ~750,000 XP (150,000 coins) to reach level 100
+ * Pure exponential progression
+ * Formula: XP_n = BASE_XP × GROWTH_RATE^(n-1)
+ * Total ~777,000 XP (155,400 coins) to reach level 100
  * 1 coin spent = 5 XP
+ * Level 1→2: 50 XP, Level 99→100: ~77,500 XP
  */
-const BASE_XP = 375;
-const R_START = 1.1;
-const R_END = 1.053;
+const BASE_XP = 50;
+const GROWTH_RATE = 1.075;
 const MAX_LEVEL = 100;
 
 // Precompute cumulative XP thresholds for all levels
 const cumulativeXpThresholds: number[] = (() => {
   const thresholds = [0]; // Level 1 requires 0 XP
-  let currentXp = BASE_XP;
   let cumulative = 0;
   
   for (let level = 1; level < MAX_LEVEL; level++) {
-    cumulative += Math.round(currentXp);
+    const xpForThisLevel = Math.round(BASE_XP * Math.pow(GROWTH_RATE, level - 1));
+    cumulative += xpForThisLevel;
     thresholds.push(cumulative);
-    
-    // Variable growth rate: linear interpolation from R_START to R_END
-    const progress = level / (MAX_LEVEL - 1);
-    const r = R_START - progress * (R_START - R_END);
-    currentXp *= r;
   }
   
   return thresholds;
