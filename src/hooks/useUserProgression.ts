@@ -9,6 +9,11 @@ export interface UserRank {
   textGlow: string;
 }
 
+export interface LevelBonus {
+  coinsForLevel: number;
+  cumulativeCoins: number;
+}
+
 export interface UserProgression {
   level: number;
   rank: UserRank;
@@ -17,6 +22,7 @@ export interface UserProgression {
   xpForNextLevel: number;
   progressPercent: number;
   isMaxLevel: boolean;
+  bonusCoins: LevelBonus;
 }
 
 const RANKS: Record<string, UserRank> = {
@@ -113,6 +119,10 @@ const BASE_XP = 50;
 const GROWTH_RATE = 1.075;
 const MAX_LEVEL = 100;
 
+// Bonus coins progression: 1 coin at level 2, ~25,000 cumulative at level 100
+const BASE_COINS = 1;
+const COINS_GROWTH_RATE = 1.08;
+
 // Precompute cumulative XP thresholds for all levels
 const cumulativeXpThresholds: number[] = (() => {
   const thresholds = [0]; // Level 1 requires 0 XP
@@ -125,6 +135,20 @@ const cumulativeXpThresholds: number[] = (() => {
   }
   
   return thresholds;
+})();
+
+// Precompute bonus coins for each level
+const bonusCoinsPerLevel: LevelBonus[] = (() => {
+  const bonuses: LevelBonus[] = [{ coinsForLevel: 0, cumulativeCoins: 0 }]; // Level 1: no bonus
+  let cumulative = 0;
+  
+  for (let level = 2; level <= MAX_LEVEL; level++) {
+    const coinsForLevel = Math.round(BASE_COINS * Math.pow(COINS_GROWTH_RATE, level - 2));
+    cumulative += coinsForLevel;
+    bonuses.push({ coinsForLevel, cumulativeCoins: cumulative });
+  }
+  
+  return bonuses;
 })();
 
 /**
@@ -185,6 +209,9 @@ export const useUserProgression = (totalXp: number = 0): UserProgression => {
       ? 100 
       : Math.min(100, Math.floor((xpInCurrentLevel / xpNeededForNextLevel) * 100));
 
+    // Get bonus coins for current level
+    const bonusCoins = bonusCoinsPerLevel[level - 1] || { coinsForLevel: 0, cumulativeCoins: 0 };
+
     return {
       level,
       rank,
@@ -193,8 +220,18 @@ export const useUserProgression = (totalXp: number = 0): UserProgression => {
       xpForNextLevel,
       progressPercent,
       isMaxLevel,
+      bonusCoins,
     };
   }, [totalXp]);
 };
 
-export { RANKS, getXpForLevel, getLevelFromXp, getRankFromLevel };
+/**
+ * Get bonus coins for a specific level
+ */
+export const getBonusCoinsForLevel = (level: number): LevelBonus => {
+  if (level < 1) return { coinsForLevel: 0, cumulativeCoins: 0 };
+  if (level > MAX_LEVEL) return bonusCoinsPerLevel[MAX_LEVEL - 1];
+  return bonusCoinsPerLevel[level - 1];
+};
+
+export { RANKS, getXpForLevel, getLevelFromXp, getRankFromLevel, bonusCoinsPerLevel };
