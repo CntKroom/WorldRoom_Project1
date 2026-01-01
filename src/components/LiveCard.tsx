@@ -64,11 +64,6 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
           description: "Vous n'avez plus assez de coins.",
           variant: "destructive",
         });
-      } else if (!error) {
-        toast({
-          title: "Coin envoyé !",
-          description: "Merci pour votre soutien.",
-        });
       }
     });
   };
