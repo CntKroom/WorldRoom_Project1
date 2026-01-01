@@ -167,9 +167,7 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
     );
   }
 
-  if (photos.length === 0 && !isOwner) {
-    return null;
-  }
+  // Always show gallery section (even if empty for visitors to see the section exists)
 
   return (
     <section className="px-6 py-6">
