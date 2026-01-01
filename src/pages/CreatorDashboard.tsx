@@ -442,7 +442,8 @@ const CreatorDashboard = () => {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <Button
                   variant="outline"
-                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-crimson/50 hover:bg-crimson/5"
+                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-gold/50 hover:bg-gold/5"
+                  onClick={handleScheduleFlow}
                 >
                   <Calendar className="w-5 h-5 text-gold" />
                   <span className="text-xs">Programmer</span>
@@ -458,6 +459,7 @@ const CreatorDashboard = () => {
                 <Button
                   variant="outline"
                   className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-crimson/50 hover:bg-crimson/5"
+                  onClick={() => navigate(`/profile/${user?.id}`)}
                 >
                   <Eye className="w-5 h-5 text-gold" />
                   <span className="text-xs">Profil public</span>
@@ -530,7 +532,10 @@ const CreatorDashboard = () => {
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
 
-                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
+                  <button 
+                    onClick={handleScheduleFlow}
+                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors"
+                  >
                     <div className="flex items-center gap-3">
                       <Calendar className="w-5 h-5 text-muted-foreground" />
                       <span className="text-sm">Gérer planning des lives</span>

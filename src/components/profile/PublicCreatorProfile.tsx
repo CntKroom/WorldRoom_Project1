@@ -19,6 +19,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { CreatorLevelBadge } from "@/components/creator";
 import { useCreatorLevel } from "@/hooks/useCreatorLevel";
+import { useCreatorScheduledLives } from "@/hooks/useScheduledLives";
+import UpcomingLives from "./UpcomingLives";
 
 interface ProfileData {
   id: string;
@@ -47,6 +49,9 @@ const PublicCreatorProfile = ({ profile }: PublicCreatorProfileProps) => {
   
   // Creator level progression
   const creatorProgression = useCreatorLevel(profile.total_coins_received || 0);
+
+  // Scheduled lives for public display
+  const { scheduledLives, isLoading: scheduledLoading } = useCreatorScheduledLives(profile.id);
 
   // Check if creator is live
   useEffect(() => {
@@ -359,6 +364,13 @@ const PublicCreatorProfile = ({ profile }: PublicCreatorProfileProps) => {
               {notificationsEnabled ? "Notifications activées" : "Activer les notifications"}
             </Button>
           </section>
+
+          {/* Upcoming Lives Section */}
+          {scheduledLives.length > 0 && (
+            <div className="mt-8">
+              <UpcomingLives scheduledLives={scheduledLives} isLoading={scheduledLoading} />
+            </div>
+          )}
 
           {/* Status Section */}
           <section className="mt-8 animate-fade-in-up" style={{ animationDelay: "150ms" }}>
