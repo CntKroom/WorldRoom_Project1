@@ -105,10 +105,10 @@ const RANKS: Record<string, UserRank> = {
 /**
  * Exponential progression with variable growth rate
  * Formula: XP_n = a × r^(n-1) where r decreases from 1.1 to 1.053
- * Total ~775,000 XP (~155,000 coins) to reach level 100
- * 1 coin = 5 XP
+ * Total ~750,000 XP (150,000 coins) to reach level 100
+ * 1 coin spent = 5 XP
  */
-const BASE_XP = 50;
+const BASE_XP = 375;
 const R_START = 1.1;
 const R_END = 1.053;
 const MAX_LEVEL = 100;
