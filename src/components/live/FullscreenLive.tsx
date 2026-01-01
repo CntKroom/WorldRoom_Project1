@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import CreatorLiveOverlay from "./CreatorLiveOverlay";
 import DonationPopup from "./DonationPopup";
+import ChatOverlay from "@/components/ChatOverlay";
 
 interface FullscreenLiveProps {
   live: LiveSession;
@@ -152,6 +153,19 @@ const FullscreenLive = ({
         {live.status === "live" && (
           <DonationPopup liveId={live.id} />
         )}
+
+        {/* Chat overlay - always visible for creator, toggle for viewers */}
+        {live.status === "live" && (isCreator || isChatEnabled) && (
+          <ChatOverlay
+            isActive={true}
+            variant="mobile"
+            liveId={live.id}
+            viewers={live.viewerCount}
+            hideInputBar={isCreator}
+            showInputToggle={isCreator}
+          />
+        )}
+
         {/* Creator overlay - only visible to creator */}
         {isCreator && (
           <CreatorLiveOverlay
@@ -168,15 +182,18 @@ const FullscreenLive = ({
           />
         )}
 
-        {/* Title overlay at bottom (always visible) */}
+        {/* Title overlay - positioned above controls for creator, at bottom for viewers */}
         {live.videoEnabled && (
-          <div className="absolute bottom-24 left-4 right-4 pointer-events-none">
-            <div className="bg-background/60 backdrop-blur-sm rounded-lg p-3">
-              <h3 className="font-medium text-foreground truncate">
+          <div className={cn(
+            "absolute left-4 right-4 pointer-events-none z-10",
+            isCreator ? "top-28" : "bottom-24"
+          )}>
+            <div className="bg-background/60 backdrop-blur-sm rounded-lg p-3 max-w-xs">
+              <h3 className="font-medium text-foreground truncate text-sm">
                 {live.title}
               </h3>
               {live.description && (
-                <p className="text-sm text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   {live.description}
                 </p>
               )}

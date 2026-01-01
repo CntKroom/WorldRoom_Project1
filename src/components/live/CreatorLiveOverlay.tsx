@@ -8,11 +8,10 @@ import {
   MessageSquareOff,
   Radio,
   Users,
-  Coins,
-  Wallet,
+  Fish,
   PhoneOff,
   Loader2,
-  Clock,
+  List,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +25,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
+import DonationsHistory from "./DonationsHistory";
 
 interface CreatorLiveOverlayProps {
   live: LiveSession;
@@ -54,9 +55,56 @@ const CreatorLiveOverlay = ({
   isLoading,
 }: CreatorLiveOverlayProps) => {
   const [showEndConfirm, setShowEndConfirm] = useState(false);
+  const [showDonationsHistory, setShowDonationsHistory] = useState(false);
   const [duration, setDuration] = useState(0);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
   const [hideTimeout, setHideTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [totalDonations, setTotalDonations] = useState(0);
+
+  // Fetch and subscribe to donations since live started
+  useEffect(() => {
+    if (!live.creatorId || !live.startedAt) return;
+
+    const fetchInitialDonations = async () => {
+      const { data } = await supabase
+        .from("koi_transactions")
+        .select("amount")
+        .eq("user_id", live.creatorId)
+        .eq("type", "tip_received")
+        .gte("created_at", live.startedAt);
+
+      if (data) {
+        const total = data.reduce((sum, tx) => sum + tx.amount, 0);
+        setTotalDonations(total);
+      }
+    };
+
+    fetchInitialDonations();
+
+    // Subscribe to new donations in real-time
+    const channel = supabase
+      .channel(`creator-donations-${live.creatorId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "koi_transactions",
+          filter: `user_id=eq.${live.creatorId}`,
+        },
+        (payload) => {
+          const tx = payload.new as any;
+          if (tx.type === "tip_received") {
+            setTotalDonations((prev) => prev + tx.amount);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [live.creatorId, live.startedAt]);
 
   // Format duration as HH:MM:SS
   const formatDuration = (seconds: number) => {
@@ -134,35 +182,39 @@ const CreatorLiveOverlay = ({
         {/* Top stats bar */}
         <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-background/80 to-transparent pointer-events-auto">
           <div className="flex items-center justify-between gap-2">
-            {/* Live indicator */}
+            {/* Live indicator with duration */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-crimson text-foreground">
               <Radio className="w-4 h-4 animate-pulse" />
-              <span className="text-sm font-medium">EN LIVE</span>
-            </div>
-
-            {/* Duration */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <Clock className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-mono text-foreground">
+              <span className="text-sm font-mono">
                 {formatDuration(duration)}
               </span>
             </div>
-          </div>
 
-          {/* Stats row */}
-          <div className="flex items-center justify-center gap-4 mt-4">
+            {/* Viewers count */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
               <Users className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">{live.viewerCount}</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <Coins className="w-4 h-4 text-gold" />
-              <span className="text-sm text-foreground">{live.totalCoinsReceived}</span>
+          </div>
+
+          {/* Stats row */}
+          <div className="flex items-center justify-center gap-3 mt-4">
+            {/* Total donations received since live start */}
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm">
+              <Fish className="w-4 h-4 text-gold" />
+              <span className="text-sm font-semibold text-gold">{totalDonations}</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <Wallet className="w-4 h-4 text-gold" />
-              <span className="text-sm text-foreground">{koiCredits}</span>
-            </div>
+            {/* Donations history button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDonationsHistory(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <List className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Dons</span>
+            </button>
           </div>
         </div>
 
@@ -187,48 +239,6 @@ const CreatorLiveOverlay = ({
                 <MicOff className="w-6 h-6 text-destructive" />
               ) : (
                 <Mic className="w-6 h-6" />
-              )}
-            </Button>
-
-            {/* Audio return toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleAudioReturn();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-14 h-14 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                isAudioReturnMuted && "border-muted-foreground bg-muted/40"
-              )}
-            >
-              {isAudioReturnMuted ? (
-                <VolumeX className="w-6 h-6 text-muted-foreground" />
-              ) : (
-                <Volume2 className="w-6 h-6" />
-              )}
-            </Button>
-
-            {/* Chat toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleChat();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-14 h-14 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                !isChatEnabled && "border-muted-foreground bg-muted/40"
-              )}
-            >
-              {isChatEnabled ? (
-                <MessageSquare className="w-6 h-6" />
-              ) : (
-                <MessageSquareOff className="w-6 h-6 text-muted-foreground" />
               )}
             </Button>
 
@@ -274,6 +284,15 @@ const CreatorLiveOverlay = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Donations History Panel */}
+      <DonationsHistory
+        liveId={live.id}
+        creatorId={live.creatorId}
+        liveStartedAt={live.startedAt}
+        isOpen={showDonationsHistory}
+        onClose={() => setShowDonationsHistory(false)}
+      />
     </>
   );
 };

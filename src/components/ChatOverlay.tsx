@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { Send, Eye, ChevronDown, Trophy, Crown } from "lucide-react";
+import { Send, Eye, ChevronDown, Trophy, Crown, MessageSquare } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -31,6 +31,8 @@ interface ChatOverlayProps {
   inputValue?: string;
   onInputChange?: (value: string) => void;
   hideSendButton?: boolean;
+  hideInputBar?: boolean;
+  showInputToggle?: boolean;
 }
 
 const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({ 
@@ -42,10 +44,13 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   onSendMessage,
   inputValue: externalInputValue,
   onInputChange,
-  hideSendButton = false
+  hideSendButton = false,
+  hideInputBar = false,
+  showInputToggle = false
 }, ref) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [internalInputValue, setInternalInputValue] = useState("");
+  const [isInputVisible, setIsInputVisible] = useState(!hideInputBar);
   
   // Use external input if provided, otherwise use internal
   const inputValue = externalInputValue !== undefined ? externalInputValue : internalInputValue;
@@ -420,49 +425,79 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     <>
       <AuthPromptDialog open={showAuthPrompt} onOpenChange={setShowAuthPrompt} />
       
-      {/* Input bar - fixed above nav bar */}
-      <div 
-        className={cn(
-          "fixed bottom-20 z-20 lg:hidden pointer-events-auto transition-all duration-300",
-          isInverted ? "left-24 right-4" : "left-4 right-4"
-        )}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center gap-2">
-          <div className="flex-1 relative">
-            <input
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  onSendMessage ? onSendMessage() : handleSend();
-                }
-              }}
-              placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
-              className="w-full bg-background/40 backdrop-blur-sm border border-border/50 rounded-full px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
-            />
-          </div>
-          {!hideSendButton && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onSendMessage ? onSendMessage() : handleSend();
-              }}
-              className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
-            >
-              <Send className="w-5 h-5" />
-            </button>
+      {/* Input bar - fixed above nav bar (hidden if hideInputBar and not toggled visible) */}
+      {(isInputVisible || !hideInputBar) && (
+        <div 
+          className={cn(
+            "fixed bottom-20 z-20 lg:hidden pointer-events-auto transition-all duration-300",
+            isInverted ? "left-24 right-4" : "left-4 right-4"
           )}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center gap-2">
+            <div className="flex-1 relative">
+              <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    onSendMessage ? onSendMessage() : handleSend();
+                  }
+                }}
+                placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
+                className="w-full bg-background/40 backdrop-blur-sm border border-border/50 rounded-full px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
+              />
+            </div>
+            {!hideSendButton && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSendMessage ? onSendMessage() : handleSend();
+                }}
+                className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+              >
+                <Send className="w-5 h-5" />
+              </button>
+            )}
+            {hideInputBar && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsInputVisible(false);
+                }}
+                className="p-2.5 rounded-full bg-background/40 backdrop-blur-sm hover:bg-background/60 transition-colors"
+              >
+                <ChevronDown className="w-5 h-5" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Messages - above input bar */}
+      {/* Toggle input button - shown when input is hidden */}
+      {hideInputBar && !isInputVisible && showInputToggle && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsInputVisible(true);
+          }}
+          className={cn(
+            "fixed bottom-20 z-20 lg:hidden pointer-events-auto p-3 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors border border-border/50",
+            isInverted ? "left-24" : "left-4"
+          )}
+        >
+          <MessageSquare className="w-5 h-5 text-muted-foreground" />
+        </button>
+      )}
+
+      {/* Messages - above input bar with scroll */}
       <div className={cn(
-        "fixed bottom-36 z-10 lg:hidden pointer-events-none transition-all duration-300",
-        isInverted ? "left-24 right-4" : "left-4 right-20"
+        "fixed z-10 lg:hidden pointer-events-none transition-all duration-300",
+        isInverted ? "left-24 right-4" : "left-4 right-20",
+        (isInputVisible || !hideInputBar) ? "bottom-36" : "bottom-24"
       )}>
         <div 
           ref={messagesContainerRef}
