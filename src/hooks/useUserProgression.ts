@@ -109,19 +109,19 @@ const RANKS: Record<string, UserRank> = {
 };
 
 /**
- * Pure exponential progression
+ * Smoothed exponential progression
  * Formula: XP_n = BASE_XP × GROWTH_RATE^(n-1)
- * Total ~777,000 XP (155,400 coins) to reach level 100
+ * Total ~500,000 XP to reach level 100
  * 1 coin spent = 5 XP
- * Level 1→2: 50 XP, Level 99→100: ~77,500 XP
+ * Level 1→2: 50 XP, Level 99→100: ~16,000 XP
  */
 const BASE_XP = 50;
-const GROWTH_RATE = 1.075;
+const GROWTH_RATE = 1.06;
 const MAX_LEVEL = 100;
 
 // Bonus coins progression: 1 coin at level 2, ~25,000 cumulative at level 100
 const BASE_COINS = 1;
-const COINS_GROWTH_RATE = 1.08;
+const COINS_GROWTH_RATE = 1.075;
 
 // Precompute cumulative XP thresholds for all levels
 const cumulativeXpThresholds: number[] = (() => {
