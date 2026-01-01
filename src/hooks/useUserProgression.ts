@@ -122,7 +122,7 @@ const FINAL_LEVEL_JUMP = 150000; // Extra XP for level 99→100
 // Bonus coins progression
 const BASE_COINS = 1;
 const COINS_GROWTH_RATE = 1.085; // Higher rate for more generous bonus coins
-
+const FINAL_COINS_JUMP = 5000; // Extra coins for level 99→100
 // Precompute cumulative XP thresholds for all levels
 const cumulativeXpThresholds: number[] = (() => {
   const thresholds = [0]; // Level 1 requires 0 XP
@@ -152,7 +152,13 @@ const bonusCoinsPerLevel: LevelBonus[] = (() => {
   let cumulative = 0;
   
   for (let level = 2; level <= MAX_LEVEL; level++) {
-    const coinsForLevel = Math.round(BASE_COINS * Math.pow(COINS_GROWTH_RATE, level - 2));
+    let coinsForLevel = Math.round(BASE_COINS * Math.pow(COINS_GROWTH_RATE, level - 2));
+    
+    // Add final jump for level 100
+    if (level === MAX_LEVEL) {
+      coinsForLevel += FINAL_COINS_JUMP;
+    }
+    
     cumulative += coinsForLevel;
     bonuses.push({ coinsForLevel, cumulativeCoins: cumulative });
   }
