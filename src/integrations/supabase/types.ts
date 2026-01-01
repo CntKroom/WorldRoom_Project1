@@ -49,6 +49,33 @@ export type Database = {
           },
         ]
       }
+      donation_events: {
+        Row: {
+          amount: number
+          created_at: string
+          creator_id: string
+          donor_id: string
+          id: string
+          transaction_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          creator_id: string
+          donor_id: string
+          id?: string
+          transaction_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          creator_id?: string
+          donor_id?: string
+          id?: string
+          transaction_id?: string
+        }
+        Relationships: []
+      }
       koi_transactions: {
         Row: {
           amount: number

@@ -81,11 +81,12 @@ const DonationPopup = ({ liveId, maxVisible = 5 }: DonationPopupProps) => {
     scheduleDonationRemoval(id, duration);
   }, [maxVisible, scheduleDonationRemoval]);
 
-  // Subscribe to real-time donation transactions for this live
+  // Subscribe to real-time donation events for this live
   useEffect(() => {
     if (!liveId) return;
 
     let channel: ReturnType<typeof supabase.channel> | null = null;
+    let creatorId: string | null = null;
 
     // First get the creator_id for this live
     const fetchCreatorAndSubscribe = async () => {
@@ -97,76 +98,42 @@ const DonationPopup = ({ liveId, maxVisible = 5 }: DonationPopupProps) => {
 
       if (!liveData) return;
 
-      const creatorId = liveData.creator_id;
+      creatorId = liveData.creator_id;
 
-      // Subscribe to all koi_transactions
+      // Subscribe to donation_events for this creator
       channel = supabase
-        .channel(`live-donations-${liveId}`)
+        .channel(`live-donation-events-${liveId}`)
         .on(
           "postgres_changes",
           {
             event: "INSERT",
             schema: "public",
-            table: "koi_transactions",
+            table: "donation_events",
           },
           async (payload) => {
-            const transaction = payload.new as {
+            const event = payload.new as {
               id: string;
-              user_id: string;
+              transaction_id: string;
+              creator_id: string;
+              donor_id: string;
               amount: number;
-              type: string;
-              metadata: { from_user_id?: string; creator_id?: string; tip_amount?: number } | null;
+              created_at: string;
             };
 
-            let donorUsername: string | null = null;
-            let donationAmount: number = 0;
+            // Only process events for this creator
+            if (event.creator_id !== creatorId) return;
 
-            // Handle tip_sent (from viewer perspective - they see their own tip)
-            if (transaction.type === "tip_sent") {
-              // Check if this tip is for this live's creator
-              const tipCreatorId = transaction.metadata?.creator_id;
-              if (tipCreatorId !== creatorId) return;
+            // Fetch the donor's username
+            const { data: profileData } = await supabase
+              .from("profiles")
+              .select("username")
+              .eq("id", event.donor_id)
+              .single();
 
-              // Fetch the donor's username (the sender)
-              const { data: profileData } = await supabase
-                .from("profiles")
-                .select("username")
-                .eq("id", transaction.user_id)
-                .single();
+            if (!profileData) return;
 
-              if (!profileData) return;
-
-              donorUsername = profileData.username;
-              donationAmount = transaction.metadata?.tip_amount || Math.abs(transaction.amount);
-            }
-            // Handle tip_received (from creator perspective)
-            else if (transaction.type === "tip_received") {
-              // Check if this is for the right creator
-              if (transaction.user_id !== creatorId) return;
-
-              // Get the donor's user_id from metadata
-              const donorId = transaction.metadata?.from_user_id;
-              if (!donorId) return;
-
-              // Fetch the donor's username
-              const { data: profileData } = await supabase
-                .from("profiles")
-                .select("username")
-                .eq("id", donorId)
-                .single();
-
-              if (!profileData) return;
-
-              donorUsername = profileData.username;
-              donationAmount = Math.abs(transaction.amount);
-            } else {
-              return; // Ignore other transaction types
-            }
-
-            if (donorUsername && donationAmount > 0) {
-              // Add the donation popup
-              addDonation(transaction.id, donorUsername, donationAmount);
-            }
+            // Add the donation popup
+            addDonation(event.id, profileData.username, event.amount);
           }
         )
         .subscribe();
