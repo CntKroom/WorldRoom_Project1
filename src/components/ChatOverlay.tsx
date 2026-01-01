@@ -484,20 +484,35 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             e.stopPropagation();
             setIsInputVisible(true);
           }}
-          className="fixed bottom-24 right-4 z-20 lg:hidden pointer-events-auto p-3 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors border border-border/50"
+          className="fixed bottom-6 right-4 z-20 lg:hidden pointer-events-auto p-3 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors border border-border/50"
         >
           <MessageSquare className="w-5 h-5 text-muted-foreground" />
         </button>
       )}
 
-      {/* Messages - centered at bottom, animates up when input visible */}
+      {/* Messages container - different positioning for creator vs viewer */}
       <div className={cn(
-        "fixed z-10 lg:hidden pointer-events-none transition-all duration-300 left-4 right-4 flex flex-col items-center",
-        (isInputVisible || !hideInputBar) ? "bottom-36" : "bottom-20"
+        "fixed z-10 lg:hidden pointer-events-none transition-all duration-300",
+        // Creator view: centered at bottom
+        hideInputBar && showInputToggle ? (
+          cn(
+            "left-4 right-4 flex flex-col items-center",
+            isInputVisible ? "bottom-36" : "bottom-6"
+          )
+        ) : (
+          // Viewer view: original positioning
+          cn(
+            isInverted ? "left-24 right-4" : "left-4 right-20",
+            (isInputVisible || !hideInputBar) ? "bottom-36" : "bottom-24"
+          )
+        )
       )}>
         <div 
           ref={messagesContainerRef}
-          className="space-y-2 max-h-64 overflow-y-auto pointer-events-auto hide-scrollbar w-full max-w-md"
+          className={cn(
+            "space-y-2 overflow-y-auto pointer-events-auto hide-scrollbar",
+            hideInputBar && showInputToggle ? "max-h-64 w-full max-w-md" : "max-h-72"
+          )}
           onScroll={handleMobileScroll}
           onTouchStart={handleMobileScroll}
         >
@@ -511,7 +526,10 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                 className="animate-fade-in-up"
                 style={{ animationDelay: `${index * 80}ms` }}
               >
-                <div className="bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] mx-auto">
+                <div className={cn(
+                  "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]",
+                  hideInputBar && showInputToggle && "mx-auto"
+                )}>
                   <button 
                     onClick={() => navigate(`/profile/${msg.userId}`)}
                     className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color, rank.textGlow)}
