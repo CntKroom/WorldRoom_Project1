@@ -40,26 +40,6 @@ const CreatorLiveSection = ({
   return (
     <section className="px-6 py-6">
       <div className="space-y-4">
-        {/* Current Live */}
-        {isLive && (
-          <div className="bg-rose/10 border border-rose/30 rounded-2xl p-5 animate-pulse-subtle">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-3 h-3 bg-rose rounded-full animate-pulse" />
-              <h2 className="text-sm font-semibold text-rose uppercase tracking-wider">
-                En direct maintenant
-              </h2>
-            </div>
-            {!isOwner && (
-              <Button
-                onClick={handleJoinLive}
-                className="w-full py-5 bg-rose hover:bg-rose/90 text-white font-semibold shadow-lg shadow-rose/25"
-              >
-                <Play className="w-5 h-5 mr-2 fill-white" />
-                Rejoindre le live
-              </Button>
-            )}
-          </div>
-        )}
 
         {/* Scheduled Lives */}
         {scheduledLives.length > 0 && (
