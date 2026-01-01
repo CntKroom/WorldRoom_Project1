@@ -8,10 +8,9 @@ import {
   MessageSquareOff,
   Radio,
   Users,
-  Wallet,
+  Fish,
   PhoneOff,
   Loader2,
-  Clock,
   List,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -136,30 +135,27 @@ const CreatorLiveOverlay = ({
         {/* Top stats bar */}
         <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-background/80 to-transparent pointer-events-auto">
           <div className="flex items-center justify-between gap-2">
-            {/* Live indicator */}
+            {/* Live indicator with duration */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-crimson text-foreground">
               <Radio className="w-4 h-4 animate-pulse" />
-              <span className="text-sm font-medium">EN LIVE</span>
-            </div>
-
-            {/* Duration */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <Clock className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-mono text-foreground">
+              <span className="text-sm font-mono">
                 {formatDuration(duration)}
               </span>
+            </div>
+
+            {/* Viewers count */}
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
+              <Users className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">{live.viewerCount}</span>
             </div>
           </div>
 
           {/* Stats row */}
           <div className="flex items-center justify-center gap-3 mt-4">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <Users className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm text-foreground">{live.viewerCount}</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <Wallet className="w-4 h-4 text-gold" />
-              <span className="text-sm text-foreground">{koiCredits}</span>
+            {/* Koi Credits received since live start */}
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm">
+              <Fish className="w-4 h-4 text-gold" />
+              <span className="text-sm font-semibold text-gold">{koiCredits}</span>
             </div>
             {/* Donations history button */}
             <button
@@ -167,10 +163,10 @@ const CreatorLiveOverlay = ({
                 e.stopPropagation();
                 setShowDonationsHistory(true);
               }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm hover:bg-gold/30 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
             >
-              <List className="w-4 h-4 text-gold" />
-              <span className="text-sm text-gold">Dons</span>
+              <List className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Dons</span>
             </button>
           </div>
         </div>
@@ -288,6 +284,7 @@ const CreatorLiveOverlay = ({
       <DonationsHistory
         liveId={live.id}
         creatorId={live.creatorId}
+        liveStartedAt={live.startedAt}
         isOpen={showDonationsHistory}
         onClose={() => setShowDonationsHistory(false)}
       />
