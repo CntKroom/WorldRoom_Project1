@@ -189,9 +189,18 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             onProfileUpdate={fetchProfile}
           />
 
-          {/* Join Live Button (Visitors only, above description) */}
+          {/* Action Buttons (Visitors only) - Favori & Notifier */}
+          <CreatorActions
+            creatorId={profile.id}
+            creatorName={profile.username}
+            isLive={isLive}
+            activeLiveId={activeLiveId}
+            isOwner={isOwner}
+          />
+
+          {/* Join Live Button (Visitors only) */}
           {!isOwner && isLive && (
-            <div className="px-6 py-4">
+            <div className="px-6 pb-2">
               <Button
                 onClick={() => navigate("/")}
                 className="w-full py-5 bg-rose hover:bg-rose/90 text-white font-semibold shadow-lg shadow-rose/25"
@@ -211,15 +220,6 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             isOwner={isOwner}
             isEditMode={isEditMode}
             onUpdate={fetchProfile}
-          />
-
-          {/* Action Buttons (Visitors only) */}
-          <CreatorActions
-            creatorId={profile.id}
-            creatorName={profile.username}
-            isLive={isLive}
-            activeLiveId={activeLiveId}
-            isOwner={isOwner}
           />
 
           {/* Live Section */}
