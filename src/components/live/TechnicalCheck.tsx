@@ -336,7 +336,7 @@ const TechnicalCheck = ({
               onClick={onCancel}
               className="w-14 h-14 rounded-full text-white hover:bg-white/20"
             >
-              <X className="!w-10 !h-10" strokeWidth={2.5} />
+              <X className="!w-5 !h-5" strokeWidth={2.5} />
             </Button>
             <span className="text-white font-medium text-sm absolute left-1/2 -translate-x-1/2">Vérification technique</span>
             <div className="w-14" /> {/* Spacer for balance */}
