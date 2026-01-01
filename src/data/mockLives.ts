@@ -2,6 +2,7 @@ import type { CreatorTier } from "@/lib/creatorLevels";
 
 export interface Live {
   id: string;
+  creatorId: string;
   streamerName: string;
   title: string;
   viewers: number;
@@ -16,6 +17,7 @@ export interface Live {
 export const mockLives: Live[] = [
   {
     id: "1",
+    creatorId: "mock-creator-1",
     streamerName: "Léa Velours",
     title: "Murmures nocturnes",
     viewers: 1247,
@@ -28,6 +30,7 @@ export const mockLives: Live[] = [
   },
   {
     id: "2",
+    creatorId: "mock-creator-2",
     streamerName: "Marc Ébène",
     title: "Regards qui parlent",
     viewers: 892,
@@ -40,6 +43,7 @@ export const mockLives: Live[] = [
   },
   {
     id: "3",
+    creatorId: "mock-creator-3",
     streamerName: "Sofia Carmina",
     title: "Confidences tardives",
     viewers: 2103,
@@ -52,6 +56,7 @@ export const mockLives: Live[] = [
   },
   {
     id: "4",
+    creatorId: "mock-creator-4",
     streamerName: "Alex Nuit",
     title: "Pensées intimes",
     viewers: 654,
@@ -64,6 +69,7 @@ export const mockLives: Live[] = [
   },
   {
     id: "5",
+    creatorId: "mock-creator-5",
     streamerName: "Luna Prune",
     title: "Douceurs du soir",
     viewers: 1567,

@@ -3,6 +3,7 @@ import { CameraOff, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import CreatorLiveOverlay from "./CreatorLiveOverlay";
+import DonationPopup from "./DonationPopup";
 
 interface FullscreenLiveProps {
   live: LiveSession;
@@ -147,6 +148,10 @@ const FullscreenLive = ({
           </div>
         )}
 
+        {/* Donation Popup - Real-time donations */}
+        {live.status === "live" && (
+          <DonationPopup liveId={live.id} />
+        )}
         {/* Creator overlay - only visible to creator */}
         {isCreator && (
           <CreatorLiveOverlay
