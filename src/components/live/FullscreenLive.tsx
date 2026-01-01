@@ -154,8 +154,8 @@ const FullscreenLive = ({
           <DonationPopup liveId={live.id} />
         )}
 
-        {/* Chat overlay - visible for everyone when chat is enabled */}
-        {live.status === "live" && isChatEnabled && (
+        {/* Chat overlay - always visible for creator, toggle for viewers */}
+        {live.status === "live" && (isCreator || isChatEnabled) && (
           <ChatOverlay
             isActive={true}
             variant="mobile"

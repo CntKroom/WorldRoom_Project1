@@ -242,48 +242,6 @@ const CreatorLiveOverlay = ({
               )}
             </Button>
 
-            {/* Audio return toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleAudioReturn();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-14 h-14 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                isAudioReturnMuted && "border-muted-foreground bg-muted/40"
-              )}
-            >
-              {isAudioReturnMuted ? (
-                <VolumeX className="w-6 h-6 text-muted-foreground" />
-              ) : (
-                <Volume2 className="w-6 h-6" />
-              )}
-            </Button>
-
-            {/* Chat toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleChat();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-14 h-14 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                !isChatEnabled && "border-muted-foreground bg-muted/40"
-              )}
-            >
-              {isChatEnabled ? (
-                <MessageSquare className="w-6 h-6" />
-              ) : (
-                <MessageSquareOff className="w-6 h-6 text-muted-foreground" />
-              )}
-            </Button>
-
             {/* End live button */}
             <Button
               variant="destructive"
