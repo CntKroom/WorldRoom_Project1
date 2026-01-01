@@ -121,7 +121,7 @@ const FINAL_LEVEL_JUMP = 150000; // Extra XP for level 99→100
 
 // Bonus coins progression
 const BASE_COINS = 1;
-const COINS_GROWTH_RATE = 1.077; // Match XP growth rate
+const COINS_GROWTH_RATE = 1.085; // Higher rate for more generous bonus coins
 
 // Precompute cumulative XP thresholds for all levels
 const cumulativeXpThresholds: number[] = (() => {
