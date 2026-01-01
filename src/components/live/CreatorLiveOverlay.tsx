@@ -8,10 +8,11 @@ import {
   MessageSquareOff,
   Radio,
   Users,
-  Coins,
+  Wallet,
   PhoneOff,
   Loader2,
   Clock,
+  List,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
+import DonationsHistory from "./DonationsHistory";
 
 interface CreatorLiveOverlayProps {
   live: LiveSession;
@@ -53,6 +55,7 @@ const CreatorLiveOverlay = ({
   isLoading,
 }: CreatorLiveOverlayProps) => {
   const [showEndConfirm, setShowEndConfirm] = useState(false);
+  const [showDonationsHistory, setShowDonationsHistory] = useState(false);
   const [duration, setDuration] = useState(0);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
   const [hideTimeout, setHideTimeout] = useState<NodeJS.Timeout | null>(null);
@@ -149,15 +152,26 @@ const CreatorLiveOverlay = ({
           </div>
 
           {/* Stats row */}
-          <div className="flex items-center justify-center gap-4 mt-4">
+          <div className="flex items-center justify-center gap-3 mt-4">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
               <Users className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">{live.viewerCount}</span>
             </div>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
-              <Coins className="w-4 h-4 text-gold" />
-              <span className="text-sm text-foreground">{live.totalCoinsReceived}</span>
+              <Wallet className="w-4 h-4 text-gold" />
+              <span className="text-sm text-foreground">{koiCredits}</span>
             </div>
+            {/* Donations history button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDonationsHistory(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm hover:bg-gold/30 transition-colors"
+            >
+              <List className="w-4 h-4 text-gold" />
+              <span className="text-sm text-gold">Dons</span>
+            </button>
           </div>
         </div>
 
@@ -269,6 +283,14 @@ const CreatorLiveOverlay = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Donations History Panel */}
+      <DonationsHistory
+        liveId={live.id}
+        creatorId={live.creatorId}
+        isOpen={showDonationsHistory}
+        onClose={() => setShowDonationsHistory(false)}
+      />
     </>
   );
 };
