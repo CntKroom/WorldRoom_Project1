@@ -103,16 +103,17 @@ const CreatorDashboard = () => {
   // Creator level progression
   const creatorProgression = useCreatorLevel(profile?.total_coins_received || 0);
 
-  // Sync live state with step
+  // Sync live state with step - only on mount/initial load
   useEffect(() => {
-    if (currentLive) {
+    if (currentLive && liveStep === "dashboard") {
       if (currentLive.status === "live") {
         setLiveStep("live");
       } else if (currentLive.status === "preparing") {
         setLiveStep("check");
       }
     }
-  }, [currentLive]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentLive?.id]);
 
   // Fetch profile and check creator status
   useEffect(() => {
