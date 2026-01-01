@@ -501,7 +501,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       )}>
         <div 
           ref={messagesContainerRef}
-          className="space-y-2 max-h-72 overflow-y-auto pointer-events-auto scrollbar-styled"
+          className="space-y-2 max-h-72 overflow-y-auto pointer-events-auto hide-scrollbar"
           onScroll={handleMobileScroll}
           onTouchStart={handleMobileScroll}
         >
@@ -532,17 +532,6 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           })}
           <div ref={messagesEndRef} />
         </div>
-
-        {/* New messages indicator */}
-        {hasNewMessages && (
-          <button
-            onClick={() => scrollToBottom(true)}
-            className="mt-2 flex items-center gap-1 px-3 py-1.5 rounded-full bg-crimson/90 text-white text-xs font-medium shadow-lg hover:bg-crimson transition-colors animate-fade-in"
-          >
-            <ChevronDown className="w-3 h-3" />
-            Nouveaux messages
-          </button>
-        )}
       </div>
     </>
   );
