@@ -460,11 +460,19 @@ const CreatorDashboard = () => {
                   variant="outline"
                   className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-crimson/50 hover:bg-crimson/5"
                   onClick={() => {
+                    console.log("Profil public clicked, user:", user);
                     if (user?.id) {
+                      console.log("Navigating to:", `/profile/${user.id}`);
                       navigate(`/profile/${user.id}`);
+                    } else {
+                      console.log("No user id available");
+                      toast({
+                        title: "Erreur",
+                        description: "Impossible d'accéder au profil public",
+                        variant: "destructive",
+                      });
                     }
                   }}
-                  disabled={!user?.id}
                 >
                   <Eye className="w-5 h-5 text-gold" />
                   <span className="text-xs">Profil public</span>
