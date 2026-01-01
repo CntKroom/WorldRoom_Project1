@@ -477,14 +477,14 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         </div>
       )}
 
-      {/* Toggle input button - shown when input is hidden - positioned bottom left for creator */}
+      {/* Toggle input button - shown when input is hidden - positioned at very bottom left for creator */}
       {hideInputBar && !isInputVisible && showInputToggle && (
         <button
           onClick={(e) => {
             e.stopPropagation();
             setIsInputVisible(true);
           }}
-          className="fixed bottom-6 left-4 z-40 lg:hidden pointer-events-auto p-3 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors border border-border/50"
+          className="fixed bottom-4 left-4 z-40 lg:hidden pointer-events-auto p-3 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors border border-border/50"
         >
           <MessageSquare className="w-5 h-5 text-muted-foreground" />
         </button>
