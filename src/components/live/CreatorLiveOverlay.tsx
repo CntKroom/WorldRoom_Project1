@@ -152,10 +152,10 @@ const CreatorLiveOverlay = ({
 
           {/* Stats row */}
           <div className="flex items-center justify-center gap-3 mt-4">
-            {/* Koi Credits received since live start */}
+            {/* Total donations received since live start */}
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/20 backdrop-blur-sm">
               <Fish className="w-4 h-4 text-gold" />
-              <span className="text-sm font-semibold text-gold">{koiCredits}</span>
+              <span className="text-sm font-semibold text-gold">{live.totalCoinsReceived || 0}</span>
             </div>
             {/* Donations history button */}
             <button

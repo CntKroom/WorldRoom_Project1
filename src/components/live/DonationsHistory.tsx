@@ -169,16 +169,6 @@ const DonationsHistory = ({ liveId, creatorId, liveStartedAt, isOpen, onClose }:
           </Button>
         </div>
 
-        {/* Total */}
-        <div className="px-4 py-3 bg-gold/10 border-b border-gold/20">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Total reçu</span>
-            <div className="flex items-center gap-2">
-              <Fish className="w-4 h-4 text-gold" />
-              <span className="font-semibold text-gold">{totalAmount.toLocaleString()}</span>
-            </div>
-          </div>
-        </div>
 
         {/* Donations list */}
         <div className="overflow-y-auto max-h-[50vh] p-4">
