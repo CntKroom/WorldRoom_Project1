@@ -18,6 +18,7 @@ import {
   LogOut,
   Shield,
   History,
+  CalendarPlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,11 +34,13 @@ import RulesModal from "@/components/RulesModal";
 import { CreatorLevelBadge, CreatorProgressCard } from "@/components/creator";
 import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 import { useLive, LiveConfig, LiveStats } from "@/hooks/useLive";
+import { useScheduledLives } from "@/hooks/useScheduledLives";
 import {
   PreLiveSetup,
   TechnicalCheck,
   LiveSummary,
   FullscreenLive,
+  ScheduledLivesManager,
 } from "@/components/live";
 
 interface CreatorProfile {
@@ -54,7 +57,7 @@ interface CreatorStats {
   avgEngagement: number;
 }
 
-type LiveFlowStep = "dashboard" | "setup" | "check" | "live" | "summary";
+type LiveFlowStep = "dashboard" | "setup" | "check" | "live" | "summary" | "schedule";
 
 const CreatorDashboard = () => {
   const navigate = useNavigate();
@@ -79,6 +82,16 @@ const CreatorDashboard = () => {
     endLive,
     cancelLive,
   } = useLive();
+
+  // Scheduled lives hook
+  const {
+    scheduledLives,
+    isLoading: scheduledLoading,
+    scheduleLive,
+    updateScheduledLive,
+    cancelScheduledLive,
+    launchScheduledLive,
+  } = useScheduledLives();
 
   // Stats (mock data for now)
   const [stats] = useState<CreatorStats>({
@@ -136,6 +149,19 @@ const CreatorDashboard = () => {
 
   const handleStartLiveFlow = () => {
     setLiveStep("setup");
+  };
+
+  const handleScheduleFlow = () => {
+    setLiveStep("schedule");
+  };
+
+  const handleLaunchScheduledLive = async (liveId: string): Promise<boolean> => {
+    const success = await launchScheduledLive(liveId);
+    if (success) {
+      // Refresh to get the preparing live and go to check step
+      setLiveStep("check");
+    }
+    return success;
   };
 
   const handleSetupComplete = async (config: LiveConfig) => {
@@ -235,7 +261,11 @@ const CreatorDashboard = () => {
                 size="icon"
                 onClick={() => {
                   if (liveStep !== "dashboard") {
-                    handleCancelLive();
+                    if (liveStep === "schedule") {
+                      setLiveStep("dashboard");
+                    } else {
+                      handleCancelLive();
+                    }
                   } else {
                     navigate("/");
                   }
@@ -252,6 +282,8 @@ const CreatorDashboard = () => {
                     ? "Préparer le live"
                     : liveStep === "summary"
                     ? "Résumé"
+                    : liveStep === "schedule"
+                    ? "Planning"
                     : "Tableau de bord"}
                 </h1>
                 <p className="text-xs sm:text-sm text-muted-foreground">
@@ -261,6 +293,8 @@ const CreatorDashboard = () => {
                     ? "Configurez votre live"
                     : liveStep === "summary"
                     ? "Votre live est terminé"
+                    : liveStep === "schedule"
+                    ? "Gérez vos lives programmés"
                     : "Gérez votre profil et vos lives"}
                 </p>
               </div>
@@ -291,6 +325,19 @@ const CreatorDashboard = () => {
               onStartLive={handleSetupComplete}
               onOpenRules={() => setIsRulesOpen(true)}
               isLoading={liveLoading}
+            />
+          )}
+
+          {/* Schedule Manager Screen */}
+          {liveStep === "schedule" && (
+            <ScheduledLivesManager
+              scheduledLives={scheduledLives}
+              isLoading={scheduledLoading}
+              onSchedule={scheduleLive}
+              onUpdate={updateScheduledLive}
+              onCancel={cancelScheduledLive}
+              onLaunch={handleLaunchScheduledLive}
+              onClose={() => setLiveStep("dashboard")}
             />
           )}
 
