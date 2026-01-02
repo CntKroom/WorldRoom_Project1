@@ -13,6 +13,7 @@ import {
   Play,
   Volume2,
   VolumeX,
+  FlipHorizontal2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,8 @@ import { useMediaDevices } from "@/hooks/useMediaDevices";
 interface TechnicalCheckProps {
   videoEnabled: boolean;
   audioEnabled: boolean;
-  onReady: () => void;
+  mirrorEnabled: boolean;
+  onReady: (mirrorEnabled: boolean) => void;
   onCancel: () => void;
   isLoading: boolean;
 }
@@ -34,10 +36,12 @@ interface MediaDeviceInfo {
 const TechnicalCheck = ({
   videoEnabled,
   audioEnabled,
+  mirrorEnabled: initialMirrorEnabled,
   onReady,
   onCancel,
   isLoading,
 }: TechnicalCheckProps) => {
+  const [mirrorEnabled, setMirrorEnabled] = useState(initialMirrorEnabled);
   const [networkStatus, setNetworkStatus] = useState<"checking" | "good" | "poor">("checking");
   const [streamReady, setStreamReady] = useState(false);
   const [showControls, setShowControls] = useState(true);
@@ -308,7 +312,7 @@ const TechnicalCheck = ({
             "h-full w-full object-cover",
             !cameraOn && "hidden"
           )}
-          style={{ transform: "scaleX(-1)" }}
+          style={{ transform: mirrorEnabled ? "scaleX(-1)" : "none" }}
         />
         
         {/* Camera off placeholder */}
@@ -581,11 +585,39 @@ const TechnicalCheck = ({
                 
               </Button>
             )}
+
+            {/* Mirror toggle */}
+            {videoEnabled && cameraOn && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setMirrorEnabled(!mirrorEnabled)}
+                className={cn(
+                  "w-14 h-14 rounded-full",
+                  mirrorEnabled 
+                    ? "bg-crimson/80 text-white hover:bg-crimson" 
+                    : "bg-white/20 text-white hover:bg-white/30"
+                )}
+                title={mirrorEnabled ? "Désactiver le miroir" : "Activer le miroir"}
+              >
+                <FlipHorizontal2 className="w-6 h-6" />
+              </Button>
+            )}
           </div>
+
+          {/* Mirror label */}
+          {videoEnabled && cameraOn && (
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <FlipHorizontal2 className="w-4 h-4 text-white/70" />
+              <span className="text-white/70 text-sm">
+                Miroir caméra : {mirrorEnabled ? "Activé" : "Désactivé"}
+              </span>
+            </div>
+          )}
 
           {/* Start live button */}
           <Button
-            onClick={onReady}
+            onClick={() => onReady(mirrorEnabled)}
             disabled={!allReady || isLoading}
             className={cn(
               "w-full h-14 rounded-full text-lg font-semibold transition-all",

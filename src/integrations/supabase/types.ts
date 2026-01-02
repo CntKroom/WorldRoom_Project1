@@ -309,6 +309,7 @@ export type Database = {
           ended_at: string | null
           estimated_duration_minutes: number | null
           id: string
+          mirror_enabled: boolean
           mute_by_default: boolean
           peak_viewers: number
           scheduled_at: string | null
@@ -332,6 +333,7 @@ export type Database = {
           ended_at?: string | null
           estimated_duration_minutes?: number | null
           id?: string
+          mirror_enabled?: boolean
           mute_by_default?: boolean
           peak_viewers?: number
           scheduled_at?: string | null
@@ -355,6 +357,7 @@ export type Database = {
           ended_at?: string | null
           estimated_duration_minutes?: number | null
           id?: string
+          mirror_enabled?: boolean
           mute_by_default?: boolean
           peak_viewers?: number
           scheduled_at?: string | null

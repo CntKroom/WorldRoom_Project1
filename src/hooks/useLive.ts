@@ -17,6 +17,7 @@ export interface LiveConfig {
   muteByDefault: boolean;
   videoEnabled: boolean;
   audioEnabled: boolean;
+  mirrorEnabled: boolean;
 }
 
 export interface LiveSession {
@@ -32,6 +33,7 @@ export interface LiveSession {
   muteByDefault: boolean;
   videoEnabled: boolean;
   audioEnabled: boolean;
+  mirrorEnabled: boolean;
   viewerCount: number;
   peakViewers: number;
   totalCoinsReceived: number;
@@ -138,6 +140,7 @@ export const useLive = () => {
           mute_by_default: config.muteByDefault,
           video_enabled: config.videoEnabled,
           audio_enabled: config.audioEnabled,
+          mirror_enabled: config.mirrorEnabled,
           status: "preparing",
         })
         .select()
@@ -382,6 +385,7 @@ function mapLiveData(data: any): LiveSession {
     muteByDefault: data.mute_by_default,
     videoEnabled: data.video_enabled,
     audioEnabled: data.audio_enabled,
+    mirrorEnabled: data.mirror_enabled ?? true,
     viewerCount: data.viewer_count,
     peakViewers: data.peak_viewers,
     totalCoinsReceived: data.total_coins_received,

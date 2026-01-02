@@ -182,7 +182,14 @@ const CreatorDashboard = () => {
     }
   };
 
-  const handleTechnicalCheckReady = async () => {
+  const handleTechnicalCheckReady = async (mirrorEnabled: boolean) => {
+    // Update mirror setting in database before starting
+    if (currentLive) {
+      await supabase
+        .from("lives")
+        .update({ mirror_enabled: mirrorEnabled })
+        .eq("id", currentLive.id);
+    }
     const success = await startLive();
     if (success) {
       setLiveStep("live");
@@ -278,6 +285,7 @@ const CreatorDashboard = () => {
         <TechnicalCheck
           videoEnabled={currentLive.videoEnabled}
           audioEnabled={currentLive.audioEnabled}
+          mirrorEnabled={currentLive.mirrorEnabled}
           onReady={handleTechnicalCheckReady}
           onCancel={handleCancelLive}
           isLoading={liveLoading}
