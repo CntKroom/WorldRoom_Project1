@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router-dom";
 import {
   BecomeCreatorCTA,
+  UserBadges,
   UserIdentity,
   UserKoiCoins,
   UserFavorites,
@@ -143,8 +144,15 @@ const Profile = () => {
 
           <Separator className="mx-6 my-4 bg-border/30" />
 
-          {/* ====== SECTION 2: Progression ====== */}
+          {/* ====== SECTION 2: Badges ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "100ms" }}>
+            <UserBadges />
+          </section>
+
+          <Separator className="mx-6 my-4 bg-border/30" />
+
+          {/* ====== SECTION 3: Progression ====== */}
+          <section className="animate-fade-in-up" style={{ animationDelay: "150ms" }}>
             <UserProgression totalXp={totalXp} />
           </section>
 
