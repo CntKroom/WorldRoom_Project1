@@ -63,49 +63,42 @@ const Index = () => {
     return mockLives;
   }, [activeLives]);
 
-  // Handle transition after end-of-live overlay
+  // Track if user manually navigated (to clear overlay only on manual navigation)
+  const userNavigatedRef = useRef(false);
+
+  // Handle transition after end-of-live message countdown
   const handleEndOfLiveTransition = useCallback(() => {
     setEndedLiveInfo(null);
     
-    // Move to next live if available
-    if (displayLives.length > 1) {
-      const isDesktop = window.innerWidth >= 1024;
-      
-      // If current index is beyond available lives, go to first
-      if (currentLiveIndex >= displayLives.length) {
+    // If there are other real lives, move to the next one
+    // The activeLives list has already been updated (ended live removed)
+    // So we just need to ensure we're on a valid index
+    if (activeLives.length > 0) {
+      // Stay on the same index if valid, otherwise go to 0
+      if (currentLiveIndex >= activeLives.length) {
         setCurrentLiveIndex(0);
-        if (!isDesktop && containerRef.current) {
-          containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      } else if (currentLiveIndex < displayLives.length - 1) {
-        // Go to next live
-        if (isDesktop) {
-          setCurrentLiveIndex(currentLiveIndex + 1);
-        } else if (containerRef.current) {
-          containerRef.current.scrollTo({
-            top: (currentLiveIndex + 1) * window.innerHeight,
-            behavior: "smooth"
-          });
-        }
-      } else {
-        // Already at last live, go to first
-        setCurrentLiveIndex(0);
+        const isDesktop = window.innerWidth >= 1024;
         if (!isDesktop && containerRef.current) {
           containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
         }
       }
     }
-  }, [currentLiveIndex, displayLives.length]);
+    // If no more active lives, displayLives will fall back to mockLives
+  }, [currentLiveIndex, activeLives.length]);
 
-  // Track if user manually navigated (to clear overlay only on manual navigation)
-  const userNavigatedRef = useRef(false);
-  
   // Clear end-of-live message only if user manually navigates (via arrows or swipe)
+  // We track the previous index to detect manual navigation vs automatic changes
+  const prevIndexRef = useRef(currentLiveIndex);
   useEffect(() => {
-    if (endedLiveInfo && userNavigatedRef.current) {
-      setEndedLiveInfo(null);
-      userNavigatedRef.current = false;
+    // Only clear if index changed AND user manually navigated
+    if (endedLiveInfo && prevIndexRef.current !== currentLiveIndex) {
+      // Check if this was a user-initiated navigation
+      if (userNavigatedRef.current) {
+        setEndedLiveInfo(null);
+        userNavigatedRef.current = false;
+      }
     }
+    prevIndexRef.current = currentLiveIndex;
   }, [currentLiveIndex, endedLiveInfo]);
 
   const handleAgeConfirm = () => {
@@ -119,20 +112,22 @@ const Index = () => {
     const container = containerRef.current;
     if (!container) return;
 
+    let lastIndex = currentLiveIndex;
     const handleScroll = () => {
       const scrollPosition = container.scrollTop;
       const itemHeight = window.innerHeight;
       const newIndex = Math.round(scrollPosition / itemHeight);
-      if (newIndex !== currentLiveIndex) {
+      if (newIndex !== lastIndex) {
         // User swiped manually - mark as user navigation
         userNavigatedRef.current = true;
+        lastIndex = newIndex;
         setCurrentLiveIndex(newIndex);
       }
     };
 
     container.addEventListener("scroll", handleScroll);
     return () => container.removeEventListener("scroll", handleScroll);
-  }, [currentLiveIndex]);
+  }, []); // Remove currentLiveIndex dependency to avoid re-creating listener
 
   // Navigation functions for desktop arrows
   const goToPreviousLive = useCallback(() => {
