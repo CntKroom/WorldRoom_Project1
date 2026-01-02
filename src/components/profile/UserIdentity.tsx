@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Camera, Loader2, Check, X, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,6 +19,7 @@ import { toast } from "@/hooks/use-toast";
 interface UserIdentityProps {
   pseudo: string;
   avatar: string;
+  bio?: string | null;
   isEditing: boolean;
   userId?: string;
   lastProfileEditAt?: string | null;
@@ -26,7 +28,8 @@ interface UserIdentityProps {
 
 const UserIdentity = ({ 
   pseudo, 
-  avatar, 
+  avatar,
+  bio,
   isEditing, 
   userId,
   lastProfileEditAt,
@@ -37,6 +40,9 @@ const UserIdentity = ({
   const [newUsername, setNewUsername] = useState(pseudo);
   const [isSavingUsername, setIsSavingUsername] = useState(false);
   const [showWarningDialog, setShowWarningDialog] = useState(false);
+  const [isEditingBio, setIsEditingBio] = useState(false);
+  const [newBio, setNewBio] = useState(bio || "");
+  const [isSavingBio, setIsSavingBio] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Check if 30 days have passed since last edit
@@ -214,6 +220,59 @@ const UserIdentity = ({
     setIsEditingUsername(false);
   };
 
+  const handleBioEditClick = () => {
+    if (!isEditing || !userId) return;
+    setNewBio(bio || "");
+    setIsEditingBio(true);
+  };
+
+  const handleSaveBio = async () => {
+    if (!userId) return;
+
+    // Validate bio length
+    if (newBio.trim().length > 150) {
+      toast({
+        title: "Description trop longue",
+        description: "La description doit contenir au maximum 150 caractères.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSavingBio(true);
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ bio: newBio.trim() || null })
+        .eq('id', userId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Description mise à jour",
+        description: "Votre description a été modifiée.",
+      });
+
+      setIsEditingBio(false);
+      onProfileUpdate?.();
+    } catch (error) {
+      console.error('Error updating bio:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de mettre à jour la description.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSavingBio(false);
+    }
+  };
+
+  const handleCancelBio = () => {
+    setNewBio(bio || "");
+    setIsEditingBio(false);
+  };
+
   return (
     <div className="px-6 pt-4 pb-6">
       <div className="flex flex-col items-center text-center">
@@ -296,6 +355,63 @@ const UserIdentity = ({
                 className="w-7 h-7 bg-primary rounded-full flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors"
               >
                 <Pencil className="w-3.5 h-3.5 text-primary-foreground" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Bio / Description */}
+        {isEditingBio ? (
+          <div className="w-full max-w-xs flex flex-col gap-2">
+            <Textarea
+              value={newBio}
+              onChange={(e) => setNewBio(e.target.value)}
+              placeholder="Une petite description de vous..."
+              className="text-center text-sm min-h-[60px] resize-none"
+              maxLength={150}
+              autoFocus
+            />
+            <div className="flex items-center justify-center gap-2">
+              <span className="text-xs text-muted-foreground">
+                {newBio.length}/150
+              </span>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={handleSaveBio}
+                disabled={isSavingBio}
+                className="h-8 w-8 text-green-500 hover:text-green-600 hover:bg-green-500/10"
+              >
+                {isSavingBio ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Check className="w-4 h-4" />
+                )}
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={handleCancelBio}
+                disabled={isSavingBio}
+                className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            {bio ? (
+              <p className="text-sm text-muted-foreground max-w-xs">{bio}</p>
+            ) : isEditing ? (
+              <p className="text-sm text-muted-foreground/50 italic">Ajouter une description...</p>
+            ) : null}
+            {isEditing && (
+              <button
+                onClick={handleBioEditClick}
+                className="w-6 h-6 bg-primary/80 rounded-full flex items-center justify-center shadow hover:bg-primary transition-colors"
+              >
+                <Pencil className="w-3 h-3 text-primary-foreground" />
               </button>
             )}
           </div>
