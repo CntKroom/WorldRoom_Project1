@@ -12,6 +12,7 @@ import {
   PhoneOff,
   Loader2,
   List,
+  Settings2,
   MessageSquare as MessageSquareIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import DonationsHistory from "./DonationsHistory";
+import EditLiveModal from "./EditLiveModal";
 
 interface CreatorLiveOverlayProps {
   live: LiveSession;
@@ -37,10 +39,12 @@ interface CreatorLiveOverlayProps {
   onToggleMute: () => void;
   onToggleAudioReturn: () => void;
   onToggleChat: () => void;
+  onUpdateLive: (title: string, tags: string[]) => Promise<boolean>;
   isMuted: boolean;
   isAudioReturnMuted: boolean;
   isChatEnabled: boolean;
   isLoading: boolean;
+  isUpdating: boolean;
 }
 
 const CreatorLiveOverlay = ({
@@ -50,12 +54,15 @@ const CreatorLiveOverlay = ({
   onToggleMute,
   onToggleAudioReturn,
   onToggleChat,
+  onUpdateLive,
   isMuted,
   isAudioReturnMuted,
   isChatEnabled,
   isLoading,
+  isUpdating,
 }: CreatorLiveOverlayProps) => {
   const [showEndConfirm, setShowEndConfirm] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   const [showDonationsHistory, setShowDonationsHistory] = useState(false);
   const [duration, setDuration] = useState(0);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
@@ -221,8 +228,21 @@ const CreatorLiveOverlay = ({
             </div>
           </div>
 
-          {/* Comment button - under the timer */}
-          <div className="flex justify-end mt-2">
+          {/* Edit & Comment buttons - under the timer */}
+          <div className="flex justify-end gap-2 mt-2">
+            {/* Edit Live button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowEditModal(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <Settings2 className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Modifier</span>
+            </button>
+            
+            {/* Comment button */}
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -310,6 +330,16 @@ const CreatorLiveOverlay = ({
         liveStartedAt={live.startedAt}
         isOpen={showDonationsHistory}
         onClose={() => setShowDonationsHistory(false)}
+      />
+
+      {/* Edit Live Modal */}
+      <EditLiveModal
+        isOpen={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        currentTitle={live.title}
+        currentTags={live.tags}
+        onSave={onUpdateLive}
+        isLoading={isUpdating}
       />
     </>
   );
