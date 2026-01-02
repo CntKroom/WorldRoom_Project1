@@ -138,7 +138,11 @@ const CreatorDashboard = () => {
         .maybeSingle();
 
       if (data) {
-        // Redirect if not a creator
+        // SECURITY NOTE: This is_creator check is for UX only (redirect non-creators).
+        // Actual security is enforced server-side via RLS policies and database functions:
+        // - RLS on 'lives' table requires is_creator=true for INSERT
+        // - Functions start_live/end_live verify auth.uid() = creator_id
+        // Client-side checks can be bypassed but RLS protects all operations.
         if (!data.is_creator) {
           navigate("/profile");
           return;
