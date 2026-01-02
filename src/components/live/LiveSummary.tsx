@@ -19,7 +19,10 @@ import {
   Tablet,
   Monitor,
   Lightbulb,
-  Gift
+  Gift,
+  Award,
+  Gem,
+  Crown
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +32,7 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { LiveSummaryData, TopDonor } from "@/hooks/useLiveSummary";
+import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 
 interface LiveSummaryProps {
   summary: LiveSummaryData;
@@ -148,6 +152,133 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
       {subValue && <p className="text-[10px] text-muted-foreground mt-0.5">{subValue}</p>}
     </div>
   );
+
+  // Get tier icon
+  const getTierIcon = (tier: string) => {
+    switch (tier) {
+      case 'bronze': return Award;
+      case 'silver': return Award;
+      case 'gold': return Crown;
+      case 'diamond': return Gem;
+      default: return Award;
+    }
+  };
+
+  // Creator Rank Section Component
+  const CreatorRankSection = ({ 
+    summary, 
+    expandedSections, 
+    SectionHeader, 
+    StatCard 
+  }: { 
+    summary: LiveSummaryData;
+    expandedSections: Record<string, boolean>;
+    SectionHeader: any;
+    StatCard: any;
+  }) => {
+    // Calculate progression based on total coins received after this live
+    const totalCoinsAfter = summary.totalCoinsReceived;
+    const coinsFromThisLive = summary.totalCreditsEarned;
+    const totalCoinsBefore = totalCoinsAfter - coinsFromThisLive;
+    
+    const progressionAfter = useCreatorLevel(totalCoinsAfter);
+    const progressionBefore = useCreatorLevel(totalCoinsBefore);
+    
+    const tierChanged = progressionBefore.currentTier.tier !== progressionAfter.currentTier.tier;
+    const TierIcon = getTierIcon(progressionAfter.currentTier.tier);
+
+    return (
+      <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+        <CardContent className="p-4">
+          <SectionHeader title="Impact sur le profil" icon={Star} section="progression" color="text-gold" />
+          
+          {expandedSections.progression && (
+            <div className="mt-4 space-y-4">
+              {/* Tier Change Notification */}
+              {tierChanged && (
+                <div className={cn(
+                  "p-3 rounded-lg border",
+                  progressionAfter.currentTier.bgColor,
+                  progressionAfter.currentTier.borderColor
+                )}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Trophy className={cn("w-5 h-5", progressionAfter.currentTier.color)} />
+                    <span className={cn("font-medium", progressionAfter.currentTier.color)}>
+                      Nouveau rang atteint !
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {progressionBefore.currentTier.nameFr} → {progressionAfter.currentTier.nameFr}
+                  </p>
+                </div>
+              )}
+
+              {/* Current Tier Display */}
+              <div className="flex items-center justify-center gap-3 p-4 rounded-lg bg-background/30 border border-border/30">
+                <div className={cn(
+                  "w-12 h-12 rounded-full flex items-center justify-center",
+                  progressionAfter.currentTier.bgColor,
+                  progressionAfter.currentTier.borderColor,
+                  "border-2"
+                )}>
+                  <TierIcon className={cn("w-6 h-6", progressionAfter.currentTier.color, progressionAfter.currentTier.textGlow)} />
+                </div>
+                <div>
+                  <p className={cn("text-lg font-semibold", progressionAfter.currentTier.color, progressionAfter.currentTier.textGlow)}>
+                    {progressionAfter.currentTier.nameFr}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Rang créateur</p>
+                </div>
+              </div>
+
+              {/* Progress to Next Tier */}
+              {!progressionAfter.isMaxTier && progressionAfter.nextTier && (
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      Vers {progressionAfter.nextTier.nameFr}
+                    </span>
+                    <span className={cn("font-medium", progressionAfter.currentTier.color)}>
+                      {Math.round(progressionAfter.progressToNext)}%
+                    </span>
+                  </div>
+                  <Progress 
+                    value={progressionAfter.progressToNext} 
+                    className="h-2"
+                  />
+                  <p className="text-xs text-muted-foreground text-right">
+                    {progressionAfter.coinsToNextTier.toLocaleString()} Koi Coins restants
+                  </p>
+                </div>
+              )}
+
+              {progressionAfter.isMaxTier && (
+                <div className="text-center p-3 rounded-lg bg-cyan-300/10 border border-cyan-300/20">
+                  <Gem className="w-6 h-6 mx-auto mb-2 text-cyan-300" />
+                  <p className="text-sm text-cyan-300 font-medium">Rang maximum atteint !</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <StatCard 
+                  label="Nouveaux abonnés" 
+                  value={summary.newFollowers} 
+                  icon={Heart}
+                  color="text-crimson"
+                />
+                <StatCard 
+                  label="Koi Coins reçus" 
+                  value={`+${coinsFromThisLive.toLocaleString()}`} 
+                  icon={Fish}
+                  color="text-gold"
+                />
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-background py-4 px-4 sm:px-6 overflow-y-auto">
@@ -360,57 +491,12 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
         </Card>
 
         {/* Progression Section */}
-        <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-          <CardContent className="p-4">
-            <SectionHeader title="Impact sur le profil" icon={Star} section="progression" color="text-gold" />
-            
-            {expandedSections.progression && (
-              <div className="mt-4 space-y-4">
-                {/* Level Progress */}
-                {summary.levelBefore !== summary.levelAfter && (
-                  <div className="p-3 rounded-lg bg-gold/10 border border-gold/20">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Trophy className="w-5 h-5 text-gold" />
-                      <span className="font-medium text-gold">Niveau supérieur atteint !</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Niveau {summary.levelBefore} → Niveau {summary.levelAfter}
-                    </p>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">XP gagnée</span>
-                    <span className="text-gold font-medium">+{summary.xpAfter - summary.xpBefore} XP</span>
-                  </div>
-                  <Progress 
-                    value={((summary.xpAfter % 1000) / 1000) * 100} 
-                    className="h-2"
-                  />
-                  <p className="text-xs text-muted-foreground text-right">
-                    {summary.xpAfter % 1000} / 1000 XP vers le niveau {summary.levelAfter + 1}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <StatCard 
-                    label="Nouveaux abonnés" 
-                    value={summary.newFollowers} 
-                    icon={Heart}
-                    color="text-crimson"
-                  />
-                  <StatCard 
-                    label="XP Total" 
-                    value={summary.xpAfter.toLocaleString()} 
-                    icon={Star}
-                    color="text-gold"
-                  />
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <CreatorRankSection 
+          summary={summary}
+          expandedSections={expandedSections}
+          SectionHeader={SectionHeader}
+          StatCard={StatCard}
+        />
 
         {/* Insights Section */}
         <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
