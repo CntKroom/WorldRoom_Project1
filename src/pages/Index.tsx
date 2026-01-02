@@ -65,38 +65,35 @@ const Index = () => {
 
   // Track if user manually navigated (to clear overlay only on manual navigation)
   const userNavigatedRef = useRef(false);
+  const isTouchingRef = useRef(false);
+  const lastScrollIndexRef = useRef(0);
+
+  // Keep scroll index ref in sync with state (prevents stale closure issues)
+  useEffect(() => {
+    lastScrollIndexRef.current = currentLiveIndex;
+  }, [currentLiveIndex]);
 
   // Handle transition after end-of-live message countdown
   const handleEndOfLiveTransition = useCallback(() => {
     setEndedLiveInfo(null);
-    
-    // If there are other real lives, move to the next one
-    // The activeLives list has already been updated (ended live removed)
-    // So we just need to ensure we're on a valid index
-    if (activeLives.length > 0) {
-      // Stay on the same index if valid, otherwise go to 0
-      if (currentLiveIndex >= activeLives.length) {
-        setCurrentLiveIndex(0);
-        const isDesktop = window.innerWidth >= 1024;
-        if (!isDesktop && containerRef.current) {
-          containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
-        }
+
+    // Ensure we remain on a valid index after the ended live is removed from activeLives
+    if (activeLives.length > 0 && currentLiveIndex >= activeLives.length) {
+      setCurrentLiveIndex(0);
+      const isDesktop = window.innerWidth >= 1024;
+      if (!isDesktop && containerRef.current) {
+        containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
     // If no more active lives, displayLives will fall back to mockLives
   }, [currentLiveIndex, activeLives.length]);
 
   // Clear end-of-live message only if user manually navigates (via arrows or swipe)
-  // We track the previous index to detect manual navigation vs automatic changes
   const prevIndexRef = useRef(currentLiveIndex);
   useEffect(() => {
-    // Only clear if index changed AND user manually navigated
-    if (endedLiveInfo && prevIndexRef.current !== currentLiveIndex) {
-      // Check if this was a user-initiated navigation
-      if (userNavigatedRef.current) {
-        setEndedLiveInfo(null);
-        userNavigatedRef.current = false;
-      }
+    if (endedLiveInfo && prevIndexRef.current !== currentLiveIndex && userNavigatedRef.current) {
+      setEndedLiveInfo(null);
+      userNavigatedRef.current = false;
     }
     prevIndexRef.current = currentLiveIndex;
   }, [currentLiveIndex, endedLiveInfo]);
@@ -112,31 +109,52 @@ const Index = () => {
     const container = containerRef.current;
     if (!container) return;
 
-    let lastIndex = currentLiveIndex;
+    const handleTouchStart = () => {
+      isTouchingRef.current = true;
+    };
+    const handleTouchEnd = () => {
+      isTouchingRef.current = false;
+    };
+
     const handleScroll = () => {
       const scrollPosition = container.scrollTop;
       const itemHeight = window.innerHeight;
       const newIndex = Math.round(scrollPosition / itemHeight);
-      if (newIndex !== lastIndex) {
-        // User swiped manually - mark as user navigation
-        userNavigatedRef.current = true;
-        lastIndex = newIndex;
+
+      if (newIndex !== lastScrollIndexRef.current) {
+        // Treat as user navigation ONLY if we are actively touching (prevents layout/auto scroll
+        // from dismissing the end-of-live message on mobile/tablet).
+        if (isTouchingRef.current) {
+          userNavigatedRef.current = true;
+          setEndedLiveInfo(null);
+        }
+
+        lastScrollIndexRef.current = newIndex;
         setCurrentLiveIndex(newIndex);
       }
     };
 
-    container.addEventListener("scroll", handleScroll);
-    return () => container.removeEventListener("scroll", handleScroll);
-  }, []); // Remove currentLiveIndex dependency to avoid re-creating listener
+    container.addEventListener("touchstart", handleTouchStart, { passive: true });
+    container.addEventListener("touchend", handleTouchEnd, { passive: true });
+    container.addEventListener("touchcancel", handleTouchEnd, { passive: true });
+    container.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      container.removeEventListener("touchstart", handleTouchStart);
+      container.removeEventListener("touchend", handleTouchEnd);
+      container.removeEventListener("touchcancel", handleTouchEnd);
+      container.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   // Navigation functions for desktop arrows
   const goToPreviousLive = useCallback(() => {
     if (currentLiveIndex <= 0) return;
-    
+
     // Mark as user navigation to clear end-of-live message
     userNavigatedRef.current = true;
     setEndedLiveInfo(null);
-    
+
     // On desktop, just change the index (lives are shown/hidden based on index)
     // On mobile, scroll to the previous live
     const isDesktop = window.innerWidth >= 1024;
@@ -147,18 +165,18 @@ const Index = () => {
       if (!container) return;
       container.scrollTo({
         top: (currentLiveIndex - 1) * window.innerHeight,
-        behavior: "smooth"
+        behavior: "smooth",
       });
     }
   }, [currentLiveIndex]);
 
   const goToNextLive = useCallback(() => {
     if (currentLiveIndex >= displayLives.length - 1) return;
-    
+
     // Mark as user navigation to clear end-of-live message
     userNavigatedRef.current = true;
     setEndedLiveInfo(null);
-    
+
     // On desktop, just change the index (lives are shown/hidden based on index)
     // On mobile, scroll to the next live
     const isDesktop = window.innerWidth >= 1024;
@@ -169,7 +187,7 @@ const Index = () => {
       if (!container) return;
       container.scrollTo({
         top: (currentLiveIndex + 1) * window.innerHeight,
-        behavior: "smooth"
+        behavior: "smooth",
       });
     }
   }, [currentLiveIndex, displayLives.length]);
@@ -252,12 +270,12 @@ const Index = () => {
           onClick={goToPreviousLive}
           disabled={!canGoPrevious}
           className={cn(
-            "hidden lg:flex absolute left-[calc(50%-28vh-4rem)] top-1/2 -translate-y-1/2 z-20",
+            "hidden lg:flex absolute left-[calc(50%-28vh-4rem)] top-1/2 -translate-y-1/2 z-[60]",
             "w-12 h-12 items-center justify-center rounded-full",
             "bg-background/60 backdrop-blur-sm border border-border/30",
             "transition-all duration-300",
-            canGoPrevious 
-              ? "hover:bg-background/80 hover:border-border/60 hover:scale-110 cursor-pointer" 
+            canGoPrevious
+              ? "hover:bg-background/80 hover:border-border/60 hover:scale-110 cursor-pointer"
               : "opacity-30 cursor-not-allowed"
           )}
           aria-label="Live précédent"
@@ -269,12 +287,12 @@ const Index = () => {
           onClick={goToNextLive}
           disabled={!canGoNext}
           className={cn(
-            "hidden lg:flex absolute right-[calc(50%-28vh-4rem)] top-1/2 -translate-y-1/2 z-20",
+            "hidden lg:flex absolute right-[calc(50%-28vh-4rem)] top-1/2 -translate-y-1/2 z-[60]",
             "w-12 h-12 items-center justify-center rounded-full",
             "bg-background/60 backdrop-blur-sm border border-border/30",
             "transition-all duration-300",
-            canGoNext 
-              ? "hover:bg-background/80 hover:border-border/60 hover:scale-110 cursor-pointer" 
+            canGoNext
+              ? "hover:bg-background/80 hover:border-border/60 hover:scale-110 cursor-pointer"
               : "opacity-30 cursor-not-allowed"
           )}
           aria-label="Live suivant"
