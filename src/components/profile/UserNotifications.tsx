@@ -1,4 +1,4 @@
-import { Bell, Radio, Calendar, Coins, Smartphone, MessageSquare, Loader2 } from "lucide-react";
+import { Bell, Radio, Calendar, Smartphone, MessageSquare, Loader2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -149,23 +149,6 @@ const UserNotifications = () => {
             />
           </div>
 
-          {/* Koi Coins */}
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-gold/10 flex items-center justify-center">
-                <Coins className="w-4 h-4 text-gold" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-foreground">Koi Coins</p>
-                <p className="text-xs text-muted-foreground">Achats et confirmations</p>
-              </div>
-            </div>
-            <Switch
-              checked={settings.koi_coins_purchase}
-              onCheckedChange={(checked) => updateSetting("koi_coins_purchase", checked)}
-              disabled={isSaving}
-            />
-          </div>
         </div>
 
         {/* Canaux de notification */}

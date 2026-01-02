@@ -230,10 +230,10 @@ const UserIdentity = ({
     if (!userId) return;
 
     // Validate bio length
-    if (newBio.trim().length > 150) {
+    if (newBio.trim().length > 100) {
       toast({
         title: "Description trop longue",
-        description: "La description doit contenir au maximum 150 caractères.",
+        description: "La description doit contenir au maximum 100 caractères.",
         variant: "destructive",
       });
       return;
@@ -368,12 +368,12 @@ const UserIdentity = ({
               onChange={(e) => setNewBio(e.target.value)}
               placeholder="Une petite description de vous..."
               className="text-center text-sm min-h-[60px] resize-none"
-              maxLength={150}
+              maxLength={100}
               autoFocus
             />
             <div className="flex items-center justify-center gap-2">
               <span className="text-xs text-muted-foreground">
-                {newBio.length}/150
+                {newBio.length}/100
               </span>
               <Button
                 size="icon"
