@@ -163,27 +163,33 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     const fetchMessages = async () => {
       const { data } = await supabase
         .from("live_messages")
-        .select(`
-          id,
-          message,
-          created_at,
-          user_id,
-          profiles:user_id (username, avatar_url, total_xp)
-        `)
+        .select("id, message, created_at, user_id")
         .eq("live_id", liveId)
         .order("created_at", { ascending: true })
         .limit(50);
 
       if (data && data.length > 0) {
-        const formattedMessages: ChatMessage[] = data.map((msg) => ({
-          id: msg.id,
-          userId: msg.user_id,
-          username: (msg.profiles as any)?.username || "Anonyme",
-          avatarUrl: (msg.profiles as any)?.avatar_url,
-          message: msg.message,
-          timestamp: new Date(msg.created_at).getTime(),
-          totalXp: (msg.profiles as any)?.total_xp || 0,
-        }));
+        // Fetch profiles separately for each unique user
+        const userIds = [...new Set(data.map(msg => msg.user_id))];
+        const { data: profiles } = await supabase
+          .from("profiles")
+          .select("id, username, avatar_url, total_xp")
+          .in("id", userIds);
+
+        const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
+
+        const formattedMessages: ChatMessage[] = data.map((msg) => {
+          const profile = profileMap.get(msg.user_id);
+          return {
+            id: msg.id,
+            userId: msg.user_id,
+            username: profile?.username || "Anonyme",
+            avatarUrl: profile?.avatar_url || null,
+            message: msg.message,
+            timestamp: new Date(msg.created_at).getTime(),
+            totalXp: profile?.total_xp || 0,
+          };
+        });
         setMessages(formattedMessages);
       }
     };

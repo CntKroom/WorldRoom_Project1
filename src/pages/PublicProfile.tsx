@@ -123,7 +123,13 @@ const PublicProfile = () => {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate(-1)}
+            onClick={() => {
+              if (window.history.length > 1) {
+                navigate(-1);
+              } else {
+                navigate("/");
+              }
+            }}
             className="text-foreground/80 hover:text-foreground"
           >
             <ArrowLeft className="w-5 h-5" />
