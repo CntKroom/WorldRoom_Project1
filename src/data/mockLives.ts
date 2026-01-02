@@ -82,3 +82,56 @@ export const mockLives: Live[] = [
   },
 ];
 
+// Activités
+export const activityTags = [
+  { id: "discussion", label: "Discussion", icon: "💬" },
+  { id: "cuisine", label: "Cuisine", icon: "🍳" },
+  { id: "menage", label: "Ménage", icon: "🧹" },
+  { id: "promenade", label: "Promenade", icon: "🚶" },
+  { id: "bricolage", label: "Bricolage", icon: "🔧" },
+  { id: "rangement", label: "Rangement", icon: "📦" },
+  { id: "jeux", label: "Jeux", icon: "🎮" },
+  { id: "sport", label: "Sport", icon: "💪" },
+  { id: "diy", label: "DIY", icon: "✂️" },
+  { id: "quotidien", label: "Quotidien", icon: "☀️" },
+  { id: "murmure", label: "Murmure", icon: "🤫" },
+  { id: "flirt", label: "Flirt", icon: "💋" },
+  { id: "etudes", label: "Etudes", icon: "📚" },
+  { id: "travail", label: "Travail", icon: "💼" },
+  { id: "danse", label: "Danse", icon: "💃" },
+  { id: "musique", label: "Musique", icon: "🎵" },
+  { id: "soins", label: "Soins", icon: "💅" },
+  { id: "seprepare", label: "SePrépare", icon: "💄" },
+  { id: "routine", label: "Routine", icon: "🔄" },
+  { id: "reveil", label: "Réveil", icon: "⏰" },
+  { id: "detente", label: "Détente", icon: "🧘" },
+  { id: "coucher", label: "Coucher", icon: "🌙" },
+];
+
+// Style
+export const styleTags = [
+  { id: "chic", label: "Chic", icon: "👗" },
+  { id: "casual", label: "Casual", icon: "👕" },
+  { id: "streetwear", label: "Streetwear", icon: "🧢" },
+  { id: "fashion", label: "Fashion", icon: "✨" },
+  { id: "retro", label: "Rétro", icon: "🕰️" },
+  { id: "cosplay", label: "Cosplay", icon: "🎭" },
+  { id: "talons", label: "Talons", icon: "👠" },
+  { id: "sneakers", label: "Sneakers", icon: "👟" },
+  { id: "pieds", label: "Pieds", icon: "🦶" },
+  { id: "collant", label: "Collant", icon: "🩱" },
+  { id: "decollete", label: "Décolleté", icon: "👙" },
+  { id: "moulant", label: "Moulant", icon: "🎀" },
+  { id: "oversized", label: "Oversized", icon: "🧥" },
+  { id: "transparent", label: "Transparent", icon: "🫧" },
+  { id: "accessoires", label: "Accessoires", icon: "💍" },
+];
+
+// Mood
+export const moodTags = [
+  { id: "timide", label: "Timide", icon: "🙈" },
+  { id: "malice", label: "Malice", icon: "😈" },
+];
+
+// Combined for backward compatibility
+export const ambianceTags = [...activityTags, ...styleTags, ...moodTags];

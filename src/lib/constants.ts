@@ -80,4 +80,5 @@ export const AMBIANCE_TAGS = [
 ] as const;
 
 // ============ User Progression ============
+export const XP_PER_COIN_SPENT = 5;
 export const MAX_USER_LEVEL = 100;
