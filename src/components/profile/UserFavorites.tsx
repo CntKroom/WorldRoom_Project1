@@ -50,18 +50,10 @@ const UserFavorites = () => {
 
   return (
     <section className="px-6 mb-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-4">
         <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
           Mes Favoris
         </h3>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate("/search")}
-          className="text-xs text-primary hover:text-primary/80"
-        >
-          Voir tout
-        </Button>
       </div>
 
       <div className="bg-card/30 backdrop-blur-sm border border-border/30 rounded-2xl p-4">
