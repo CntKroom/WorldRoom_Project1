@@ -28,13 +28,13 @@ const UserFavorites = () => {
     }
 
     const fetchFavorites = async () => {
-      // Use raw query since types may not be updated yet
+      // Use public_profiles view to avoid RLS issues with profiles table
       const { data, error } = await supabase
-        .from("user_favorites" as any)
+        .from("user_favorites")
         .select(`
           id,
           creator_id,
-          creator:profiles!user_favorites_creator_id_fkey(id, username, avatar_url)
+          creator:public_profiles!user_favorites_creator_id_fkey(id, username, avatar_url)
         `)
         .eq("user_id", user.id)
         .limit(6);
