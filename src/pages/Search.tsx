@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
 import { Search as SearchIcon, X, Radio } from "lucide-react";
-import { ambianceTags } from "@/data/mockLives";
+import { AMBIANCE_TAGS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
@@ -169,7 +169,7 @@ const Search = () => {
         <section className="px-4 py-4">
           <h2 className="font-serif text-lg mb-3 text-foreground/80">Ambiances</h2>
           <CollapsibleTags
-            tags={ambianceTags}
+            tags={AMBIANCE_TAGS.map((tag) => ({ id: tag.toLowerCase(), label: tag }))}
             selectedTags={selectedTags}
             onTagToggle={handleTagToggle}
             initialVisibleCount={8}
