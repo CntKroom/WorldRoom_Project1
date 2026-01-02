@@ -234,6 +234,24 @@ const LiveSummary = ({ summary, onClose, creatorTotalCoins }: LiveSummaryProps) 
                 </div>
               </div>
 
+              {/* Progress Gained This Live */}
+              {(() => {
+                const progressGained = progressionAfter.progressToNext - progressionBefore.progressToNext;
+                // If tier changed, calculate differently
+                const actualProgressGained = tierChanged 
+                  ? (100 - progressionBefore.progressToNext) + progressionAfter.progressToNext
+                  : progressGained;
+                
+                return actualProgressGained > 0 && (
+                  <div className="flex items-center justify-center gap-2 p-2 rounded-lg bg-green-500/10 border border-green-500/20">
+                    <TrendingUp className="w-4 h-4 text-green-500" />
+                    <span className="text-sm font-medium text-green-500">
+                      +{actualProgressGained.toFixed(1)}% ce live
+                    </span>
+                  </div>
+                );
+              })()}
+
               {/* Progress to Next Tier */}
               {!progressionAfter.isMaxTier && progressionAfter.nextTier && (
                 <div className="space-y-2">
