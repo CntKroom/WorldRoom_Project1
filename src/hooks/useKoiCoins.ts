@@ -10,9 +10,13 @@ interface TransactionResult {
   error?: string;
 }
 
+// Minimum delay between coin transactions (ms) to prevent spam
+const TRANSACTION_COOLDOWN_MS = 500;
+
 export const useKoiCoins = () => {
   const { user } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [lastTransactionTime, setLastTransactionTime] = useState(0);
 
   /**
    * Add coins to user balance (for purchases)
@@ -82,7 +86,14 @@ export const useKoiCoins = () => {
       return { success: false, error: "Le montant doit être positif" };
     }
 
+    // Rate limiting: prevent rapid-fire transactions
+    const now = Date.now();
+    if (now - lastTransactionTime < TRANSACTION_COOLDOWN_MS) {
+      return { success: false, error: "Veuillez patienter avant d'envoyer un autre don" };
+    }
+
     setIsProcessing(true);
+    setLastTransactionTime(now);
 
     try {
       const { data, error } = await supabase.rpc("spend_koi_coins", {
@@ -119,7 +130,7 @@ export const useKoiCoins = () => {
     } finally {
       setIsProcessing(false);
     }
-  }, [user]);
+  }, [user, lastTransactionTime]);
 
   return {
     addCoins,
