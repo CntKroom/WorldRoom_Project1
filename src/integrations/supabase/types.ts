@@ -617,10 +617,6 @@ export type Database = {
           viewers: number
         }[]
       }
-      get_public_profile_columns: {
-        Args: { profile_row: Database["public"]["Tables"]["profiles"]["Row"] }
-        Returns: boolean
-      }
       has_active_live: { Args: { p_creator_id: string }; Returns: boolean }
       spend_koi_coins: {
         Args: {

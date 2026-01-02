@@ -23,7 +23,7 @@ interface ProfileData {
   is_creator: boolean;
   creator_bio: string | null;
   creator_tags: string[] | null;
-  total_coins_received?: number;
+  total_coins_received?: number; // Only available for owners
   cover_photo_url?: string | null;
   creator_description?: string | null;
   created_at?: string;
@@ -50,29 +50,53 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
   // Scheduled lives
   const { scheduledLives, isLoading: scheduledLoading } = useCreatorScheduledLives(profile.id);
 
-  // Fetch full profile data
+  // Fetch full profile data - use public_profiles view for non-owners
   const fetchProfile = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", profile.id)
-      .single();
+    // For owners, fetch from profiles table (includes financial data)
+    // For others, fetch from public_profiles view (excludes financial data)
+    if (isOwner) {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", profile.id)
+        .single();
 
-    if (!error && data) {
-      setProfile({
-        id: data.id,
-        username: data.username,
-        avatar_url: data.avatar_url,
-        is_creator: data.is_creator,
-        creator_bio: data.creator_bio,
-        creator_tags: data.creator_tags,
-        total_coins_received: data.total_coins_received,
-        cover_photo_url: data.cover_photo_url,
-        creator_description: data.creator_description,
-        created_at: data.created_at,
-      });
+      if (!error && data) {
+        setProfile({
+          id: data.id,
+          username: data.username,
+          avatar_url: data.avatar_url,
+          is_creator: data.is_creator,
+          creator_bio: data.creator_bio,
+          creator_tags: data.creator_tags,
+          total_coins_received: data.total_coins_received,
+          cover_photo_url: data.cover_photo_url,
+          creator_description: data.creator_description,
+          created_at: data.created_at,
+        });
+      }
+    } else {
+      const { data, error } = await supabase
+        .from("public_profiles")
+        .select("*")
+        .eq("id", profile.id)
+        .single();
+
+      if (!error && data) {
+        setProfile({
+          id: data.id,
+          username: data.username,
+          avatar_url: data.avatar_url,
+          is_creator: data.is_creator,
+          creator_bio: data.creator_bio,
+          creator_tags: data.creator_tags,
+          cover_photo_url: data.cover_photo_url,
+          creator_description: data.creator_description,
+          created_at: data.created_at,
+        });
+      }
     }
-  }, [profile.id]);
+  }, [profile.id, isOwner]);
 
   useEffect(() => {
     fetchProfile();
