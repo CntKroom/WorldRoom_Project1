@@ -187,13 +187,26 @@ export const useLive = () => {
         throw new Error("Impossible de démarrer le live.");
       }
 
-      // Update the current live state immediately with "live" status
-      // instead of waiting for checkActiveLive async call
-      setCurrentLive({
-        ...currentLive,
-        status: "live",
-        startedAt: new Date().toISOString(),
-      });
+      // Refetch the live row after start so local state (incl. mirrorEnabled)
+      // matches exactly what's stored server-side.
+      const { data: updatedLive, error: updatedLiveError } = await supabase
+        .from("lives")
+        .select("*")
+        .eq("id", currentLive.id)
+        .maybeSingle();
+
+      if (updatedLiveError) throw updatedLiveError;
+
+      if (updatedLive) {
+        setCurrentLive(mapLiveData(updatedLive));
+      } else {
+        // Fallback: update minimal local state
+        setCurrentLive({
+          ...currentLive,
+          status: "live",
+          startedAt: new Date().toISOString(),
+        });
+      }
 
       toast({
         title: "Live démarré !",
