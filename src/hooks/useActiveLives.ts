@@ -158,7 +158,19 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
   useEffect(() => {
     fetchActiveLives();
 
-    // Subscribe to real-time changes on the lives table
+    // Fallback polling so viewers get updates even if realtime isn't available/configured
+    const pollId = window.setInterval(() => {
+      fetchActiveLives();
+    }, 2000);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) fetchActiveLives();
+    };
+
+    window.addEventListener("focus", fetchActiveLives);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // Subscribe to real-time changes on the lives table (best-effort)
     const channel = supabase
       .channel("active-lives-changes")
       .on(
@@ -168,15 +180,16 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
           schema: "public",
           table: "lives",
         },
-        (payload) => {
-          console.log("Live change detected:", payload);
-          // Refetch all active lives on any change
+        () => {
           fetchActiveLives();
         }
       )
       .subscribe();
 
     return () => {
+      window.clearInterval(pollId);
+      window.removeEventListener("focus", fetchActiveLives);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       supabase.removeChannel(channel);
     };
   }, [fetchActiveLives]);
