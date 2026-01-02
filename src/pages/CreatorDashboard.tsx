@@ -42,6 +42,7 @@ import {
   LiveSummary,
   FullscreenLive,
   ScheduledLivesManager,
+  LiveNotificationBubble,
 } from "@/components/live";
 
 interface CreatorProfile {
@@ -79,6 +80,8 @@ const CreatorDashboard = () => {
     currentLive,
     hasActiveLive,
     isLoading: liveLoading,
+    notification,
+    clearNotification,
     createLive,
     startLive,
     endLive,
@@ -254,6 +257,15 @@ const CreatorDashboard = () => {
           <title>En direct - Velours</title>
           <meta name="description" content="Vous êtes en direct sur Velours." />
         </Helmet>
+        {notification && (
+          <LiveNotificationBubble
+            message={notification.message}
+            description={notification.description}
+            type={notification.type as "start" | "end"}
+            duration={2500}
+            onComplete={clearNotification}
+          />
+        )}
         <FullscreenLive
           live={currentLive}
           isCreator={true}
@@ -348,6 +360,17 @@ const CreatorDashboard = () => {
         </header>
 
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          {/* Live notification bubble */}
+          {notification && (
+            <LiveNotificationBubble
+              message={notification.message}
+              description={notification.description}
+              type={notification.type as "start" | "end"}
+              duration={2500}
+              onComplete={clearNotification}
+            />
+          )}
+
           {/* Live Summary Screen */}
           {liveStep === "summary" && liveSummaryData && (
             <LiveSummary summary={liveSummaryData} onClose={handleSummaryClose} />
