@@ -1,11 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
 import { ArrowLeft, Edit3, Loader2, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router-dom";
 import {
-  ProfileTags,
   BecomeCreatorCTA,
   UserIdentity,
   UserKoiCoins,
@@ -24,45 +23,44 @@ const Profile = () => {
   const [isCreator, setIsCreator] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [totalXp, setTotalXp] = useState(0);
+  const [lastProfileEditAt, setLastProfileEditAt] = useState<string | null>(null);
   
   const [isEditing, setIsEditing] = useState(false);
   
-  // Fetch creator status from database
-  useEffect(() => {
+  // User data for standard profile
+  const [userData, setUserData] = useState({
+    pseudo: "Utilisateur",
+    avatar: "",
+  });
+
+  const fetchProfile = useCallback(async () => {
     if (!user) {
       setIsLoading(false);
       return;
     }
     
-    const fetchCreatorStatus = async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("is_creator, username, avatar_url, total_xp")
-        .eq("id", user.id)
-        .maybeSingle();
-      
-      if (!error && data) {
-        setIsCreator(data.is_creator || false);
-        setTotalXp(data.total_xp || 0);
-        setUserData(prev => ({
-          ...prev,
-          pseudo: data.username || prev.pseudo,
-          avatar: data.avatar_url || prev.avatar,
-        }));
-      }
-      setIsLoading(false);
-    };
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("is_creator, username, avatar_url, total_xp, last_profile_edit_at")
+      .eq("id", user.id)
+      .maybeSingle();
     
-    fetchCreatorStatus();
+    if (!error && data) {
+      setIsCreator(data.is_creator || false);
+      setTotalXp(data.total_xp || 0);
+      setLastProfileEditAt(data.last_profile_edit_at);
+      setUserData({
+        pseudo: data.username || "Utilisateur",
+        avatar: data.avatar_url || "",
+      });
+    }
+    setIsLoading(false);
   }, [user]);
   
-  // User data for standard profile
-  const [userData, setUserData] = useState({
-    pseudo: "Mystique_Luna",
-    bio: "Passionnée d'ambiances intimes et de conversations profondes ✨",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop&crop=face",
-    tags: ["Charme", "Conversation", "Détente"],
-  });
+  // Fetch creator status from database
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
 
   const handleBecomeCreator = () => {
     if (!user) {
@@ -135,15 +133,11 @@ const Profile = () => {
           <section className="animate-fade-in-up">
             <UserIdentity
               pseudo={userData.pseudo}
-              bio={userData.bio}
               avatar={userData.avatar}
               isEditing={isEditing}
-            />
-
-            {/* Tags */}
-            <ProfileTags 
-              tags={userData.tags}
-              isCreator={false}
+              userId={user?.id}
+              lastProfileEditAt={lastProfileEditAt}
+              onProfileUpdate={fetchProfile}
             />
           </section>
 
