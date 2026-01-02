@@ -11,7 +11,9 @@ interface FullscreenLiveProps {
   isCreator: boolean;
   koiCredits?: number;
   onEndLive?: () => Promise<LiveStats | null>;
+  onUpdateLive?: (title: string, tags: string[]) => Promise<boolean>;
   isLoading?: boolean;
+  isUpdating?: boolean;
 }
 
 const FullscreenLive = ({
@@ -19,7 +21,9 @@ const FullscreenLive = ({
   isCreator,
   koiCredits = 0,
   onEndLive,
+  onUpdateLive,
   isLoading = false,
+  isUpdating = false,
 }: FullscreenLiveProps) => {
   const [isMuted, setIsMuted] = useState(live.muteByDefault);
   const [isAudioReturnMuted, setIsAudioReturnMuted] = useState(true);
@@ -93,6 +97,13 @@ const FullscreenLive = ({
       return await onEndLive();
     }
     return null;
+  };
+
+  const handleUpdateLive = async (title: string, tags: string[]): Promise<boolean> => {
+    if (onUpdateLive) {
+      return await onUpdateLive(title, tags);
+    }
+    return false;
   };
 
   return (
@@ -175,10 +186,12 @@ const FullscreenLive = ({
             onToggleMute={toggleMute}
             onToggleAudioReturn={toggleAudioReturn}
             onToggleChat={toggleChat}
+            onUpdateLive={handleUpdateLive}
             isMuted={isMuted}
             isAudioReturnMuted={isAudioReturnMuted}
             isChatEnabled={isChatEnabled}
             isLoading={isLoading}
+            isUpdating={isUpdating}
           />
         )}
 

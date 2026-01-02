@@ -83,7 +83,11 @@ const CreatorDashboard = () => {
     startLive,
     endLive,
     cancelLive,
+    updateLive,
   } = useLive();
+
+  // Separate updating state for edit modal
+  const [isUpdating, setIsUpdating] = useState(false);
 
   // Live summary hook
   const { generateSummary } = useLiveSummary(lastEndedLiveId);
@@ -206,6 +210,13 @@ const CreatorDashboard = () => {
     return stats;
   };
 
+  const handleUpdateLive = async (title: string, tags: string[]): Promise<boolean> => {
+    setIsUpdating(true);
+    const success = await updateLive(title, tags);
+    setIsUpdating(false);
+    return success;
+  };
+
   const handleSummaryClose = () => {
     setLiveSummaryData(null);
     setLastEndedLiveId(null);
@@ -248,7 +259,9 @@ const CreatorDashboard = () => {
           isCreator={true}
           koiCredits={profile?.koi_credits || 0}
           onEndLive={handleEndLive}
+          onUpdateLive={handleUpdateLive}
           isLoading={liveLoading}
+          isUpdating={isUpdating}
         />
       </>
     );

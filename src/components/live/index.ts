@@ -3,6 +3,7 @@ export { default as TechnicalCheck } from "./TechnicalCheck";
 export { default as LiveSummary } from "./LiveSummary";
 export { default as FullscreenLive } from "./FullscreenLive";
 export { default as CreatorLiveOverlay } from "./CreatorLiveOverlay";
+export { default as EditLiveModal } from "./EditLiveModal";
 export { default as DonationPopup } from "./DonationPopup";
 export { default as DonationsHistory } from "./DonationsHistory";
 export { default as ScheduleLiveForm } from "./ScheduleLiveForm";

@@ -289,6 +289,69 @@ export const useLive = () => {
     }
   };
 
+  // Update live title and tags in real-time
+  const updateLive = async (
+    title: string,
+    tags: string[]
+  ): Promise<boolean> => {
+    if (!currentLive || currentLive.status !== "live") {
+      toast({
+        title: "Erreur",
+        description: "Aucun live en cours.",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    if (!user || user.id !== currentLive.creatorId) {
+      toast({
+        title: "Erreur",
+        description: "Vous n'êtes pas autorisé à modifier ce live.",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const { error } = await supabase
+        .from("lives")
+        .update({
+          title: title,
+          tags: tags,
+        })
+        .eq("id", currentLive.id)
+        .eq("creator_id", user.id)
+        .eq("status", "live");
+
+      if (error) throw error;
+
+      // Optimistically update local state
+      setCurrentLive({
+        ...currentLive,
+        title,
+        tags,
+      });
+
+      toast({
+        title: "Live mis à jour",
+        description: "Les modifications sont en ligne.",
+      });
+
+      return true;
+    } catch (error: any) {
+      toast({
+        title: "Erreur",
+        description: error.message || "Impossible de modifier le live.",
+        variant: "destructive",
+      });
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return {
     currentLive,
     hasActiveLive,
@@ -297,6 +360,7 @@ export const useLive = () => {
     startLive,
     endLive,
     cancelLive,
+    updateLive,
     checkActiveLive,
   };
 };
