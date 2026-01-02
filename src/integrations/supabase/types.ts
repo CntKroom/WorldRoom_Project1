@@ -47,6 +47,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "creator_gallery_photos_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       donation_events: {
@@ -137,6 +144,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -379,6 +393,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "lives_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       notification_settings: {
@@ -421,6 +442,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -504,17 +532,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "user_favorites_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "user_favorites_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "user_favorites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          cover_photo_url: string | null
+          created_at: string | null
+          creator_activated_at: string | null
+          creator_bio: string | null
+          creator_description: string | null
+          creator_tags: string[] | null
+          id: string | null
+          is_creator: boolean | null
+          username: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          cover_photo_url?: string | null
+          created_at?: string | null
+          creator_activated_at?: string | null
+          creator_bio?: string | null
+          creator_description?: string | null
+          creator_tags?: string[] | null
+          id?: string | null
+          is_creator?: boolean | null
+          username?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          cover_photo_url?: string | null
+          created_at?: string | null
+          creator_activated_at?: string | null
+          creator_bio?: string | null
+          creator_description?: string | null
+          creator_tags?: string[] | null
+          id?: string | null
+          is_creator?: boolean | null
+          username?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       add_koi_coins: {
@@ -536,6 +616,10 @@ export type Database = {
           duration: number
           viewers: number
         }[]
+      }
+      get_public_profile_columns: {
+        Args: { profile_row: Database["public"]["Tables"]["profiles"]["Row"] }
+        Returns: boolean
       }
       has_active_live: { Args: { p_creator_id: string }; Returns: boolean }
       spend_koi_coins: {
