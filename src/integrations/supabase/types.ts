@@ -616,6 +616,7 @@ export type Database = {
       public_profiles: {
         Row: {
           avatar_url: string | null
+          bio: string | null
           cover_photo_url: string | null
           created_at: string | null
           creator_activated_at: string | null
@@ -624,10 +625,12 @@ export type Database = {
           creator_tags: string[] | null
           id: string | null
           is_creator: boolean | null
+          total_xp: number | null
           username: string | null
         }
         Insert: {
           avatar_url?: string | null
+          bio?: string | null
           cover_photo_url?: string | null
           created_at?: string | null
           creator_activated_at?: string | null
@@ -636,10 +639,12 @@ export type Database = {
           creator_tags?: string[] | null
           id?: string | null
           is_creator?: boolean | null
+          total_xp?: number | null
           username?: string | null
         }
         Update: {
           avatar_url?: string | null
+          bio?: string | null
           cover_photo_url?: string | null
           created_at?: string | null
           creator_activated_at?: string | null
@@ -648,6 +653,7 @@ export type Database = {
           creator_tags?: string[] | null
           id?: string | null
           is_creator?: boolean | null
+          total_xp?: number | null
           username?: string | null
         }
         Relationships: []
