@@ -23,27 +23,47 @@ const Index = () => {
   const [isMuted, setIsMuted] = useState(true);
   const [isLayoutInverted, setIsLayoutInverted] = useState(false);
   const [flyingCoinsAmount, setFlyingCoinsAmount] = useState<number | null>(null);
-  
+
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [isAgeVerified, setIsAgeVerified] = useState(() => {
     return sessionStorage.getItem("age-verified") === "true";
   });
-  
-  // End of live state
-  const [endedLiveInfo, setEndedLiveInfo] = useState<{ id: string; creatorId: string; streamerName: string; avatar?: string } | null>(null);
-  
+
+  // End of live state (MUST stay tied to the ended live ID)
+  const [endedLiveInfo, setEndedLiveInfo] = useState<{
+    id: string;
+    creatorId: string;
+    streamerName: string;
+    avatar?: string;
+  } | null>(null);
+
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Callback when a live ends - show inline message if user was watching it
-  const handleLiveEnded = useCallback((endedLiveId: string, streamerName: string, creatorId: string, avatar?: string) => {
-    // Show end-of-live inline message
-    setEndedLiveInfo({ id: endedLiveId, creatorId, streamerName, avatar });
-  }, []);
+  // Track if user manually navigated
+  const userNavigatedRef = useRef(false);
+  const isTouchingRef = useRef(false);
+  const lastScrollIndexRef = useRef(0);
 
-  const { activeLives, isLoading: livesLoading } = useActiveLives(handleLiveEnded);
+  // Keep scroll index ref in sync with state
+  useEffect(() => {
+    lastScrollIndexRef.current = currentLiveIndex;
+  }, [currentLiveIndex]);
 
-  // Convert active lives to Live format, fallback to mock lives if no active lives
-  const displayLives: Live[] = useMemo(() => {
+  const { activeLives } = useActiveLives((endedLive) => {
+    // Only show the overlay if the user is currently watching THIS live
+    const current = displayLivesRef.current[currentLiveIndexRef.current];
+    if (!current || current.id !== endedLive.id) return;
+
+    setEndedLiveInfo({
+      id: endedLive.id,
+      creatorId: endedLive.creatorId,
+      streamerName: endedLive.streamerName,
+      avatar: endedLive.avatar || undefined,
+    });
+  });
+
+  // Convert active lives to Live format, fallback to mock lives if none
+  const mappedLivesFromActive: Live[] = useMemo(() => {
     if (activeLives.length > 0) {
       return activeLives.map((live): Live => ({
         id: live.id,
@@ -53,8 +73,14 @@ const Index = () => {
         viewers: live.viewers,
         tags: live.tags,
         isLive: true,
-        thumbnail: live.avatar || `https://images.unsplash.com/photo-1557683316-973673baf926?w=400&h=700&fit=crop`,
-        avatar: live.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(live.streamerName)}&background=8b1538&color=fff&size=100`,
+        thumbnail:
+          live.avatar ||
+          `https://images.unsplash.com/photo-1557683316-973673baf926?w=400&h=700&fit=crop`,
+        avatar:
+          live.avatar ||
+          `https://ui-avatars.com/api/?name=${encodeURIComponent(
+            live.streamerName
+          )}&background=8b1538&color=fff&size=100`,
         creatorTier: live.creatorTier,
         suggestion: live.description || undefined,
       }));
@@ -62,30 +88,80 @@ const Index = () => {
     return mockLives;
   }, [activeLives]);
 
-  // Track if user manually navigated (to clear overlay only on manual navigation)
-  const userNavigatedRef = useRef(false);
-  const isTouchingRef = useRef(false);
-  const lastScrollIndexRef = useRef(0);
+  // Local display list that can be "frozen" during end-of-live overlay
+  const [displayLives, setDisplayLives] = useState<Live[]>(mappedLivesFromActive);
+  const mappedLivesRef = useRef<Live[]>(mappedLivesFromActive);
+  const currentLiveIndexRef = useRef(0);
+  const displayLivesRef = useRef<Live[]>(mappedLivesFromActive);
 
-  // Keep scroll index ref in sync with state (prevents stale closure issues)
   useEffect(() => {
-    lastScrollIndexRef.current = currentLiveIndex;
+    mappedLivesRef.current = mappedLivesFromActive;
+  }, [mappedLivesFromActive]);
+
+  useEffect(() => {
+    currentLiveIndexRef.current = currentLiveIndex;
   }, [currentLiveIndex]);
 
-  // Handle transition after end-of-live message countdown
-  const handleEndOfLiveTransition = useCallback(() => {
-    setEndedLiveInfo(null);
+  useEffect(() => {
+    displayLivesRef.current = displayLives;
+  }, [displayLives]);
 
-    // Ensure we remain on a valid index after the ended live is removed from activeLives
-    if (activeLives.length > 0 && currentLiveIndex >= activeLives.length) {
+  // Sync displayLives with backend, BUT NEVER while the end-of-live overlay is visible.
+  useEffect(() => {
+    if (endedLiveInfo) return;
+
+    setDisplayLives(mappedLivesFromActive);
+
+    // Keep index valid when the list shrinks (normal behavior)
+    if (mappedLivesFromActive.length > 0 && currentLiveIndex >= mappedLivesFromActive.length) {
       setCurrentLiveIndex(0);
+      lastScrollIndexRef.current = 0;
+
       const isDesktop = window.innerWidth >= 1024;
       if (!isDesktop && containerRef.current) {
         containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
-    // If no more active lives, displayLives will fall back to mockLives
-  }, [currentLiveIndex, activeLives.length]);
+  }, [mappedLivesFromActive, endedLiveInfo, currentLiveIndex]);
+
+  const handleAgeConfirm = () => {
+    sessionStorage.setItem("age-verified", "true");
+    setIsAgeVerified(true);
+    setIsMuted(false);
+  };
+
+  // After 10 seconds with no user action: transition to next available live
+  const handleEndOfLiveTransition = useCallback(() => {
+    if (!endedLiveInfo) return;
+
+    const frozenLives = displayLivesRef.current;
+    const nextLives = mappedLivesRef.current;
+
+    const endedIndex = frozenLives.findIndex((l) => l.id === endedLiveInfo.id);
+    const nextTargetId = endedIndex >= 0 ? frozenLives[endedIndex + 1]?.id : undefined;
+
+    let nextIndex = 0;
+    if (nextTargetId) {
+      const idx = nextLives.findIndex((l) => l.id === nextTargetId);
+      if (idx >= 0) nextIndex = idx;
+    } else if (endedIndex >= 0) {
+      nextIndex = Math.min(endedIndex, Math.max(nextLives.length - 1, 0));
+    }
+
+    setEndedLiveInfo(null);
+    setDisplayLives(nextLives);
+
+    lastScrollIndexRef.current = nextIndex;
+    setCurrentLiveIndex(nextIndex);
+
+    const isDesktop = window.innerWidth >= 1024;
+    if (!isDesktop && containerRef.current) {
+      containerRef.current.scrollTo({
+        top: nextIndex * window.innerHeight,
+        behavior: "smooth",
+      });
+    }
+  }, [endedLiveInfo]);
 
   // Clear end-of-live message only if user manually navigates (via arrows or swipe)
   const prevIndexRef = useRef(currentLiveIndex);
@@ -96,13 +172,6 @@ const Index = () => {
     }
     prevIndexRef.current = currentLiveIndex;
   }, [currentLiveIndex, endedLiveInfo]);
-
-  const handleAgeConfirm = () => {
-    sessionStorage.setItem("age-verified", "true");
-    setIsAgeVerified(true);
-    setIsMuted(false); // Activer le son après confirmation
-  };
-
 
   useEffect(() => {
     const container = containerRef.current;
@@ -120,17 +189,44 @@ const Index = () => {
       const itemHeight = window.innerHeight;
       const newIndex = Math.round(scrollPosition / itemHeight);
 
-      if (newIndex !== lastScrollIndexRef.current) {
-        // Treat as user navigation ONLY if we are actively touching (prevents layout/auto scroll
-        // from dismissing the end-of-live message on mobile/tablet).
-        if (isTouchingRef.current) {
-          userNavigatedRef.current = true;
-          setEndedLiveInfo(null);
-        }
+      if (newIndex === lastScrollIndexRef.current) return;
 
-        lastScrollIndexRef.current = newIndex;
-        setCurrentLiveIndex(newIndex);
+      // If end-of-live overlay is visible, ignore any automatic scroll/index changes.
+      // Only accept index changes that come from an actual touch gesture.
+      if (endedLiveInfo && !isTouchingRef.current) return;
+
+      if (isTouchingRef.current) {
+        userNavigatedRef.current = true;
       }
+
+      // If user swipes while overlay is visible: sync list to current backend lives
+      // while preserving the intended target (by live ID).
+      if (endedLiveInfo && isTouchingRef.current) {
+        const targetId = displayLivesRef.current[newIndex]?.id;
+        const nextLives = mappedLivesRef.current;
+
+        setEndedLiveInfo(null);
+        setDisplayLives(nextLives);
+
+        const mappedIndex = targetId ? nextLives.findIndex((l) => l.id === targetId) : -1;
+        const finalIndex =
+          mappedIndex >= 0
+            ? mappedIndex
+            : Math.min(newIndex, Math.max(nextLives.length - 1, 0));
+
+        lastScrollIndexRef.current = finalIndex;
+        setCurrentLiveIndex(finalIndex);
+
+        container.scrollTo({
+          top: finalIndex * window.innerHeight,
+          behavior: "auto",
+        });
+
+        return;
+      }
+
+      lastScrollIndexRef.current = newIndex;
+      setCurrentLiveIndex(newIndex);
     };
 
     container.addEventListener("touchstart", handleTouchStart, { passive: true });
@@ -144,19 +240,39 @@ const Index = () => {
       container.removeEventListener("touchcancel", handleTouchEnd);
       container.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [endedLiveInfo]);
 
   // Navigation functions for desktop arrows
   const goToPreviousLive = useCallback(() => {
     if (currentLiveIndex <= 0) return;
 
-    // Mark as user navigation to clear end-of-live message
     userNavigatedRef.current = true;
-    setEndedLiveInfo(null);
 
-    // On desktop, just change the index (lives are shown/hidden based on index)
-    // On mobile, scroll to the previous live
     const isDesktop = window.innerWidth >= 1024;
+
+    // If overlay is visible, we must preserve the target live by ID after resync
+    if (endedLiveInfo) {
+      const targetId = displayLives[currentLiveIndex - 1]?.id;
+      const nextLives = mappedLivesRef.current;
+
+      setEndedLiveInfo(null);
+      setDisplayLives(nextLives);
+
+      const mappedIndex = targetId ? nextLives.findIndex((l) => l.id === targetId) : -1;
+      const finalIndex = mappedIndex >= 0 ? mappedIndex : Math.max(currentLiveIndex - 1, 0);
+
+      lastScrollIndexRef.current = finalIndex;
+      setCurrentLiveIndex(finalIndex);
+
+      if (!isDesktop && containerRef.current) {
+        containerRef.current.scrollTo({
+          top: finalIndex * window.innerHeight,
+          behavior: "smooth",
+        });
+      }
+      return;
+    }
+
     if (isDesktop) {
       setCurrentLiveIndex(currentLiveIndex - 1);
     } else {
@@ -167,18 +283,41 @@ const Index = () => {
         behavior: "smooth",
       });
     }
-  }, [currentLiveIndex]);
+  }, [currentLiveIndex, endedLiveInfo, displayLives]);
 
   const goToNextLive = useCallback(() => {
     if (currentLiveIndex >= displayLives.length - 1) return;
 
-    // Mark as user navigation to clear end-of-live message
     userNavigatedRef.current = true;
-    setEndedLiveInfo(null);
 
-    // On desktop, just change the index (lives are shown/hidden based on index)
-    // On mobile, scroll to the next live
     const isDesktop = window.innerWidth >= 1024;
+
+    // If overlay is visible, we must preserve the target live by ID after resync
+    if (endedLiveInfo) {
+      const targetId = displayLives[currentLiveIndex + 1]?.id;
+      const nextLives = mappedLivesRef.current;
+
+      setEndedLiveInfo(null);
+      setDisplayLives(nextLives);
+
+      const mappedIndex = targetId ? nextLives.findIndex((l) => l.id === targetId) : -1;
+      const finalIndex =
+        mappedIndex >= 0
+          ? mappedIndex
+          : Math.min(currentLiveIndex + 1, Math.max(nextLives.length - 1, 0));
+
+      lastScrollIndexRef.current = finalIndex;
+      setCurrentLiveIndex(finalIndex);
+
+      if (!isDesktop && containerRef.current) {
+        containerRef.current.scrollTo({
+          top: finalIndex * window.innerHeight,
+          behavior: "smooth",
+        });
+      }
+      return;
+    }
+
     if (isDesktop) {
       setCurrentLiveIndex(currentLiveIndex + 1);
     } else {
@@ -189,7 +328,7 @@ const Index = () => {
         behavior: "smooth",
       });
     }
-  }, [currentLiveIndex, displayLives.length]);
+  }, [currentLiveIndex, displayLives.length, endedLiveInfo, displayLives]);
 
   const canGoPrevious = currentLiveIndex > 0;
   const canGoNext = currentLiveIndex < displayLives.length - 1;

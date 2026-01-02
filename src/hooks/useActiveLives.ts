@@ -37,7 +37,7 @@ export interface CreatorProfile {
 }
 
 // Callback type for when a live ends
-export type OnLiveEndedCallback = (endedLiveId: string, streamerName: string, creatorId: string, avatar?: string) => void;
+export type OnLiveEndedCallback = (endedLive: ActiveLive) => void;
 
 export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
   const [activeLives, setActiveLives] = useState<ActiveLive[]>([]);
@@ -92,7 +92,7 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
             const endedLive = previousLivesMapRef.current.get(id);
             if (endedLive) {
               console.log("All lives ended, triggering callback for:", id, endedLive.streamerName);
-              onLiveEndedRef.current?.(id, endedLive.streamerName, endedLive.creatorId, endedLive.avatar || undefined);
+              onLiveEndedRef.current?.(endedLive);
             }
           });
         }
@@ -135,7 +135,7 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
             const endedLive = previousLivesMapRef.current.get(id);
             if (endedLive) {
               console.log("Live ended detected:", id, endedLive.streamerName);
-              onLiveEndedRef.current?.(id, endedLive.streamerName, endedLive.creatorId, endedLive.avatar || undefined);
+              onLiveEndedRef.current?.(endedLive);
             }
           }
         });
