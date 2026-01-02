@@ -1,7 +1,17 @@
 import { useState, useRef } from "react";
-import { Camera, Loader2, Check, X } from "lucide-react";
+import { Camera, Loader2, Check, X, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -26,6 +36,7 @@ const UserIdentity = ({
   const [isEditingUsername, setIsEditingUsername] = useState(false);
   const [newUsername, setNewUsername] = useState(pseudo);
   const [isSavingUsername, setIsSavingUsername] = useState(false);
+  const [showWarningDialog, setShowWarningDialog] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Check if 30 days have passed since last edit
@@ -131,7 +142,7 @@ const UserIdentity = ({
     }
   };
 
-  const handleUsernameClick = () => {
+  const handleUsernameEditClick = () => {
     if (!isEditing || !userId) return;
     
     if (!canEdit()) {
@@ -143,6 +154,12 @@ const UserIdentity = ({
       return;
     }
     
+    // Show warning dialog before editing
+    setShowWarningDialog(true);
+  };
+
+  const handleConfirmEdit = () => {
+    setShowWarningDialog(false);
     setNewUsername(pseudo);
     setIsEditingUsername(true);
   };
@@ -269,21 +286,40 @@ const UserIdentity = ({
             </Button>
           </div>
         ) : (
-          <h2 
-            className={`font-serif text-2xl md:text-3xl font-medium text-foreground mb-2 ${isEditing && canEdit() ? 'cursor-pointer hover:text-primary transition-colors' : ''}`}
-            onClick={handleUsernameClick}
-          >
-            {pseudo}
-          </h2>
-        )}
-
-        {/* Edit restriction message */}
-        {isEditing && !canEdit() && (
-          <p className="text-xs text-muted-foreground mt-2">
-            Prochaine modification possible dans {getDaysUntilEdit()} jours
-          </p>
+          <div className="flex items-center gap-2 mb-2">
+            <h2 className="font-serif text-2xl md:text-3xl font-medium text-foreground">
+              {pseudo}
+            </h2>
+            {isEditing && canEdit() && (
+              <button
+                onClick={handleUsernameEditClick}
+                className="w-7 h-7 bg-primary rounded-full flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors"
+              >
+                <Pencil className="w-3.5 h-3.5 text-primary-foreground" />
+              </button>
+            )}
+          </div>
         )}
       </div>
+
+      {/* Warning Dialog */}
+      <AlertDialog open={showWarningDialog} onOpenChange={setShowWarningDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Modifier votre pseudo</AlertDialogTitle>
+            <AlertDialogDescription>
+              Attention : vous ne pouvez modifier votre pseudo qu'une seule fois tous les 30 jours. 
+              Êtes-vous sûr de vouloir continuer ?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmEdit}>
+              Continuer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
