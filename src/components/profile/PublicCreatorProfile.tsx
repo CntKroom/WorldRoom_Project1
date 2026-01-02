@@ -163,7 +163,7 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate("/")}
+            onClick={() => navigate(-1)}
             className="text-foreground/80 hover:text-foreground bg-background/50 backdrop-blur-sm"
           >
             <ArrowLeft className="w-5 h-5" />
