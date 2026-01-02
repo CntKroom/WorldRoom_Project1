@@ -127,6 +127,7 @@ const FullscreenLive = ({
                 "w-full h-full object-cover",
                 isCameraOff && "hidden"
               )}
+              style={{ transform: live.mirrorEnabled ? "scaleX(-1)" : "none" }}
             />
             {isCameraOff && (
               <div className="absolute inset-0 flex items-center justify-center bg-muted">

@@ -50,6 +50,7 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
       muteByDefault: false,
       videoEnabled: true,
       audioEnabled: true,
+      mirrorEnabled: true, // Default to mirrored, will be set in TechnicalCheck
     });
   };
 
