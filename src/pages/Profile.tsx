@@ -14,6 +14,7 @@ import {
   UserSettings,
 } from "@/components/profile";
 import UserProgression from "@/components/profile/UserProgression";
+import BlockedUsersSection from "@/components/profile/BlockedUsersSection";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -189,8 +190,15 @@ const Profile = () => {
 
           <Separator className="mx-6 my-4 bg-border/30" />
 
-          {/* ====== SECTION 6: Déconnexion ====== */}
-          <section className="px-6 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
+          {/* ====== SECTION 6: Utilisateurs bloqués ====== */}
+          <section className="animate-fade-in-up" style={{ animationDelay: "300ms" }}>
+            <BlockedUsersSection />
+          </section>
+
+          <Separator className="mx-6 my-4 bg-border/30" />
+
+          {/* ====== SECTION 7: Déconnexion ====== */}
+          <section className="px-6 animate-fade-in-up" style={{ animationDelay: "350ms" }}>
             <Button
               variant="outline"
               onClick={handleSignOut}

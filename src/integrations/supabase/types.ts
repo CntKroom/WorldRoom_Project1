@@ -510,6 +510,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_blocks: {
+        Row: {
+          blocked_user_id: string
+          blocker_id: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          blocked_user_id: string
+          blocker_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          blocked_user_id?: string
+          blocker_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: []
+      }
       user_favorites: {
         Row: {
           created_at: string
@@ -559,6 +580,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_reports: {
+        Row: {
+          additional_details: string | null
+          created_at: string
+          id: string
+          reason: Database["public"]["Enums"]["report_reason"]
+          reported_user_id: string
+          reported_user_type: string
+          reporter_id: string
+        }
+        Insert: {
+          additional_details?: string | null
+          created_at?: string
+          id?: string
+          reason: Database["public"]["Enums"]["report_reason"]
+          reported_user_id: string
+          reported_user_type?: string
+          reporter_id: string
+        }
+        Update: {
+          additional_details?: string | null
+          created_at?: string
+          id?: string
+          reason?: Database["public"]["Enums"]["report_reason"]
+          reported_user_id?: string
+          reported_user_type?: string
+          reporter_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -624,6 +675,11 @@ export type Database = {
         }[]
       }
       has_active_live: { Args: { p_creator_id: string }; Returns: boolean }
+      is_blocked: {
+        Args: { checker_id: string; target_id: string }
+        Returns: boolean
+      }
+      is_blocked_by: { Args: { target_id: string }; Returns: boolean }
       spend_koi_coins: {
         Args: {
           p_amount: number
@@ -647,6 +703,12 @@ export type Database = {
         | "refund"
       live_status: "scheduled" | "preparing" | "live" | "ended"
       live_type: "video" | "audio"
+      report_reason:
+        | "inappropriate_content"
+        | "abusive_behavior"
+        | "harassment"
+        | "spam"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -783,6 +845,13 @@ export const Constants = {
       ],
       live_status: ["scheduled", "preparing", "live", "ended"],
       live_type: ["video", "audio"],
+      report_reason: [
+        "inappropriate_content",
+        "abusive_behavior",
+        "harassment",
+        "spam",
+        "other",
+      ],
     },
   },
 } as const

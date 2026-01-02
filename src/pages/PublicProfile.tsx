@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import PublicCreatorProfile from "@/components/profile/PublicCreatorProfile";
 import { useUserProgression } from "@/hooks/useUserProgression";
 import UserBadges from "@/components/profile/UserBadges";
+import ProfileActions from "@/components/profile/ProfileActions";
+
 interface ProfileData {
   id: string;
   username: string;
@@ -127,7 +129,16 @@ const PublicProfile = () => {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="font-serif text-lg">Profil</h1>
-          <div className="w-10" />
+          {/* Profile Actions (Report/Block) - only for other users */}
+          {user && user.id !== profileData.id ? (
+            <ProfileActions
+              targetUserId={profileData.id}
+              targetUsername={profileData.username}
+              targetUserType="user"
+            />
+          ) : (
+            <div className="w-10" />
+          )}
         </header>
 
         <div className="pt-20 pb-12 px-6">
