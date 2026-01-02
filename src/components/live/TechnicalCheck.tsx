@@ -240,6 +240,12 @@ const TechnicalCheck = ({
     resetHideTimer();
   };
 
+  // Toggle mirror
+  const toggleMirror = () => {
+    setMirrorEnabled((prev) => !prev);
+    resetHideTimer();
+  };
+
   // Status calculations
   const cameraReady = !videoEnabled || (hasCamera && cameraPermission !== "denied" && cameraOn && streamReady);
   const micReady = !audioEnabled || (hasMicrophone && microphonePermission !== "denied" && micOn && streamReady);
@@ -343,7 +349,7 @@ const TechnicalCheck = ({
               <X className="!w-5 !h-5" strokeWidth={2.5} />
             </Button>
             <span className="text-white font-medium text-sm absolute left-1/2 -translate-x-1/2">Vérification technique</span>
-            <div className="w-14" /> {/* Spacer for balance */}
+            <div className="w-14" />
           </div>
         </div>
 
@@ -582,7 +588,6 @@ const TechnicalCheck = ({
                 title={audioMonitoring ? "Désactiver le retour son" : "Activer le retour son"}
               >
                 {audioMonitoring ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6" />}
-                
               </Button>
             )}
 
@@ -591,11 +596,11 @@ const TechnicalCheck = ({
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setMirrorEnabled(!mirrorEnabled)}
+                onClick={toggleMirror}
                 className={cn(
                   "w-14 h-14 rounded-full",
                   mirrorEnabled 
-                    ? "bg-crimson/80 text-white hover:bg-crimson" 
+                    ? "bg-primary/80 text-white hover:bg-primary" 
                     : "bg-white/20 text-white hover:bg-white/30"
                 )}
                 title={mirrorEnabled ? "Désactiver le miroir" : "Activer le miroir"}
