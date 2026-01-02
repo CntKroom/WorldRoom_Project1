@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { AMBIANCE_TAGS } from "@/lib/constants";
+import CollapsibleTags from "@/components/ui/collapsible-tags";
 import type { LiveConfig } from "@/hooks/useLive";
 
 interface PreLiveSetupProps {
@@ -78,23 +79,12 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
         {/* Ambiance Tags */}
         <div className="space-y-2">
           <Label>Ambiance</Label>
-          <div className="flex flex-wrap gap-2">
-            {AMBIANCE_TAGS.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => toggleTag(tag)}
-                className={cn(
-                  "px-3 py-1.5 rounded-full text-sm transition-all",
-                  selectedTags.includes(tag)
-                    ? "bg-crimson text-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                )}
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
+          <CollapsibleTags
+            tags={AMBIANCE_TAGS.map((tag) => ({ id: tag, label: tag }))}
+            selectedTags={selectedTags}
+            onTagToggle={toggleTag}
+            initialVisibleCount={8}
+          />
         </div>
 
         {/* Options */}
