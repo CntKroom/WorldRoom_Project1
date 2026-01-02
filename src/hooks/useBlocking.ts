@@ -154,7 +154,7 @@ export const useBlocking = () => {
     [blockedUsers]
   );
 
-  const checkIsBlocked = async (targetUserId: string): Promise<boolean> => {
+  const checkIsBlocked = useCallback(async (targetUserId: string): Promise<boolean> => {
     if (!user) return false;
 
     const { data } = await supabase
@@ -165,7 +165,7 @@ export const useBlocking = () => {
       .maybeSingle();
 
     return !!data;
-  };
+  }, [user]);
 
   const checkIsBlockedBy = async (targetUserId: string): Promise<boolean> => {
     if (!user) return false;

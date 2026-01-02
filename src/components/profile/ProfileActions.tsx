@@ -34,13 +34,24 @@ const ProfileActions = ({
 
   // Check block status on mount
   useEffect(() => {
+    let isMounted = true;
     const check = async () => {
       setIsCheckingBlock(true);
-      const blocked = await checkIsBlocked(targetUserId);
-      setIsUserBlocked(blocked);
-      setIsCheckingBlock(false);
+      try {
+        const blocked = await checkIsBlocked(targetUserId);
+        if (isMounted) {
+          setIsUserBlocked(blocked);
+        }
+      } catch (error) {
+        console.error("Error checking block status:", error);
+      } finally {
+        if (isMounted) {
+          setIsCheckingBlock(false);
+        }
+      }
     };
     check();
+    return () => { isMounted = false; };
   }, [targetUserId, checkIsBlocked]);
 
   const handleBlock = async () => {
