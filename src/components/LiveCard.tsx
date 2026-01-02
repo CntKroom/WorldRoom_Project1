@@ -9,7 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import MobileDonationPopover from "./MobileDonationPopover";
 import { CreatorLevelBadge } from "@/components/creator";
-import { CREATOR_TIERS, type CreatorTier } from "@/lib/creatorLevels";
+import { CREATOR_TIERS } from "@/lib/creatorLevels";
+import EndOfLiveOverlay from "./live/EndOfLiveOverlay";
 
 interface LiveCardProps {
   live: Live;
@@ -19,9 +20,11 @@ interface LiveCardProps {
   onLayoutInvertedChange?: (inverted: boolean) => void;
   isMuted?: boolean;
   onMuteChange?: (muted: boolean) => void;
+  isEnded?: boolean;
+  onEndOfLiveTransition?: () => void;
 }
 
-const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayoutInverted, onLayoutInvertedChange, isMuted: externalMuted, onMuteChange }: LiveCardProps) => {
+const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayoutInverted, onLayoutInvertedChange, isMuted: externalMuted, onMuteChange, isEnded = false, onEndOfLiveTransition }: LiveCardProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [internalMuted, setInternalMuted] = useState(true);
@@ -349,9 +352,22 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
       )}
 
       {/* Desktop Chat Panel - Left side, extends to bottom */}
-      {!isFocusMode && (
+      {!isFocusMode && !isEnded && (
         <div className="hidden lg:flex absolute left-0 top-0 bottom-0 w-80 xl:w-96">
           <ChatOverlay isActive={isActive} variant="desktop" liveId={live.id} viewers={live.viewers} />
+        </div>
+      )}
+
+      {/* End of Live Overlay - displayed on top of the player when live ends */}
+      {isEnded && onEndOfLiveTransition && (
+        <div className="absolute inset-0 lg:left-1/2 lg:-translate-x-1/2 lg:w-auto lg:aspect-[9/16] lg:h-full z-50">
+          <EndOfLiveOverlay
+            streamerName={live.streamerName}
+            creatorId={live.creatorId}
+            avatarUrl={live.avatar}
+            onTransitionComplete={onEndOfLiveTransition}
+            duration={10}
+          />
         </div>
       )}
     </div>

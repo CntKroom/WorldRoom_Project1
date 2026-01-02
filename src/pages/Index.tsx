@@ -8,7 +8,6 @@ import DesktopMuteButton from "@/components/DesktopMuteButton";
 import DesktopDonationBar from "@/components/DesktopDonationBar";
 import FlyingCoins from "@/components/FlyingCoins";
 import DonationPopup from "@/components/live/DonationPopup";
-import EndOfLiveInline from "@/components/live/EndOfLiveInline";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -206,16 +205,6 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
-        {/* End of Live Inline Message */}
-        {endedLiveInfo && (
-          <EndOfLiveInline
-            streamerName={endedLiveInfo.streamerName}
-            creatorId={endedLiveInfo.creatorId}
-            avatarUrl={endedLiveInfo.avatar}
-            onTransitionComplete={handleEndOfLiveTransition}
-            duration={10}
-          />
-        )}
 
         {/* Header with Viewers + Koi Coins + Focus Toggle (right) */}
         <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-end pointer-events-none">
@@ -318,6 +307,8 @@ const Index = () => {
                 onLayoutInvertedChange={setIsLayoutInverted}
                 isMuted={isMuted}
                 onMuteChange={setIsMuted}
+                isEnded={endedLiveInfo?.id === live.id}
+                onEndOfLiveTransition={handleEndOfLiveTransition}
               />
             </div>
           ))}
