@@ -129,16 +129,7 @@ const PublicProfile = () => {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="font-serif text-lg">Profil</h1>
-          {/* Profile Actions (Report/Block) - only for other users */}
-          {user && user.id !== profileData.id ? (
-            <ProfileActions
-              targetUserId={profileData.id}
-              targetUsername={profileData.username}
-              targetUserType="user"
-            />
-          ) : (
-            <div className="w-10" />
-          )}
+          <div className="w-10" />
         </header>
 
         <div className="pt-20 pb-12 px-6">
@@ -187,6 +178,18 @@ const PublicProfile = () => {
           <div className="mt-8">
             <UserBadges />
           </div>
+
+          {/* Report/Block Actions - Bottom of profile */}
+          {user && user.id !== profileData.id && (
+            <div className="mt-8 pt-6 border-t border-border/30">
+              <ProfileActions
+                targetUserId={profileData.id}
+                targetUsername={profileData.username}
+                targetUserType="user"
+                variant="bottom"
+              />
+            </div>
+          )}
         </div>
       </main>
     </>

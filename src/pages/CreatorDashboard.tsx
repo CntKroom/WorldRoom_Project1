@@ -583,10 +583,34 @@ const CreatorDashboard = () => {
                 </CardContent>
               </Card>
 
-              {/* 5. Blocked Users Section */}
+              {/* 5. Settings Section with Blocked Users */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-                <CardContent className="p-0 py-4">
-                  <BlockedUsersSection />
+                <CardHeader>
+                  <CardTitle className="font-serif text-lg flex items-center gap-2">
+                    <Settings className="w-5 h-5" />
+                    Paramètres
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-1">
+                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <Shield className="w-5 h-5 text-muted-foreground" />
+                      <span className="text-sm">Confidentialité</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <Separator className="my-2" />
+
+                  <div className="py-2">
+                    <div className="flex items-center gap-3 px-4 mb-3">
+                      <Ban className="w-5 h-5 text-muted-foreground" />
+                      <span className="text-sm font-medium">Utilisateurs bloqués</span>
+                    </div>
+                    <div className="px-2">
+                      <BlockedUsersSection compact />
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
