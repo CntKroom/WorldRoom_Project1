@@ -8,7 +8,7 @@ import DesktopMuteButton from "@/components/DesktopMuteButton";
 import DesktopDonationBar from "@/components/DesktopDonationBar";
 import FlyingCoins from "@/components/FlyingCoins";
 import DonationPopup from "@/components/live/DonationPopup";
-import EndOfLiveOverlay from "@/components/live/EndOfLiveOverlay";
+import EndOfLiveInline from "@/components/live/EndOfLiveInline";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -31,14 +31,14 @@ const Index = () => {
   });
   
   // End of live state
-  const [endedLiveInfo, setEndedLiveInfo] = useState<{ id: string; streamerName: string } | null>(null);
+  const [endedLiveInfo, setEndedLiveInfo] = useState<{ id: string; creatorId: string; streamerName: string; avatar?: string } | null>(null);
   
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Callback when a live ends - show overlay if user was watching it
-  const handleLiveEnded = useCallback((endedLiveId: string, streamerName: string) => {
-    // Show end-of-live overlay
-    setEndedLiveInfo({ id: endedLiveId, streamerName });
+  // Callback when a live ends - show inline message if user was watching it
+  const handleLiveEnded = useCallback((endedLiveId: string, streamerName: string, creatorId: string, avatar?: string) => {
+    // Show end-of-live inline message
+    setEndedLiveInfo({ id: endedLiveId, creatorId, streamerName, avatar });
   }, []);
 
   const { activeLives, isLoading: livesLoading } = useActiveLives(handleLiveEnded);
@@ -185,10 +185,12 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
-        {/* End of Live Overlay */}
+        {/* End of Live Inline Message */}
         {endedLiveInfo && (
-          <EndOfLiveOverlay
+          <EndOfLiveInline
             streamerName={endedLiveInfo.streamerName}
+            creatorId={endedLiveInfo.creatorId}
+            avatarUrl={endedLiveInfo.avatar}
             onTransitionComplete={handleEndOfLiveTransition}
             duration={10}
           />
