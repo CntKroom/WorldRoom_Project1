@@ -46,7 +46,7 @@ const PublicProfile = () => {
       // Use public_profiles view which excludes financial data
       const { data, error } = await supabase
         .from("public_profiles")
-        .select("id, username, avatar_url, is_creator, creator_bio, creator_tags, cover_photo_url, creator_description, created_at")
+        .select("id, username, avatar_url, bio, total_xp, is_creator, creator_bio, creator_tags, cover_photo_url, creator_description, created_at")
         .eq("id", id)
         .maybeSingle();
 
@@ -60,13 +60,11 @@ const PublicProfile = () => {
           return;
         }
         
-        // For non-creators, we cannot fetch private data due to RLS
-        // Set basic profile data from public_profiles view
         setProfileData({
           ...data,
-          bio: null
+          bio: data.bio || null
         });
-        setTotalXp(0);
+        setTotalXp(data.total_xp || 0);
       }
       setIsLoading(false);
     };
