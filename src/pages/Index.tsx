@@ -8,6 +8,7 @@ import DesktopMuteButton from "@/components/DesktopMuteButton";
 import DesktopDonationBar from "@/components/DesktopDonationBar";
 import FlyingCoins from "@/components/FlyingCoins";
 import DonationPopup from "@/components/live/DonationPopup";
+import EndOfLiveOverlay from "@/components/live/EndOfLiveOverlay";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,7 +19,6 @@ import AgeVerificationModal from "@/components/AgeVerificationModal";
 
 const Index = () => {
   const { user } = useAuth();
-  const { activeLives, isLoading: livesLoading } = useActiveLives();
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -29,7 +29,19 @@ const Index = () => {
   const [isAgeVerified, setIsAgeVerified] = useState(() => {
     return sessionStorage.getItem("age-verified") === "true";
   });
+  
+  // End of live state
+  const [endedLiveInfo, setEndedLiveInfo] = useState<{ id: string; streamerName: string } | null>(null);
+  
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Callback when a live ends - show overlay if user was watching it
+  const handleLiveEnded = useCallback((endedLiveId: string, streamerName: string) => {
+    // Show end-of-live overlay
+    setEndedLiveInfo({ id: endedLiveId, streamerName });
+  }, []);
+
+  const { activeLives, isLoading: livesLoading } = useActiveLives(handleLiveEnded);
 
   // Convert active lives to Live format, fallback to mock lives if no active lives
   const displayLives: Live[] = useMemo(() => {
@@ -50,6 +62,51 @@ const Index = () => {
     }
     return mockLives;
   }, [activeLives]);
+
+  // Handle transition after end-of-live overlay
+  const handleEndOfLiveTransition = useCallback(() => {
+    setEndedLiveInfo(null);
+    
+    // Move to next live if available
+    if (displayLives.length > 1) {
+      const isDesktop = window.innerWidth >= 1024;
+      
+      // If current index is beyond available lives, go to first
+      if (currentLiveIndex >= displayLives.length) {
+        setCurrentLiveIndex(0);
+        if (!isDesktop && containerRef.current) {
+          containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } else if (currentLiveIndex < displayLives.length - 1) {
+        // Go to next live
+        if (isDesktop) {
+          setCurrentLiveIndex(currentLiveIndex + 1);
+        } else if (containerRef.current) {
+          containerRef.current.scrollTo({
+            top: (currentLiveIndex + 1) * window.innerHeight,
+            behavior: "smooth"
+          });
+        }
+      } else {
+        // Already at last live, go to first
+        setCurrentLiveIndex(0);
+        if (!isDesktop && containerRef.current) {
+          containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+    }
+  }, [currentLiveIndex, displayLives.length]);
+
+  // Clear end-of-live overlay if user swipes/navigates
+  useEffect(() => {
+    if (endedLiveInfo) {
+      // If user navigates manually, clear the overlay
+      const currentLive = displayLives[currentLiveIndex];
+      if (currentLive && currentLive.id !== endedLiveInfo.id) {
+        setEndedLiveInfo(null);
+      }
+    }
+  }, [currentLiveIndex, displayLives, endedLiveInfo]);
 
 
   const handleAgeConfirm = () => {
@@ -78,6 +135,9 @@ const Index = () => {
   const goToPreviousLive = useCallback(() => {
     if (currentLiveIndex <= 0) return;
     
+    // Clear end-of-live overlay on manual navigation
+    setEndedLiveInfo(null);
+    
     // On desktop, just change the index (lives are shown/hidden based on index)
     // On mobile, scroll to the previous live
     const isDesktop = window.innerWidth >= 1024;
@@ -96,6 +156,9 @@ const Index = () => {
   const goToNextLive = useCallback(() => {
     if (currentLiveIndex >= displayLives.length - 1) return;
     
+    // Clear end-of-live overlay on manual navigation
+    setEndedLiveInfo(null);
+    
     // On desktop, just change the index (lives are shown/hidden based on index)
     // On mobile, scroll to the next live
     const isDesktop = window.innerWidth >= 1024;
@@ -109,7 +172,7 @@ const Index = () => {
         behavior: "smooth"
       });
     }
-  }, [currentLiveIndex]);
+  }, [currentLiveIndex, displayLives.length]);
 
   const canGoPrevious = currentLiveIndex > 0;
   const canGoNext = currentLiveIndex < displayLives.length - 1;
@@ -125,6 +188,15 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
+        {/* End of Live Overlay */}
+        {endedLiveInfo && (
+          <EndOfLiveOverlay
+            streamerName={endedLiveInfo.streamerName}
+            onTransitionComplete={handleEndOfLiveTransition}
+            duration={10}
+          />
+        )}
+
         {/* Header with Viewers + Koi Coins + Focus Toggle (right) */}
         <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-end pointer-events-none">
           {/* Empty left spacer */}
