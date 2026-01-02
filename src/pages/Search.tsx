@@ -205,7 +205,15 @@ const Search = () => {
                 return (
                   <button
                     key={creator.id}
-                    onClick={() => navigate("/")}
+                    onClick={() => {
+                      if (creator.isLive && creator.liveData) {
+                        // If creator is live, navigate to home (where the live viewer is)
+                        navigate("/");
+                      } else {
+                        // If creator is offline, navigate to their public profile
+                        navigate(`/profile/${creator.id}`);
+                      }
+                    }}
                     className="relative aspect-[3/4] rounded-xl overflow-hidden group"
                   >
                     {/* Background Image */}
