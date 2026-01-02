@@ -47,6 +47,10 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
   // Track previous live IDs to detect when one ends
   const previousLiveIdsRef = useRef<Set<string>>(new Set());
   const previousLivesMapRef = useRef<Map<string, ActiveLive>>(new Map());
+  
+  // Store callback in ref to avoid dependency issues
+  const onLiveEndedRef = useRef(onLiveEnded);
+  onLiveEndedRef.current = onLiveEnded;
 
   // Fetch active lives from database
   const fetchActiveLives = useCallback(async () => {
@@ -83,11 +87,12 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
 
       if (!livesData) {
         // Check if any lives ended
-        if (previousLiveIdsRef.current.size > 0 && onLiveEnded) {
+        if (previousLiveIdsRef.current.size > 0 && onLiveEndedRef.current) {
           previousLiveIdsRef.current.forEach((id) => {
             const endedLive = previousLivesMapRef.current.get(id);
             if (endedLive) {
-              onLiveEnded(id, endedLive.streamerName);
+              console.log("All lives ended, triggering callback for:", id, endedLive.streamerName);
+              onLiveEndedRef.current?.(id, endedLive.streamerName);
             }
           });
         }
@@ -124,13 +129,13 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
       // Detect ended lives
       const currentLiveIds = new Set(transformedLives.map((l) => l.id));
       
-      if (onLiveEnded) {
+      if (onLiveEndedRef.current && previousLiveIdsRef.current.size > 0) {
         previousLiveIdsRef.current.forEach((id) => {
           if (!currentLiveIds.has(id)) {
             const endedLive = previousLivesMapRef.current.get(id);
             if (endedLive) {
               console.log("Live ended detected:", id, endedLive.streamerName);
-              onLiveEnded(id, endedLive.streamerName);
+              onLiveEndedRef.current?.(id, endedLive.streamerName);
             }
           }
         });
@@ -148,7 +153,7 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
     } finally {
       setIsLoading(false);
     }
-  }, [onLiveEnded]);
+  }, []); // Remove onLiveEnded from dependencies since we use ref
 
   useEffect(() => {
     fetchActiveLives();
