@@ -206,17 +206,6 @@ const Index = () => {
       </Helmet>
 
       <main className="fixed inset-0 bg-background">
-        {/* End of Live Inline Message */}
-        {endedLiveInfo && (
-          <EndOfLiveInline
-            streamerName={endedLiveInfo.streamerName}
-            creatorId={endedLiveInfo.creatorId}
-            avatarUrl={endedLiveInfo.avatar}
-            onTransitionComplete={handleEndOfLiveTransition}
-            duration={10}
-          />
-        )}
-
         {/* Header with Viewers + Koi Coins + Focus Toggle (right) */}
         <div className="fixed top-4 left-4 right-4 z-50 flex items-center justify-end pointer-events-none">
           {/* Empty left spacer */}
@@ -310,15 +299,28 @@ const Index = () => {
               key={live.id}
               className={`lg:absolute lg:inset-0 ${index === currentLiveIndex ? 'lg:block' : 'lg:hidden'}`}
             >
-              <LiveCard
-                live={live}
-                isActive={index === currentLiveIndex}
-                isFocusMode={isFocusMode}
-                isLayoutInverted={isLayoutInverted}
-                onLayoutInvertedChange={setIsLayoutInverted}
-                isMuted={isMuted}
-                onMuteChange={setIsMuted}
-              />
+              {/* Show end-of-live message if this live just ended */}
+              {endedLiveInfo && endedLiveInfo.id === live.id ? (
+                <div className="h-screen w-full snap-start snap-always flex items-center justify-center bg-background">
+                  <EndOfLiveInline
+                    streamerName={endedLiveInfo.streamerName}
+                    creatorId={endedLiveInfo.creatorId}
+                    avatarUrl={endedLiveInfo.avatar}
+                    onTransitionComplete={handleEndOfLiveTransition}
+                    duration={10}
+                  />
+                </div>
+              ) : (
+                <LiveCard
+                  live={live}
+                  isActive={index === currentLiveIndex}
+                  isFocusMode={isFocusMode}
+                  isLayoutInverted={isLayoutInverted}
+                  onLayoutInvertedChange={setIsLayoutInverted}
+                  isMuted={isMuted}
+                  onMuteChange={setIsMuted}
+                />
+              )}
             </div>
           ))}
         </div>
