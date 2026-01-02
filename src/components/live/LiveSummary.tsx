@@ -171,7 +171,7 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
             <SectionHeader title="Informations générales" icon={Video} section="general" />
             
             {expandedSections.general && (
-              <div className="mt-4 space-y-4">
+              <div className="mt-2 space-y-3">
                 <div className="text-center">
                   <h3 className="font-medium text-foreground text-lg">{summary.title}</h3>
                   {summary.description && (
@@ -189,58 +189,6 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
                     <span className="text-muted-foreground">{formatDuration(summary.durationSeconds)}</span>
                   </div>
                 </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Audience Section */}
-        <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-          <CardContent className="p-4">
-            <SectionHeader title="Audience" icon={Users} section="audience" color="text-gold" />
-            
-            {expandedSections.audience && (
-              <div className="mt-4 space-y-4">
-                <div className="grid grid-cols-3 gap-3">
-                  <StatCard 
-                    label="Spectateurs uniques" 
-                    value={summary.uniqueViewers} 
-                    icon={Users}
-                  />
-                  <StatCard 
-                    label="Pic simultané" 
-                    value={summary.peakViewers} 
-                    icon={TrendingUp}
-                    color="text-crimson"
-                  />
-                  <StatCard 
-                    label="Temps moyen" 
-                    value={formatDuration(summary.avgWatchTimeSeconds)} 
-                    icon={Clock}
-                    color="text-plum"
-                  />
-                </div>
-
-                {/* Device breakdown */}
-                {(summary.mobileViewers > 0 || summary.tabletViewers > 0 || summary.desktopViewers > 0) && (
-                  <div className="pt-2">
-                    <p className="text-xs text-muted-foreground mb-2">Répartition par appareil</p>
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-1.5 text-sm">
-                        <Smartphone className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-foreground">{summary.mobileViewers}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-sm">
-                        <Tablet className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-foreground">{summary.tabletViewers}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-sm">
-                        <Monitor className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-foreground">{summary.desktopViewers}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </CardContent>
@@ -307,6 +255,58 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
                           </div>
                         </div>
                       ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Audience Section */}
+        <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+          <CardContent className="p-4">
+            <SectionHeader title="Audience" icon={Users} section="audience" color="text-gold" />
+            
+            {expandedSections.audience && (
+              <div className="mt-4 space-y-4">
+                <div className="grid grid-cols-3 gap-3">
+                  <StatCard 
+                    label="Spectateurs uniques" 
+                    value={summary.uniqueViewers} 
+                    icon={Users}
+                  />
+                  <StatCard 
+                    label="Pic simultané" 
+                    value={summary.peakViewers} 
+                    icon={TrendingUp}
+                    color="text-crimson"
+                  />
+                  <StatCard 
+                    label="Temps moyen" 
+                    value={formatDuration(summary.avgWatchTimeSeconds)} 
+                    icon={Clock}
+                    color="text-plum"
+                  />
+                </div>
+
+                {/* Device breakdown */}
+                {(summary.mobileViewers > 0 || summary.tabletViewers > 0 || summary.desktopViewers > 0) && (
+                  <div className="pt-2">
+                    <p className="text-xs text-muted-foreground mb-2">Répartition par appareil</p>
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-1.5 text-sm">
+                        <Smartphone className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-foreground">{summary.mobileViewers}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-sm">
+                        <Tablet className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-foreground">{summary.tabletViewers}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-sm">
+                        <Monitor className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-foreground">{summary.desktopViewers}</span>
+                      </div>
                     </div>
                   </div>
                 )}
