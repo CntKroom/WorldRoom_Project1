@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, ShieldCheck, User, Loader2 } from "lucide-react";
+import { ArrowLeft, User, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import PublicCreatorProfile from "@/components/profile/PublicCreatorProfile";
 import { useUserProgression } from "@/hooks/useUserProgression";
-
+import UserBadges from "@/components/profile/UserBadges";
 interface ProfileData {
   id: string;
   username: string;
@@ -20,6 +19,7 @@ interface ProfileData {
   creator_description?: string | null;
   created_at?: string;
   total_xp?: number;
+  bio?: string | null;
 }
 
 const PublicProfile = () => {
@@ -57,18 +57,21 @@ const PublicProfile = () => {
           navigate("/profile");
           return;
         }
-        setProfileData(data);
         
-        // Fetch XP from profiles table if user is viewing their own profile
-        if (user && user.id === id) {
-          const { data: xpData } = await supabase
-            .from("profiles")
-            .select("total_xp")
-            .eq("id", id)
-            .single();
-          if (xpData) {
-            setTotalXp(xpData.total_xp || 0);
-          }
+        // Fetch bio and XP from profiles table
+        const { data: profileData } = await supabase
+          .from("profiles")
+          .select("bio, total_xp")
+          .eq("id", id)
+          .single();
+        
+        setProfileData({
+          ...data,
+          bio: profileData?.bio || null
+        });
+        
+        if (profileData?.total_xp) {
+          setTotalXp(profileData.total_xp);
         }
       }
       setIsLoading(false);
@@ -150,8 +153,15 @@ const PublicProfile = () => {
               {profileData.username}
             </h2>
 
+            {/* Bio/Description */}
+            {profileData.bio && (
+              <p className="text-sm text-muted-foreground mb-4 max-w-md">
+                {profileData.bio}
+              </p>
+            )}
+
             {/* Rank & Level Badge */}
-            <div className={`flex items-center gap-2 mb-3 px-3 py-1.5 rounded-full ${progression.rank.bgColor} ${progression.rank.borderColor} border`}>
+            <div className={`flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full ${progression.rank.bgColor} ${progression.rank.borderColor} border`}>
               <span className={`text-sm font-medium ${progression.rank.color} ${progression.rank.textGlow}`}>
                 {progression.rank.name}
               </span>
@@ -160,15 +170,11 @@ const PublicProfile = () => {
                 Niv. {progression.level}
               </span>
             </div>
+          </div>
 
-            {/* 18+ Badge - discret */}
-            <Badge 
-              variant="outline" 
-              className="border-muted-foreground/30 text-muted-foreground bg-muted/30 px-2 py-0.5 text-xs"
-            >
-              <ShieldCheck className="w-3 h-3 mr-1" />
-              18+
-            </Badge>
+          {/* User Badges Section */}
+          <div className="mt-8">
+            <UserBadges />
           </div>
         </div>
       </main>
