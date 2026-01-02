@@ -21,15 +21,62 @@ export const AVAILABLE_CREATOR_TAGS = [
   "Art",
 ] as const;
 
+// Activités
+export const ACTIVITY_TAGS = [
+  "Discussion",
+  "Cuisine",
+  "Ménage",
+  "Promenade",
+  "Bricolage",
+  "Rangement",
+  "Jeux",
+  "Sport",
+  "DIY",
+  "Quotidien",
+  "Murmure",
+  "Flirt",
+  "Etudes",
+  "Travail",
+  "Danse",
+  "Musique",
+  "Soins",
+  "SePrépare",
+  "Routine",
+  "Réveil",
+  "Détente",
+  "Coucher",
+] as const;
+
+// Style
+export const STYLE_TAGS = [
+  "Chic",
+  "Casual",
+  "Streetwear",
+  "Fashion",
+  "Rétro",
+  "Cosplay",
+  "Talons",
+  "Sneakers",
+  "Pieds",
+  "Collant",
+  "Décolleté",
+  "Moulant",
+  "Oversized",
+  "Transparent",
+  "Accessoires",
+] as const;
+
+// Mood
+export const MOOD_TAGS = [
+  "Timide",
+  "Malice",
+] as const;
+
+// Combined ambiance tags for backward compatibility
 export const AMBIANCE_TAGS = [
-  "Sensuel",
-  "Doux",
-  "Mystérieux",
-  "Intense",
-  "Playful",
-  "Romantique",
-  "Coquin",
-  "Élégant",
+  ...ACTIVITY_TAGS,
+  ...STYLE_TAGS,
+  ...MOOD_TAGS,
 ] as const;
 
 // ============ User Progression ============
