@@ -5,7 +5,6 @@ export { default as LiveSummary } from "./LiveSummary";
 export { default as ScheduleLiveForm } from "./ScheduleLiveForm";
 export { default as ScheduledLivesManager } from "./ScheduledLivesManager";
 export { default as EditLiveModal } from "./EditLiveModal";
-export { default as LiveNotificationBubble } from "./LiveNotificationBubble";
 export { default as CreatorLiveOverlay } from "./CreatorLiveOverlay";
 export { default as DonationPopup } from "./DonationPopup";
 export { default as DonationsHistory } from "./DonationsHistory";
