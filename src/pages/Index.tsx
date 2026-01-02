@@ -97,13 +97,15 @@ const Index = () => {
     }
   }, [currentLiveIndex, displayLives.length]);
 
-  // Clear end-of-live overlay only if user manually navigates to another live (index changes)
-  const previousLiveIndexRef = useRef(0);
+  // Track if user manually navigated (to clear overlay only on manual navigation)
+  const userNavigatedRef = useRef(false);
+  
+  // Clear end-of-live message only if user manually navigates (via arrows or swipe)
   useEffect(() => {
-    if (endedLiveInfo && previousLiveIndexRef.current !== currentLiveIndex) {
+    if (endedLiveInfo && userNavigatedRef.current) {
       setEndedLiveInfo(null);
+      userNavigatedRef.current = false;
     }
-    previousLiveIndexRef.current = currentLiveIndex;
   }, [currentLiveIndex, endedLiveInfo]);
 
   const handleAgeConfirm = () => {
@@ -121,18 +123,23 @@ const Index = () => {
       const scrollPosition = container.scrollTop;
       const itemHeight = window.innerHeight;
       const newIndex = Math.round(scrollPosition / itemHeight);
-      setCurrentLiveIndex(newIndex);
+      if (newIndex !== currentLiveIndex) {
+        // User swiped manually - mark as user navigation
+        userNavigatedRef.current = true;
+        setCurrentLiveIndex(newIndex);
+      }
     };
 
     container.addEventListener("scroll", handleScroll);
     return () => container.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [currentLiveIndex]);
 
   // Navigation functions for desktop arrows
   const goToPreviousLive = useCallback(() => {
     if (currentLiveIndex <= 0) return;
     
-    // Clear end-of-live overlay on manual navigation
+    // Mark as user navigation to clear end-of-live message
+    userNavigatedRef.current = true;
     setEndedLiveInfo(null);
     
     // On desktop, just change the index (lives are shown/hidden based on index)
@@ -153,7 +160,8 @@ const Index = () => {
   const goToNextLive = useCallback(() => {
     if (currentLiveIndex >= displayLives.length - 1) return;
     
-    // Clear end-of-live overlay on manual navigation
+    // Mark as user navigation to clear end-of-live message
+    userNavigatedRef.current = true;
     setEndedLiveInfo(null);
     
     // On desktop, just change the index (lives are shown/hidden based on index)
