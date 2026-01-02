@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import PublicCreatorProfile from "@/components/profile/PublicCreatorProfile";
+import { useUserProgression } from "@/hooks/useUserProgression";
 
 interface ProfileData {
   id: string;
@@ -18,6 +19,7 @@ interface ProfileData {
   cover_photo_url?: string | null;
   creator_description?: string | null;
   created_at?: string;
+  total_xp?: number;
 }
 
 const PublicProfile = () => {
@@ -25,8 +27,11 @@ const PublicProfile = () => {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const [totalXp, setTotalXp] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+
+  const progression = useUserProgression(totalXp);
 
   useEffect(() => {
     if (!id) {
@@ -53,6 +58,18 @@ const PublicProfile = () => {
           return;
         }
         setProfileData(data);
+        
+        // Fetch XP from profiles table if user is viewing their own profile
+        if (user && user.id === id) {
+          const { data: xpData } = await supabase
+            .from("profiles")
+            .select("total_xp")
+            .eq("id", id)
+            .single();
+          if (xpData) {
+            setTotalXp(xpData.total_xp || 0);
+          }
+        }
       }
       setIsLoading(false);
     };
@@ -132,6 +149,17 @@ const PublicProfile = () => {
             <h2 className="font-serif text-2xl font-medium text-foreground mb-3">
               {profileData.username}
             </h2>
+
+            {/* Rank & Level Badge */}
+            <div className={`flex items-center gap-2 mb-3 px-3 py-1.5 rounded-full ${progression.rank.bgColor} ${progression.rank.borderColor} border`}>
+              <span className={`text-sm font-medium ${progression.rank.color} ${progression.rank.textGlow}`}>
+                {progression.rank.name}
+              </span>
+              <span className="text-xs text-muted-foreground">•</span>
+              <span className="text-sm text-foreground">
+                Niv. {progression.level}
+              </span>
+            </div>
 
             {/* 18+ Badge - discret */}
             <Badge 
