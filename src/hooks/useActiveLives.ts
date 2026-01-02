@@ -5,7 +5,7 @@
  * removal when the live ends.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { CreatorTier } from "@/lib/creatorLevels";
 import { getCreatorTier } from "@/lib/creatorLevels";
@@ -36,13 +36,20 @@ export interface CreatorProfile {
   total_coins_received: number;
 }
 
-export function useActiveLives() {
+// Callback type for when a live ends
+export type OnLiveEndedCallback = (endedLiveId: string, streamerName: string) => void;
+
+export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
   const [activeLives, setActiveLives] = useState<ActiveLive[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
+  // Track previous live IDs to detect when one ends
+  const previousLiveIdsRef = useRef<Set<string>>(new Set());
+  const previousLivesMapRef = useRef<Map<string, ActiveLive>>(new Map());
 
   // Fetch active lives from database
-  const fetchActiveLives = async () => {
+  const fetchActiveLives = useCallback(async () => {
     try {
       // Fetch lives with status 'live' and join with profiles
       const { data: livesData, error: livesError } = await supabase
@@ -75,6 +82,17 @@ export function useActiveLives() {
       }
 
       if (!livesData) {
+        // Check if any lives ended
+        if (previousLiveIdsRef.current.size > 0 && onLiveEnded) {
+          previousLiveIdsRef.current.forEach((id) => {
+            const endedLive = previousLivesMapRef.current.get(id);
+            if (endedLive) {
+              onLiveEnded(id, endedLive.streamerName);
+            }
+          });
+        }
+        previousLiveIdsRef.current = new Set();
+        previousLivesMapRef.current = new Map();
         setActiveLives([]);
         return;
       }
@@ -103,6 +121,25 @@ export function useActiveLives() {
           };
         });
 
+      // Detect ended lives
+      const currentLiveIds = new Set(transformedLives.map((l) => l.id));
+      
+      if (onLiveEnded) {
+        previousLiveIdsRef.current.forEach((id) => {
+          if (!currentLiveIds.has(id)) {
+            const endedLive = previousLivesMapRef.current.get(id);
+            if (endedLive) {
+              console.log("Live ended detected:", id, endedLive.streamerName);
+              onLiveEnded(id, endedLive.streamerName);
+            }
+          }
+        });
+      }
+
+      // Update refs for next comparison
+      previousLiveIdsRef.current = currentLiveIds;
+      previousLivesMapRef.current = new Map(transformedLives.map((l) => [l.id, l]));
+
       setActiveLives(transformedLives);
       setError(null);
     } catch (err) {
@@ -111,7 +148,7 @@ export function useActiveLives() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [onLiveEnded]);
 
   useEffect(() => {
     fetchActiveLives();
@@ -137,7 +174,7 @@ export function useActiveLives() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [fetchActiveLives]);
 
   return {
     activeLives,
