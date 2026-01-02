@@ -172,8 +172,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         // Fetch profiles separately for each unique user
         const userIds = [...new Set(data.map(msg => msg.user_id))];
         const { data: profiles } = await supabase
-          .from("profiles")
-          .select("id, username, avatar_url, total_xp")
+          .from("public_profiles")
+          .select("id, username, avatar_url")
           .in("id", userIds);
 
         const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
@@ -187,7 +187,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             avatarUrl: profile?.avatar_url || null,
             message: msg.message,
             timestamp: new Date(msg.created_at).getTime(),
-            totalXp: profile?.total_xp || 0,
+            totalXp: 0,
           };
         });
         setMessages(formattedMessages);
@@ -209,8 +209,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         },
         async (payload) => {
           const { data: profile } = await supabase
-            .from("profiles")
-            .select("username, avatar_url, total_xp")
+            .from("public_profiles")
+            .select("id, username, avatar_url")
             .eq("id", payload.new.user_id)
             .maybeSingle();
 
@@ -221,7 +221,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             avatarUrl: profile?.avatar_url,
             message: payload.new.message,
             timestamp: new Date(payload.new.created_at).getTime(),
-            totalXp: profile?.total_xp || 0,
+            totalXp: 0,
           };
 
           setMessages((prev) => {

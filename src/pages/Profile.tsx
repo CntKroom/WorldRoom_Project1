@@ -112,10 +112,16 @@ const Profile = () => {
       <main className="min-h-screen bg-background">
         {/* Header with back button */}
         <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
-          <Button
+        <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate(-1)}
+            onClick={() => {
+              if (window.history.length > 1) {
+                navigate(-1);
+              } else {
+                navigate("/");
+              }
+            }}
             className="text-foreground/80 hover:text-foreground"
           >
             <ArrowLeft className="w-5 h-5" />
