@@ -172,14 +172,14 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
             
             {expandedSections.general && (
               <div className="mt-4 space-y-4">
-                <div>
+                <div className="text-center">
                   <h3 className="font-medium text-foreground text-lg">{summary.title}</h3>
                   {summary.description && (
                     <p className="text-sm text-muted-foreground mt-1">{summary.description}</p>
                   )}
                 </div>
                 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="flex items-center justify-center gap-6">
                   <div className="flex items-center gap-2 text-sm">
                     <Calendar className="w-4 h-4 text-muted-foreground" />
                     <span className="text-muted-foreground">{formatDate(summary.startedAt)}</span>
@@ -187,16 +187,6 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
                   <div className="flex items-center gap-2 text-sm">
                     <Clock className="w-4 h-4 text-muted-foreground" />
                     <span className="text-muted-foreground">{formatDuration(summary.durationSeconds)}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm col-span-2">
-                    {summary.liveType === 'video' ? (
-                      <Video className="w-4 h-4 text-muted-foreground" />
-                    ) : (
-                      <Mic className="w-4 h-4 text-muted-foreground" />
-                    )}
-                    <span className="text-muted-foreground">
-                      Live {summary.liveType === 'video' ? 'vidéo' : 'audio'}
-                    </span>
                   </div>
                 </div>
               </div>
@@ -263,13 +253,7 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
             
             {expandedSections.donations && (
               <div className="mt-4 space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <StatCard 
-                    label="Koi Coins reçus" 
-                    value={summary.totalCoinsReceived} 
-                    icon={Fish}
-                    color="text-gold"
-                  />
+                <div className="grid grid-cols-3 gap-3">
                   <StatCard 
                     label="Koi Credits gagnés" 
                     value={summary.totalCreditsEarned} 
