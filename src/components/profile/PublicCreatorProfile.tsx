@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 import { useCreatorScheduledLives } from "@/hooks/useScheduledLives";
+import ProfileActions from "./ProfileActions";
 import {
   CreatorProfileHeader,
   CreatorDescription,
@@ -190,6 +191,15 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
                   </>
                 )}
               </Button>
+            )}
+            
+            {/* Report/Block Actions (Non-owners only) */}
+            {!isOwner && user && (
+              <ProfileActions
+                targetUserId={profile.id}
+                targetUsername={profile.username}
+                targetUserType="creator"
+              />
             )}
           </div>
         </header>

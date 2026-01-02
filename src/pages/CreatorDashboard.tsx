@@ -19,6 +19,7 @@ import {
   Shield,
   History,
   CalendarPlus,
+  Ban,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +37,7 @@ import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 import { useLive, LiveConfig, LiveStats } from "@/hooks/useLive";
 import { useLiveSummary, LiveSummaryData } from "@/hooks/useLiveSummary";
 import { useScheduledLives } from "@/hooks/useScheduledLives";
+import BlockedUsersSection from "@/components/profile/BlockedUsersSection";
 import {
   PreLiveSetup,
   TechnicalCheck,
@@ -581,7 +583,14 @@ const CreatorDashboard = () => {
                 </CardContent>
               </Card>
 
-              {/* 5. Account Management */}
+              {/* 5. Blocked Users Section */}
+              <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+                <CardContent className="p-0 py-4">
+                  <BlockedUsersSection />
+                </CardContent>
+              </Card>
+
+              {/* 6. Account Management */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
                   <CardTitle className="font-serif text-lg">
