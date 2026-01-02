@@ -187,10 +187,13 @@ export const useLive = () => {
         throw new Error("Impossible de démarrer le live.");
       }
 
-      const startedAt = new Date().toISOString();
-      setCurrentLive((prev) =>
-        prev ? { ...prev, status: "live", startedAt } : prev
-      );
+      // Update the current live state immediately with "live" status
+      // instead of waiting for checkActiveLive async call
+      setCurrentLive({
+        ...currentLive,
+        status: "live",
+        startedAt: new Date().toISOString(),
+      });
 
       toast({
         title: "Live démarré !",

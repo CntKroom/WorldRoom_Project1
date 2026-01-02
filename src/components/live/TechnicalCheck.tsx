@@ -308,44 +308,24 @@ const TechnicalCheck = ({
       <audio ref={audioRef} autoPlay playsInline className="hidden" />
 
       {/* Full-screen 9:16 video feed */}
-      <div className="absolute inset-0 relative flex items-center justify-center">
+      <div className="absolute inset-0 flex items-center justify-center">
         <video
           ref={videoRef}
           autoPlay
           muted
           playsInline
-          className={cn("h-full w-full object-cover", !cameraOn && "hidden")}
+          className={cn(
+            "h-full w-full object-cover",
+            !cameraOn && "hidden"
+          )}
           style={{ transform: mirrorEnabled ? "scaleX(-1)" : "none" }}
         />
-
+        
         {/* Camera off placeholder */}
         {!cameraOn && (
           <div className="flex flex-col items-center justify-center gap-4 text-muted-foreground">
             <CameraOff className="w-16 h-16" />
             <p className="text-lg">Caméra désactivée</p>
-          </div>
-        )}
-
-        {/* Mirror toggle (always visible during technical check) */}
-        {videoEnabled && (
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={toggleMirror}
-              className={cn(
-                "h-11 rounded-full px-4 backdrop-blur-md border border-white/10",
-                mirrorEnabled
-                  ? "bg-primary/80 text-white hover:bg-primary"
-                  : "bg-black/40 text-white hover:bg-black/55"
-              )}
-              title={mirrorEnabled ? "Désactiver le miroir" : "Activer le miroir"}
-            >
-              <FlipHorizontal2 className="w-5 h-5 mr-2" />
-              <span className="text-sm font-medium">
-                Miroir caméra : {mirrorEnabled ? "ON" : "OFF"}
-              </span>
-            </Button>
           </div>
         )}
       </div>
@@ -610,7 +590,35 @@ const TechnicalCheck = ({
                 {audioMonitoring ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6" />}
               </Button>
             )}
+
+            {/* Mirror toggle */}
+            {videoEnabled && cameraOn && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleMirror}
+                className={cn(
+                  "w-14 h-14 rounded-full",
+                  mirrorEnabled 
+                    ? "bg-primary/80 text-white hover:bg-primary" 
+                    : "bg-white/20 text-white hover:bg-white/30"
+                )}
+                title={mirrorEnabled ? "Désactiver le miroir" : "Activer le miroir"}
+              >
+                <FlipHorizontal2 className="w-6 h-6" />
+              </Button>
+            )}
           </div>
+
+          {/* Mirror label */}
+          {videoEnabled && cameraOn && (
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <FlipHorizontal2 className="w-4 h-4 text-white/70" />
+              <span className="text-white/70 text-sm">
+                Miroir caméra : {mirrorEnabled ? "Activé" : "Désactivé"}
+              </span>
+            </div>
+          )}
 
           {/* Start live button */}
           <Button

@@ -84,7 +84,6 @@ const CreatorDashboard = () => {
     endLive,
     cancelLive,
     updateLive,
-    checkActiveLive,
   } = useLive();
 
   // Separate updating state for edit modal
@@ -186,17 +185,11 @@ const CreatorDashboard = () => {
   const handleTechnicalCheckReady = async (mirrorEnabled: boolean) => {
     // Update mirror setting in database before starting
     if (currentLive) {
-      const { error } = await supabase
+      await supabase
         .from("lives")
         .update({ mirror_enabled: mirrorEnabled })
         .eq("id", currentLive.id);
-
-      // Refresh local live session so the orientation matches instantly when switching to "live"
-      if (!error) {
-        await checkActiveLive();
-      }
     }
-
     const success = await startLive();
     if (success) {
       setLiveStep("live");
