@@ -32,6 +32,7 @@ const Profile = () => {
   const [userData, setUserData] = useState({
     pseudo: "Utilisateur",
     avatar: "",
+    bio: null as string | null,
   });
 
   const fetchProfile = useCallback(async () => {
@@ -42,7 +43,7 @@ const Profile = () => {
     
     const { data, error } = await supabase
       .from("profiles")
-      .select("is_creator, username, avatar_url, total_xp, last_profile_edit_at")
+      .select("is_creator, username, avatar_url, bio, total_xp, last_profile_edit_at")
       .eq("id", user.id)
       .maybeSingle();
     
@@ -53,6 +54,7 @@ const Profile = () => {
       setUserData({
         pseudo: data.username || "Utilisateur",
         avatar: data.avatar_url || "",
+        bio: data.bio,
       });
     }
     setIsLoading(false);
@@ -135,6 +137,7 @@ const Profile = () => {
             <UserIdentity
               pseudo={userData.pseudo}
               avatar={userData.avatar}
+              bio={userData.bio}
               isEditing={isEditing}
               userId={user?.id}
               lastProfileEditAt={lastProfileEditAt}
