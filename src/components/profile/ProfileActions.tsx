@@ -93,7 +93,7 @@ const ProfileActions = ({
               className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
               <Ban className="w-4 h-4 mr-2" />
-              Bloquer cet utilisateur
+              Bloquer
             </Button>
           )}
         </div>
