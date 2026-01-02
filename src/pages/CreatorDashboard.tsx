@@ -350,7 +350,11 @@ const CreatorDashboard = () => {
         <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
           {/* Live Summary Screen */}
           {liveStep === "summary" && liveSummaryData && (
-            <LiveSummary summary={liveSummaryData} onClose={handleSummaryClose} />
+            <LiveSummary 
+              summary={liveSummaryData} 
+              onClose={handleSummaryClose} 
+              creatorTotalCoins={profile?.total_coins_received}
+            />
           )}
 
           {/* Technical Check Screen - now rendered fullscreen above */}

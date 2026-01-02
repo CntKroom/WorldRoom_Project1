@@ -37,9 +37,10 @@ import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 interface LiveSummaryProps {
   summary: LiveSummaryData;
   onClose: () => void;
+  creatorTotalCoins?: number;
 }
 
-const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
+const LiveSummary = ({ summary, onClose, creatorTotalCoins }: LiveSummaryProps) => {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     general: true,
     audience: true,
@@ -169,15 +170,17 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
     summary, 
     expandedSections, 
     SectionHeader, 
-    StatCard 
+    StatCard,
+    creatorTotalCoins
   }: { 
     summary: LiveSummaryData;
     expandedSections: Record<string, boolean>;
     SectionHeader: any;
     StatCard: any;
+    creatorTotalCoins: number;
   }) => {
-    // Calculate progression based on total coins received after this live
-    const totalCoinsAfter = summary.totalCoinsReceived;
+    // Use the creator's actual total coins from their profile, not just from this live
+    const totalCoinsAfter = creatorTotalCoins;
     const coinsFromThisLive = summary.totalCreditsEarned;
     const totalCoinsBefore = totalCoinsAfter - coinsFromThisLive;
     
@@ -496,6 +499,7 @@ const LiveSummary = ({ summary, onClose }: LiveSummaryProps) => {
           expandedSections={expandedSections}
           SectionHeader={SectionHeader}
           StatCard={StatCard}
+          creatorTotalCoins={creatorTotalCoins ?? summary.totalCoinsReceived}
         />
 
         {/* Insights Section */}
