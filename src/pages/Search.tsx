@@ -10,6 +10,7 @@ import { useActiveLives } from "@/hooks/useActiveLives";
 import { supabase } from "@/integrations/supabase/client";
 import { CreatorLevelBadge } from "@/components/creator";
 import { getCreatorTier, CREATOR_TIERS } from "@/lib/creatorLevels";
+import CollapsibleTags from "@/components/ui/collapsible-tags";
 
 interface CreatorProfile {
   id: string;
@@ -167,23 +168,12 @@ const Search = () => {
         {/* Tags Section */}
         <section className="px-4 py-4">
           <h2 className="font-serif text-lg mb-3 text-foreground/80">Ambiances</h2>
-          <div className="flex flex-wrap gap-2">
-            {ambianceTags.map((tag) => (
-              <button
-                key={tag.id}
-                onClick={() => handleTagToggle(tag.id)}
-                className={cn(
-                  "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200",
-                  selectedTags.includes(tag.id)
-                    ? "bg-crimson/80 text-white border border-crimson glow-crimson"
-                    : "bg-card/50 border border-border/50 text-foreground/80 hover:bg-card/80"
-                )}
-              >
-                <span className="mr-1.5">{tag.icon}</span>
-                {tag.label}
-              </button>
-            ))}
-          </div>
+          <CollapsibleTags
+            tags={ambianceTags}
+            selectedTags={selectedTags}
+            onTagToggle={handleTagToggle}
+            initialVisibleCount={8}
+          />
         </section>
 
         {/* Results Section */}
