@@ -97,17 +97,14 @@ const Index = () => {
     }
   }, [currentLiveIndex, displayLives.length]);
 
-  // Clear end-of-live overlay if user swipes/navigates
+  // Clear end-of-live overlay only if user manually navigates to another live (index changes)
+  const previousLiveIndexRef = useRef(0);
   useEffect(() => {
-    if (endedLiveInfo) {
-      // If user navigates manually, clear the overlay
-      const currentLive = displayLives[currentLiveIndex];
-      if (currentLive && currentLive.id !== endedLiveInfo.id) {
-        setEndedLiveInfo(null);
-      }
+    if (endedLiveInfo && previousLiveIndexRef.current !== currentLiveIndex) {
+      setEndedLiveInfo(null);
     }
-  }, [currentLiveIndex, displayLives, endedLiveInfo]);
-
+    previousLiveIndexRef.current = currentLiveIndex;
+  }, [currentLiveIndex, endedLiveInfo]);
 
   const handleAgeConfirm = () => {
     sessionStorage.setItem("age-verified", "true");
