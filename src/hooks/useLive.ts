@@ -4,6 +4,14 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
 
+// Notification callback types for live events
+export type LiveNotificationType = "start" | "end" | null;
+export interface LiveNotificationState {
+  type: LiveNotificationType;
+  message: string;
+  description?: string;
+}
+
 type LiveStatus = Database["public"]["Enums"]["live_status"];
 type LiveType = Database["public"]["Enums"]["live_type"];
 
@@ -52,6 +60,11 @@ export const useLive = () => {
   const [currentLive, setCurrentLive] = useState<LiveSession | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasActiveLive, setHasActiveLive] = useState(false);
+  const [notification, setNotification] = useState<LiveNotificationState | null>(null);
+
+  const clearNotification = useCallback(() => {
+    setNotification(null);
+  }, []);
 
   // Check for existing active live session
   const checkActiveLive = useCallback(async () => {
@@ -192,9 +205,11 @@ export const useLive = () => {
         startedAt: new Date().toISOString(),
       });
 
-      toast({
-        title: "Live démarré !",
-        description: "Vous êtes maintenant en direct.",
+      // Show notification bubble instead of toast
+      setNotification({
+        type: "start",
+        message: "Live démarré !",
+        description: "Vous êtes maintenant en direct",
       });
 
       return true;
@@ -239,9 +254,11 @@ export const useLive = () => {
       setCurrentLive(null);
       setHasActiveLive(false);
 
-      toast({
-        title: "Live terminé",
-        description: "Votre live a été enregistré.",
+      // Show notification bubble instead of toast
+      setNotification({
+        type: "end",
+        message: "Live terminé",
+        description: "Votre live a été enregistré",
       });
 
       return stats;
@@ -356,6 +373,8 @@ export const useLive = () => {
     currentLive,
     hasActiveLive,
     isLoading,
+    notification,
+    clearNotification,
     createLive,
     startLive,
     endLive,
