@@ -466,6 +466,7 @@ export type Database = {
           is_creator: boolean
           koi_coins: number
           koi_credits: number
+          last_profile_edit_at: string | null
           total_coins_received: number
           total_xp: number
           username: string
@@ -482,6 +483,7 @@ export type Database = {
           is_creator?: boolean
           koi_coins?: number
           koi_credits?: number
+          last_profile_edit_at?: string | null
           total_coins_received?: number
           total_xp?: number
           username: string
@@ -498,6 +500,7 @@ export type Database = {
           is_creator?: boolean
           koi_coins?: number
           koi_credits?: number
+          last_profile_edit_at?: string | null
           total_coins_received?: number
           total_xp?: number
           username?: string
