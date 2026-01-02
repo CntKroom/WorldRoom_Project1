@@ -170,38 +170,27 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             <ArrowLeft className="w-5 h-5" />
           </Button>
 
-          <div className="flex items-center gap-2">
-            {/* Edit Mode Toggle (Owner only) */}
-            {isOwner && (
-              <Button
-                variant={isEditMode ? "default" : "outline"}
-                size="sm"
-                onClick={() => setIsEditMode(!isEditMode)}
-                className={isEditMode ? "bg-gold text-background hover:bg-gold/90" : "bg-background/50 backdrop-blur-sm"}
-              >
-                {isEditMode ? (
-                  <>
-                    <Eye className="w-4 h-4 mr-2" />
-                    Aperçu
-                  </>
-                ) : (
-                  <>
-                    <Edit3 className="w-4 h-4 mr-2" />
-                    Modifier
-                  </>
-                )}
-              </Button>
-            )}
-            
-            {/* Report/Block Actions (Non-owners only) */}
-            {!isOwner && user && (
-              <ProfileActions
-                targetUserId={profile.id}
-                targetUsername={profile.username}
-                targetUserType="creator"
-              />
-            )}
-          </div>
+          {/* Edit Mode Toggle (Owner only) */}
+          {isOwner && (
+            <Button
+              variant={isEditMode ? "default" : "outline"}
+              size="sm"
+              onClick={() => setIsEditMode(!isEditMode)}
+              className={isEditMode ? "bg-gold text-background hover:bg-gold/90" : "bg-background/50 backdrop-blur-sm"}
+            >
+              {isEditMode ? (
+                <>
+                  <Eye className="w-4 h-4 mr-2" />
+                  Aperçu
+                </>
+              ) : (
+                <>
+                  <Edit3 className="w-4 h-4 mr-2" />
+                  Modifier
+                </>
+              )}
+            </Button>
+          )}
         </header>
 
         {/* Edit Mode Banner */}
@@ -276,6 +265,18 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             creatorId={profile.id}
             createdAt={profile.created_at}
           />
+
+          {/* Report/Block Actions - Bottom of profile */}
+          {!isOwner && user && (
+            <div className="mx-6 mt-8 pt-6 border-t border-border/30">
+              <ProfileActions
+                targetUserId={profile.id}
+                targetUsername={profile.username}
+                targetUserType="creator"
+                variant="bottom"
+              />
+            </div>
+          )}
         </div>
       </main>
     </>
