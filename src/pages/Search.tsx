@@ -72,9 +72,10 @@ const Search = () => {
         creator.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (creator.creator_bio?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
 
+      // Compare tags case-insensitively
       const matchesTags =
         selectedTags.length === 0 ||
-        (creator.creator_tags?.some((tag) => selectedTags.includes(tag)) ?? false);
+        (creator.creator_tags?.some((tag) => selectedTags.includes(tag.toLowerCase())) ?? false);
 
       return matchesSearch && matchesTags;
     });
@@ -87,8 +88,10 @@ const Search = () => {
         live.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (live.description?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false);
 
+      // Compare tags case-insensitively (selectedTags are lowercase IDs, live.tags may be labels)
       const matchesTags =
-        selectedTags.length === 0 || live.tags.some((tag) => selectedTags.includes(tag));
+        selectedTags.length === 0 || 
+        live.tags.some((tag) => selectedTags.includes(tag.toLowerCase()));
 
       return matchesSearch && matchesTags;
     });
