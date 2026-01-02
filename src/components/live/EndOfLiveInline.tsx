@@ -43,17 +43,14 @@ const EndOfLiveInline = ({
     .slice(0, 2);
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none animate-fade-in">
-      {/* Background overlay - allows touch passthrough */}
-      <div className="absolute inset-0 bg-background/95 backdrop-blur-md" />
-      
+    <div className="absolute inset-0 z-40 flex items-center justify-center bg-background/95 backdrop-blur-md animate-fade-in">
       {/* 9:16 aspect ratio container */}
       <div className="relative w-full h-full lg:w-auto lg:aspect-[9/16] lg:h-full lg:max-w-[56.25vh] flex items-center justify-center">
         {/* Subtle gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-crimson/10 via-background to-plum/10" />
         
-        {/* Content - interactive elements only */}
-        <div className="relative z-10 text-center px-8 pointer-events-auto">
+        {/* Content */}
+        <div className="relative z-10 text-center px-8">
           {/* Clickable avatar */}
           <Link 
             to={`/profile/${creatorId}`}
