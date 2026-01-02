@@ -60,21 +60,13 @@ const PublicProfile = () => {
           return;
         }
         
-        // Fetch bio and XP from profiles table
-        const { data: profileData } = await supabase
-          .from("profiles")
-          .select("bio, total_xp")
-          .eq("id", id)
-          .single();
-        
+        // For non-creators, we cannot fetch private data due to RLS
+        // Set basic profile data from public_profiles view
         setProfileData({
           ...data,
-          bio: profileData?.bio || null
+          bio: null
         });
-        
-        if (profileData?.total_xp) {
-          setTotalXp(profileData.total_xp);
-        }
+        setTotalXp(0);
       }
       setIsLoading(false);
     };
