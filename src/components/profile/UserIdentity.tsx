@@ -274,7 +274,7 @@ const UserIdentity = ({
   };
 
   return (
-    <div className="px-6 pt-4 pb-6">
+    <div className="px-6 pt-8 pb-6">
       <div className="flex flex-col items-center text-center">
         {/* Avatar */}
         <div className="relative mb-4">
