@@ -126,7 +126,7 @@ const Profile = () => {
               variant="ghost"
               size="icon"
               onClick={() => setIsEditing(!isEditing)}
-              className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
+              className="text-foreground/60 hover:text-foreground hover:bg-transparent"
               aria-label={isEditing ? "Quitter le mode édition" : "Activer le mode édition"}
             >
               <Edit3 className="w-5 h-5" />
