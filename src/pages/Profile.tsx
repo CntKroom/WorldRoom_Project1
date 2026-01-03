@@ -110,8 +110,8 @@ const Profile = () => {
       </Helmet>
 
       <main className="min-h-screen bg-background">
-        {/* Header with back button */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
+        {/* Header with back button only */}
+        <header className="fixed top-0 left-0 right-0 z-50 flex items-center px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
           <Button
             variant="ghost"
             size="icon"
@@ -120,18 +120,21 @@ const Profile = () => {
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="font-serif text-lg">Mon Profil</h1>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsEditing(!isEditing)}
-            className="text-foreground/80 hover:text-foreground"
-          >
-            <Edit3 className="w-5 h-5" />
-          </Button>
         </header>
 
         <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar">
+          {/* Page title and edit button */}
+          <div className="relative px-6 mb-6">
+            <h1 className="font-serif text-lg text-center">Mon Profil</h1>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsEditing(!isEditing)}
+              className="absolute top-0 right-6 text-foreground/80 hover:text-foreground"
+            >
+              <Edit3 className="w-5 h-5" />
+            </Button>
+          </div>
 
           {/* ====== SECTION 1: Identité ====== */}
           <section className="animate-fade-in-up">

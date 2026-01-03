@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Shield, Lock, ShoppingBag, ChevronRight } from "lucide-react";
+import { ArrowLeft, Shield, Lock, ShoppingBag, ChevronRight, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import UserNotifications from "@/components/profile/UserNotifications";
+import PurchaseHistory from "@/components/profile/PurchaseHistory";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 const Settings = () => {
   const navigate = useNavigate();
+  const [isPurchaseHistoryOpen, setIsPurchaseHistoryOpen] = useState(false);
 
   const handleBack = () => {
     navigate("/profile", { replace: true });
@@ -66,19 +70,26 @@ const Settings = () => {
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </button>
 
-            {/* Historique d'achat */}
-            <button className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <ShoppingBag className="w-5 h-5 text-primary" />
-                </div>
-                <div className="text-left">
-                  <p className="text-sm font-medium text-foreground">Historique d'achat</p>
-                  <p className="text-xs text-muted-foreground">Voir vos transactions</p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </button>
+            {/* Historique d'achat - Collapsible */}
+            <Collapsible open={isPurchaseHistoryOpen} onOpenChange={setIsPurchaseHistoryOpen}>
+              <CollapsibleTrigger asChild>
+                <button className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <ShoppingBag className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-sm font-medium text-foreground">Historique d'achat</p>
+                      <p className="text-xs text-muted-foreground">Voir vos transactions</p>
+                    </div>
+                  </div>
+                  <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${isPurchaseHistoryOpen ? "rotate-180" : ""}`} />
+                </button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-3">
+                <PurchaseHistory />
+              </CollapsibleContent>
+            </Collapsible>
           </div>
         </div>
       </main>
