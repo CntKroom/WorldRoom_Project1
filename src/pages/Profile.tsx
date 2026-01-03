@@ -110,31 +110,32 @@ const Profile = () => {
       </Helmet>
 
       <main className="min-h-screen bg-background">
-        {/* Top controls (in page flow): back + edit */}
-        <div className="px-4 pt-4">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate("/")}
-              className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
+        {/* Fixed header for back button only */}
+        <header className="fixed top-0 left-0 z-50 p-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/")}
+            className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+        </header>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsEditing(!isEditing)}
-              className="text-foreground/60 hover:text-foreground hover:bg-transparent"
-              aria-label={isEditing ? "Quitter le mode édition" : "Activer le mode édition"}
-            >
-              <Edit3 className="w-5 h-5" />
-            </Button>
-          </div>
+        {/* Edit button positioned absolutely on the right */}
+        <div className="absolute top-4 right-4 z-40">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsEditing(!isEditing)}
+            className="text-foreground/60 hover:text-foreground hover:bg-transparent"
+            aria-label={isEditing ? "Quitter le mode édition" : "Activer le mode édition"}
+          >
+            <Edit3 className="w-5 h-5" />
+          </Button>
         </div>
 
-        <div className="pt-2 pb-24 overflow-y-auto hide-scrollbar">
+        <div className="pb-24 overflow-y-auto hide-scrollbar">
           <h1 className="sr-only">Mon Profil</h1>
 
 

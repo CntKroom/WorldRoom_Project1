@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Shield, Lock, ShoppingBag, ChevronRight, ChevronDown, Ban, Bell } from "lucide-react";
+import { ArrowLeft, Shield, Lock, ShoppingBag, ChevronRight, ChevronDown, Ban, Bell, HelpCircle, MessageSquare, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import UserNotifications from "@/components/profile/UserNotifications";
 import PurchaseHistory from "@/components/profile/PurchaseHistory";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Switch } from "@/components/ui/switch";
+
 const Settings = () => {
   const navigate = useNavigate();
   const [noAdsEnabled, setNoAdsEnabled] = useState(false);
   const [isPurchaseHistoryOpen, setIsPurchaseHistoryOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const handleBack = () => {
     navigate("/profile", { replace: true });
@@ -25,8 +27,8 @@ const Settings = () => {
       </Helmet>
 
       <main className="min-h-screen bg-background">
-        {/* Header: back button only */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
+        {/* Fixed header for back button only */}
+        <header className="fixed top-0 left-0 z-50 p-4">
           <Button
             variant="ghost"
             size="icon"
@@ -106,6 +108,34 @@ const Settings = () => {
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-3">
                 <PurchaseHistory />
+              </CollapsibleContent>
+            </Collapsible>
+
+            {/* Aide - Collapsible */}
+            <Collapsible open={isHelpOpen} onOpenChange={setIsHelpOpen}>
+              <CollapsibleTrigger asChild>
+                <button className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center">
+                      <HelpCircle className="w-5 h-5 text-blue-400" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-sm font-medium text-foreground">Aide</p>
+                      <p className="text-xs text-muted-foreground">Support et feedback</p>
+                    </div>
+                  </div>
+                  <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${isHelpOpen ? "rotate-180" : ""}`} />
+                </button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-3 space-y-2 pl-4">
+                <button className="w-full flex items-center gap-3 py-3 px-4 bg-card/20 rounded-lg hover:bg-card/40 transition-colors">
+                  <AlertTriangle className="w-4 h-4 text-orange-400" />
+                  <span className="text-sm text-foreground">Signaler un problème</span>
+                </button>
+                <button className="w-full flex items-center gap-3 py-3 px-4 bg-card/20 rounded-lg hover:bg-card/40 transition-colors">
+                  <MessageSquare className="w-4 h-4 text-green-400" />
+                  <span className="text-sm text-foreground">Donnez-nous votre avis</span>
+                </button>
               </CollapsibleContent>
             </Collapsible>
 
