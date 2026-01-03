@@ -122,20 +122,19 @@ const Profile = () => {
           </Button>
         </header>
 
-        {/* Page top-right edit control (NOT in header) */}
-        <div className="fixed top-3 right-4 z-50">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsEditing(!isEditing)}
-            className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
-            aria-label={isEditing ? "Quitter le mode édition" : "Activer le mode édition"}
-          >
-            <Edit3 className="w-5 h-5" />
-          </Button>
-        </div>
-
-        <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar">
+        <div className="pt-14 pb-24 overflow-y-auto hide-scrollbar">
+          {/* Edit button - top right inside the page */}
+          <div className="flex justify-end px-4 mb-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsEditing(!isEditing)}
+              className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
+              aria-label={isEditing ? "Quitter le mode édition" : "Activer le mode édition"}
+            >
+              <Edit3 className="w-5 h-5" />
+            </Button>
+          </div>
           <h1 className="sr-only">Mon Profil</h1>
 
 
