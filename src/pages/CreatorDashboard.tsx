@@ -433,43 +433,6 @@ const CreatorDashboard = () => {
                           level={creatorProgression.currentTier}
                           size="md"
                         />
-                        <Badge
-                          variant="secondary"
-                          className="bg-gold/20 text-gold border-gold/30"
-                        >
-                          18+ vérifié
-                        </Badge>
-                      </div>
-
-                      <div className="flex items-center gap-4 text-sm">
-                        <span
-                          className={cn(
-                            "flex items-center gap-1.5",
-                            isLive ? "text-crimson-glow" : "text-muted-foreground"
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "w-2 h-2 rounded-full",
-                              isLive
-                                ? "bg-crimson animate-pulse"
-                                : "bg-muted-foreground"
-                            )}
-                          />
-                          {isLive ? "En live" : "Hors ligne"}
-                        </span>
-
-                        <Separator orientation="vertical" className="h-4" />
-
-                        <span className="flex items-center gap-1.5 text-green-500">
-                          <Mic className="w-4 h-4" />
-                          Micro prêt
-                        </span>
-
-                        <span className="flex items-center gap-1.5 text-green-500">
-                          <Camera className="w-4 h-4" />
-                          Caméra prête
-                        </span>
                       </div>
                     </div>
 
@@ -494,7 +457,7 @@ const CreatorDashboard = () => {
               </Card>
 
               {/* 2. Quick Actions */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <Button
                   variant="outline"
                   className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-gold/50 hover:bg-gold/5"
@@ -502,14 +465,6 @@ const CreatorDashboard = () => {
                 >
                   <Calendar className="w-5 h-5 text-gold" />
                   <span className="text-xs">Planning</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-crimson/50 hover:bg-crimson/5"
-                  onClick={() => navigate("/profile")}
-                >
-                  <Settings className="w-5 h-5 text-gold" />
-                  <span className="text-xs">Modifier profil</span>
                 </Button>
                 <Button
                   variant="outline"
@@ -534,11 +489,12 @@ const CreatorDashboard = () => {
                 </Button>
                 <Button
                   variant="outline"
-                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-crimson/50 hover:bg-crimson/5"
+                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-gold/50 hover:bg-gold/5"
                   onClick={() => navigate("/shop")}
                 >
                   <Coins className="w-5 h-5 text-gold" />
-                  <span className="text-xs">Koi Coins</span>
+                  <span className="text-xs font-semibold">{profile?.koi_coins?.toLocaleString("fr-FR") || 0}</span>
+                  <span className="text-xs text-muted-foreground">Koi Coins</span>
                 </Button>
               </div>
 
