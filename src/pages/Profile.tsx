@@ -110,28 +110,34 @@ const Profile = () => {
       </Helmet>
 
       <main className="min-h-screen bg-background">
-        {/* Header with back button, title and edit button */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
+        {/* Header: back button only (round) */}
+        <header className="fixed top-0 left-0 right-0 z-50 flex items-center px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate("/")}
-            className="text-foreground/80 hover:text-foreground"
+            className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="font-serif text-lg">Mon Profil</h1>
+        </header>
+
+        {/* Page top-right edit control (NOT in header) */}
+        <div className="fixed top-3 right-4 z-50">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsEditing(!isEditing)}
-            className="text-foreground/80 hover:text-foreground"
+            className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
+            aria-label={isEditing ? "Quitter le mode édition" : "Activer le mode édition"}
           >
             <Edit3 className="w-5 h-5" />
           </Button>
-        </header>
+        </div>
 
         <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar">
+          <h1 className="sr-only">Mon Profil</h1>
+
 
           {/* ====== SECTION 1: Identité ====== */}
           <section className="animate-fade-in-up">
