@@ -12,12 +12,14 @@ import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useActiveLives } from "@/hooks/useActiveLives";
+import { useContentPreference } from "@/hooks/useContentPreference";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
 import AgeVerificationModal from "@/components/AgeVerificationModal";
 
 const Index = () => {
   const { user } = useAuth();
+  const { matchesPreference } = useContentPreference();
   const [currentLiveIndex, setCurrentLiveIndex] = useState(0);
   const [isFocusMode, setIsFocusMode] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -62,31 +64,38 @@ const Index = () => {
     });
   });
 
-  // Convert active lives to Live format, fallback to mock lives if none
+  // Convert active lives to Live format, filter by preference, fallback to mock lives if none
   const mappedLivesFromActive: Live[] = useMemo(() => {
     if (activeLives.length > 0) {
-      return activeLives.map((live): Live => ({
-        id: live.id,
-        creatorId: live.creatorId,
-        streamerName: live.streamerName,
-        title: live.title,
-        viewers: live.viewers,
-        tags: live.tags,
-        isLive: true,
-        thumbnail:
-          live.avatar ||
-          `https://images.unsplash.com/photo-1557683316-973673baf926?w=400&h=700&fit=crop`,
-        avatar:
-          live.avatar ||
-          `https://ui-avatars.com/api/?name=${encodeURIComponent(
-            live.streamerName
-          )}&background=8b1538&color=fff&size=100`,
-        creatorTier: live.creatorTier,
-        suggestion: live.description || undefined,
-      }));
+      // Filter by user's content preference
+      const filteredLives = activeLives.filter((live) => 
+        matchesPreference(live.creatorGender)
+      );
+
+      if (filteredLives.length > 0) {
+        return filteredLives.map((live): Live => ({
+          id: live.id,
+          creatorId: live.creatorId,
+          streamerName: live.streamerName,
+          title: live.title,
+          viewers: live.viewers,
+          tags: live.tags,
+          isLive: true,
+          thumbnail:
+            live.avatar ||
+            `https://images.unsplash.com/photo-1557683316-973673baf926?w=400&h=700&fit=crop`,
+          avatar:
+            live.avatar ||
+            `https://ui-avatars.com/api/?name=${encodeURIComponent(
+              live.streamerName
+            )}&background=8b1538&color=fff&size=100`,
+          creatorTier: live.creatorTier,
+          suggestion: live.description || undefined,
+        }));
+      }
     }
     return mockLives;
-  }, [activeLives]);
+  }, [activeLives, matchesPreference]);
 
   // Local display list that can be "frozen" during end-of-live overlay
   const [displayLives, setDisplayLives] = useState<Live[]>(mappedLivesFromActive);

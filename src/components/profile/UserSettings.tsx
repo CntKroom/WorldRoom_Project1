@@ -3,6 +3,7 @@ import { Settings, Ban, ChevronRight, ChevronDown, HelpCircle, AlertTriangle, Me
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useNavigate } from "react-router-dom";
 import BlockedUsersSection from "./BlockedUsersSection";
+import ContentPreference from "./ContentPreference";
 
 const UserSettings = () => {
   const [isBlockedUsersOpen, setIsBlockedUsersOpen] = useState(false);
@@ -16,6 +17,8 @@ const UserSettings = () => {
       </h3>
       
       <div className="space-y-2">
+        {/* Content Preference */}
+        <ContentPreference />
         {/* Paramètres - Settings gear that navigates to settings page */}
         <button 
           onClick={() => navigate("/settings")}
