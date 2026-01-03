@@ -2,9 +2,14 @@ import { Helmet } from "react-helmet";
 import { ArrowLeft, Shield, Lock, ShoppingBag, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import UserNotifications from "@/components/profile/UserNotifications";
 
 const Settings = () => {
   const navigate = useNavigate();
+
+  const handleBack = () => {
+    navigate("/profile");
+  };
 
   return (
     <>
@@ -19,7 +24,7 @@ const Settings = () => {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate(-1)}
+            onClick={handleBack}
             className="text-foreground/80 hover:text-foreground"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -28,8 +33,11 @@ const Settings = () => {
           <div className="w-10" />
         </header>
 
-        <div className="pt-20 pb-24 px-6">
-          <div className="space-y-3">
+        <div className="pt-20 pb-24">
+          {/* Notifications Section */}
+          <UserNotifications />
+
+          <div className="space-y-3 px-6">
             {/* Sécurité & Consentement */}
             <button className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
               <div className="flex items-center gap-3">
