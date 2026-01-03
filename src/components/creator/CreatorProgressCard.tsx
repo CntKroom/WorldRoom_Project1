@@ -53,7 +53,7 @@ export function CreatorProgressCard({ progression, koiCredits = 0, className }: 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <CreatorLevelBadge tier={currentTier.tier} level={currentTier} size="lg" />
-            <span className="text-sm text-muted-foreground">Niveau actuel</span>
+            <span className="text-sm text-muted-foreground">Rang actuel</span>
           </div>
         </div>
 
