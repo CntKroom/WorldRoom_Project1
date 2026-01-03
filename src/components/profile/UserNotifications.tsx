@@ -21,7 +21,11 @@ const defaultSettings: NotificationSettings = {
   in_app_enabled: true,
 };
 
-const UserNotifications = () => {
+interface UserNotificationsProps {
+  isEmbedded?: boolean;
+}
+
+const UserNotifications = ({ isEmbedded = false }: UserNotificationsProps) => {
   const { user } = useAuth();
   const [settings, setSettings] = useState<NotificationSettings>(defaultSettings);
   const [isLoading, setIsLoading] = useState(true);
@@ -91,22 +95,26 @@ const UserNotifications = () => {
 
   if (isLoading) {
     return (
-      <section className="px-6 mb-6">
-        <h3 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">
-          Notifications
-        </h3>
+      <div className={isEmbedded ? "" : "px-6 mb-6"}>
+        {!isEmbedded && (
+          <h3 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">
+            Notifications
+          </h3>
+        )}
         <div className="flex items-center justify-center py-8">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </div>
-      </section>
+      </div>
     );
   }
 
   return (
-    <section className="px-6 mb-6">
-      <h3 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">
-        Notifications
-      </h3>
+    <section className={isEmbedded ? "" : "px-6 mb-6"}>
+      {!isEmbedded && (
+        <h3 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">
+          Notifications
+        </h3>
+      )}
 
       <div className="space-y-2">
         {/* Type de notifications */}

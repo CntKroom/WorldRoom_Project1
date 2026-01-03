@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Shield, Lock, ShoppingBag, ChevronRight, ChevronDown, Ban } from "lucide-react";
+import { ArrowLeft, Shield, Lock, ShoppingBag, ChevronRight, ChevronDown, Ban, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import UserNotifications from "@/components/profile/UserNotifications";
@@ -11,6 +11,7 @@ const Settings = () => {
   const navigate = useNavigate();
   const [noAdsEnabled, setNoAdsEnabled] = useState(false);
   const [isPurchaseHistoryOpen, setIsPurchaseHistoryOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
   const handleBack = () => {
     navigate("/profile", { replace: true });
@@ -24,25 +25,41 @@ const Settings = () => {
       </Helmet>
 
       <main className="min-h-screen bg-background">
-        {/* Header */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
+        {/* Header: back button only */}
+        <header className="fixed top-0 left-0 right-0 z-50 flex items-center px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
           <Button
             variant="ghost"
             size="icon"
             onClick={handleBack}
-            className="text-foreground/80 hover:text-foreground"
+            className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="font-serif text-lg">Paramètres</h1>
-          <div className="w-10" />
         </header>
 
-        <div className="pt-20 pb-24">
-          {/* Notifications Section */}
-          <UserNotifications />
-
+        <div className="pt-16 pb-24">
           <div className="space-y-3 px-6">
+            {/* Notifications - Collapsible */}
+            <Collapsible open={isNotificationsOpen} onOpenChange={setIsNotificationsOpen}>
+              <CollapsibleTrigger asChild>
+                <button className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-rose/10 flex items-center justify-center">
+                      <Bell className="w-5 h-5 text-rose" />
+                    </div>
+                    <div className="text-left">
+                      <p className="text-sm font-medium text-foreground">Notifications</p>
+                      <p className="text-xs text-muted-foreground">Gérer vos alertes</p>
+                    </div>
+                  </div>
+                  <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${isNotificationsOpen ? "rotate-180" : ""}`} />
+                </button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-3">
+                <UserNotifications isEmbedded />
+              </CollapsibleContent>
+            </Collapsible>
+
             {/* Sécurité & Consentement */}
             <button className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
               <div className="flex items-center gap-3">
