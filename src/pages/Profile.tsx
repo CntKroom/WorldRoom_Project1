@@ -110,21 +110,18 @@ const Profile = () => {
       </Helmet>
 
       <main className="min-h-screen bg-background">
-        {/* Header: back button only (round) */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate("/")}
-            className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-        </header>
+        {/* Top controls (in page flow): back + edit */}
+        <div className="px-4 pt-4">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/")}
+              className="rounded-full bg-card/40 border border-border/40 text-foreground/80 hover:text-foreground hover:bg-card/60"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
 
-        <div className="pt-14 pb-24 overflow-y-auto hide-scrollbar">
-          {/* Edit button - top right inside the page */}
-          <div className="flex justify-end px-4 mb-2">
             <Button
               variant="ghost"
               size="icon"
@@ -135,6 +132,9 @@ const Profile = () => {
               <Edit3 className="w-5 h-5" />
             </Button>
           </div>
+        </div>
+
+        <div className="pt-2 pb-24 overflow-y-auto hide-scrollbar">
           <h1 className="sr-only">Mon Profil</h1>
 
 
