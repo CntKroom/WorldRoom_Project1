@@ -13,6 +13,7 @@ import Auth from "./pages/Auth";
 import Shop from "./pages/Shop";
 import CreatorDashboard from "./pages/CreatorDashboard";
 import BecomeCreator from "./pages/BecomeCreator";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const AppContent = () => {
           <Route path="/shop" element={<Shop />} />
           <Route path="/creator" element={<CreatorDashboard />} />
           <Route path="/become-creator" element={<BecomeCreator />} />
+          <Route path="/settings" element={<Settings />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -112,7 +112,7 @@ const Profile = () => {
       <main className="min-h-screen bg-background">
         {/* Header with back button */}
         <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background via-background/95 to-transparent backdrop-blur-sm">
-        <Button
+          <Button
             variant="ghost"
             size="icon"
             onClick={() => {
@@ -127,28 +127,32 @@ const Profile = () => {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="font-serif text-lg">Mon Profil</h1>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsEditing(!isEditing)}
-            className="text-foreground/80 hover:text-foreground"
-          >
-            <Edit3 className="w-5 h-5" />
-          </Button>
+          <div className="w-10" />
         </header>
 
         <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar">
           {/* ====== SECTION 1: Identité ====== */}
           <section className="animate-fade-in-up">
-            <UserIdentity
-              pseudo={userData.pseudo}
-              avatar={userData.avatar}
-              bio={userData.bio}
-              isEditing={isEditing}
-              userId={user?.id}
-              lastProfileEditAt={lastProfileEditAt}
-              onProfileUpdate={fetchProfile}
-            />
+            <div className="relative">
+              {/* Edit button positioned in the identity section */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsEditing(!isEditing)}
+                className="absolute top-0 right-4 text-foreground/80 hover:text-foreground z-10"
+              >
+                <Edit3 className="w-5 h-5" />
+              </Button>
+              <UserIdentity
+                pseudo={userData.pseudo}
+                avatar={userData.avatar}
+                bio={userData.bio}
+                isEditing={isEditing}
+                userId={user?.id}
+                lastProfileEditAt={lastProfileEditAt}
+                onProfileUpdate={fetchProfile}
+              />
+            </div>
           </section>
 
           <Separator className="mx-6 my-4 bg-border/30" />
