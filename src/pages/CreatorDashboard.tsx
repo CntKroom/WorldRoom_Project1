@@ -38,6 +38,7 @@ import { useLive, LiveConfig, LiveStats } from "@/hooks/useLive";
 import { useLiveSummary, LiveSummaryData } from "@/hooks/useLiveSummary";
 import { useScheduledLives } from "@/hooks/useScheduledLives";
 import BlockedUsersSection from "@/components/profile/BlockedUsersSection";
+import ContentPreference from "@/components/profile/ContentPreference";
 import {
   PreLiveSetup,
   TechnicalCheck,
@@ -622,6 +623,8 @@ const CreatorDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1">
+                  <ContentPreference />
+
                   <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
                     <div className="flex items-center gap-3">
                       <Settings className="w-5 h-5 text-muted-foreground" />
