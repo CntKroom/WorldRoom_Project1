@@ -115,31 +115,23 @@ const Profile = () => {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => {
-              if (window.history.length > 1) {
-                navigate(-1);
-              } else {
-                navigate("/");
-              }
-            }}
+            onClick={() => navigate("/")}
             className="text-foreground/80 hover:text-foreground"
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <h1 className="font-serif text-lg">Mon Profil</h1>
-          <div className="w-10" />
-        </header>
-
-        <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar relative">
-          {/* Edit button positioned at top right of page */}
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsEditing(!isEditing)}
-            className="absolute top-2 right-4 text-foreground/80 hover:text-foreground z-10"
+            className="text-foreground/80 hover:text-foreground"
           >
             <Edit3 className="w-5 h-5" />
           </Button>
+        </header>
+
+        <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar">
 
           {/* ====== SECTION 1: Identité ====== */}
           <section className="animate-fade-in-up">

@@ -8,7 +8,7 @@ const Settings = () => {
   const navigate = useNavigate();
 
   const handleBack = () => {
-    navigate("/profile");
+    navigate("/profile", { replace: true });
   };
 
   return (
