@@ -10,9 +10,9 @@ import {
   UserIdentity,
   UserKoiCoins,
   UserFavorites,
-  UserNotifications,
   UserSettings,
 } from "@/components/profile";
+import UserSubscriptions from "@/components/profile/UserSubscriptions";
 import UserProgression from "@/components/profile/UserProgression";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -130,29 +130,28 @@ const Profile = () => {
           <div className="w-10" />
         </header>
 
-        <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar">
+        <div className="pt-16 pb-24 overflow-y-auto hide-scrollbar relative">
+          {/* Edit button positioned at top right of page */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsEditing(!isEditing)}
+            className="absolute top-2 right-4 text-foreground/80 hover:text-foreground z-10"
+          >
+            <Edit3 className="w-5 h-5" />
+          </Button>
+
           {/* ====== SECTION 1: Identité ====== */}
           <section className="animate-fade-in-up">
-            <div className="relative">
-              {/* Edit button positioned in the identity section */}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsEditing(!isEditing)}
-                className="absolute top-0 right-4 text-foreground/80 hover:text-foreground z-10"
-              >
-                <Edit3 className="w-5 h-5" />
-              </Button>
-              <UserIdentity
-                pseudo={userData.pseudo}
-                avatar={userData.avatar}
-                bio={userData.bio}
-                isEditing={isEditing}
-                userId={user?.id}
-                lastProfileEditAt={lastProfileEditAt}
-                onProfileUpdate={fetchProfile}
-              />
-            </div>
+            <UserIdentity
+              pseudo={userData.pseudo}
+              avatar={userData.avatar}
+              bio={userData.bio}
+              isEditing={isEditing}
+              userId={user?.id}
+              lastProfileEditAt={lastProfileEditAt}
+              onProfileUpdate={fetchProfile}
+            />
           </section>
 
           <Separator className="mx-6 my-4 bg-border/30" />
@@ -185,14 +184,14 @@ const Profile = () => {
 
           <Separator className="mx-6 my-4 bg-border/30" />
 
-          {/* ====== SECTION 4: Notifications ====== */}
+          {/* ====== SECTION: Abonnements ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "200ms" }}>
-            <UserNotifications />
+            <UserSubscriptions />
           </section>
 
           <Separator className="mx-6 my-4 bg-border/30" />
 
-          {/* ====== SECTION 5: Paramètres (includes Blocked Users) ====== */}
+          {/* ====== SECTION 5: Gestion du compte ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "250ms" }}>
             <UserSettings />
           </section>
