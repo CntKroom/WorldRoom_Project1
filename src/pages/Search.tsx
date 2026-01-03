@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
 import { useActiveLives } from "@/hooks/useActiveLives";
+import { useContentPreference } from "@/hooks/useContentPreference";
 import { supabase } from "@/integrations/supabase/client";
 import { CreatorLevelBadge } from "@/components/creator";
 import { getCreatorTier, CREATOR_TIERS } from "@/lib/creatorLevels";
@@ -20,6 +21,7 @@ interface CreatorProfile {
   creator_tags: string[] | null;
   creator_bio: string | null;
   total_coins_received: number;
+  creator_gender: string | null;
 }
 
 const Search = () => {
@@ -31,6 +33,7 @@ const Search = () => {
   const [isLoadingCreators, setIsLoadingCreators] = useState(true);
   
   const { activeLives, isLoading: livesLoading } = useActiveLives();
+  const { matchesPreference } = useContentPreference();
 
   // Fetch all creators
   useEffect(() => {
@@ -66,8 +69,13 @@ const Search = () => {
 
   // Filter and prioritize results
   const filteredResults = (() => {
-    // Filter creators based on search query and tags
+    // Filter creators based on search query, tags, and content preference
     const matchingCreators = allCreators.filter((creator) => {
+      // Filter by content preference first
+      if (!matchesPreference(creator.creator_gender)) {
+        return false;
+      }
+
       const matchesSearch =
         searchQuery === "" ||
         creator.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -81,8 +89,13 @@ const Search = () => {
       return matchesSearch && matchesTags;
     });
 
-    // Filter active lives based on search
+    // Filter active lives based on search and content preference
     const matchingLives = activeLives.filter((live) => {
+      // Filter by content preference first
+      if (!matchesPreference(live.creatorGender)) {
+        return false;
+      }
+
       const matchesSearch =
         searchQuery === "" ||
         live.streamerName.toLowerCase().includes(searchQuery.toLowerCase()) ||

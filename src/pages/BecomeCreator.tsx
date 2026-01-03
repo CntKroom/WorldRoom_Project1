@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Sparkles, Loader2, User, FileText, Tag } from "lucide-react";
+import { ArrowLeft, Sparkles, Loader2, User, FileText, Tag, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,6 +10,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { AVAILABLE_CREATOR_TAGS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+
+type CreatorGender = "female" | "male";
 
 const BecomeCreator = () => {
   const navigate = useNavigate();
@@ -19,6 +22,7 @@ const BecomeCreator = () => {
     displayName: "",
     bio: "",
     selectedTags: [] as string[],
+    gender: null as CreatorGender | null,
   });
 
   const handleTagToggle = (tag: string) => {
@@ -63,6 +67,15 @@ const BecomeCreator = () => {
       return;
     }
 
+    if (!formData.gender) {
+      toast({
+        title: "Genre requis",
+        description: "Veuillez sélectionner votre genre.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     const { error } = await supabase
@@ -73,6 +86,7 @@ const BecomeCreator = () => {
         creator_bio: formData.bio.trim() || null,
         creator_tags: formData.selectedTags,
         creator_activated_at: new Date().toISOString(),
+        creator_gender: formData.gender,
       })
       .eq("id", user.id);
 
@@ -190,8 +204,45 @@ const BecomeCreator = () => {
               </p>
             </div>
 
-            {/* Tags */}
+            {/* Gender Selection */}
             <div className="animate-fade-in-up" style={{ animationDelay: "200ms" }}>
+              <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
+                <Users className="w-4 h-4 text-muted-foreground" />
+                Genre <span className="text-destructive">*</span>
+              </label>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFormData((prev) => ({ ...prev, gender: "female" }))}
+                  className={cn(
+                    "flex-1 py-3 px-4 rounded-xl border-2 transition-all",
+                    formData.gender === "female"
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border/50 bg-card/50 text-muted-foreground hover:border-primary/50"
+                  )}
+                >
+                  Femme
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData((prev) => ({ ...prev, gender: "male" }))}
+                  className={cn(
+                    "flex-1 py-3 px-4 rounded-xl border-2 transition-all",
+                    formData.gender === "male"
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border/50 bg-card/50 text-muted-foreground hover:border-primary/50"
+                  )}
+                >
+                  Homme
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Ce choix ne pourra pas être modifié après validation
+              </p>
+            </div>
+
+            {/* Tags */}
+            <div className="animate-fade-in-up" style={{ animationDelay: "250ms" }}>
               <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
                 <Tag className="w-4 h-4 text-muted-foreground" />
                 Tes thématiques (max 3)
@@ -221,7 +272,7 @@ const BecomeCreator = () => {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-4 animate-fade-in-up" style={{ animationDelay: "250ms" }}>
+            <div className="pt-4 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
               <Button
                 type="submit"
                 disabled={isSubmitting}
@@ -243,7 +294,7 @@ const BecomeCreator = () => {
           </form>
 
           {/* Info */}
-          <p className="text-center text-xs text-muted-foreground mt-6 animate-fade-in-up" style={{ animationDelay: "300ms" }}>
+          <p className="text-center text-xs text-muted-foreground mt-6 animate-fade-in-up" style={{ animationDelay: "350ms" }}>
             En devenant créateur, tu acceptes nos conditions d'utilisation et notre
             charte de contenu.
           </p>

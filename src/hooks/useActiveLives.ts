@@ -24,6 +24,7 @@ export interface ActiveLive {
   creatorTier: CreatorTier;
   totalCoinsReceived: number;
   startedAt: string | null;
+  creatorGender: string | null;
 }
 
 export interface CreatorProfile {
@@ -34,6 +35,7 @@ export interface CreatorProfile {
   creator_tags: string[] | null;
   creator_bio: string | null;
   total_coins_received: number;
+  creator_gender: string | null;
 }
 
 // Callback type for when a live ends
@@ -73,7 +75,8 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
             avatar_url,
             is_creator,
             creator_tags,
-            total_coins_received
+            total_coins_received,
+            creator_gender
           )
         `)
         .eq("status", "live")
@@ -123,6 +126,7 @@ export function useActiveLives(onLiveEnded?: OnLiveEndedCallback) {
             creatorTier: creatorTier,
             totalCoinsReceived: live.total_coins_received,
             startedAt: live.started_at,
+            creatorGender: profile.creator_gender,
           };
         });
 

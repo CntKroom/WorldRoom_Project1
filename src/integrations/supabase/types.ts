@@ -457,11 +457,13 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          content_preference: Database["public"]["Enums"]["content_preference"]
           cover_photo_url: string | null
           created_at: string
           creator_activated_at: string | null
           creator_bio: string | null
           creator_description: string | null
+          creator_gender: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags: string[] | null
           id: string
           is_creator: boolean
@@ -475,11 +477,13 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          content_preference?: Database["public"]["Enums"]["content_preference"]
           cover_photo_url?: string | null
           created_at?: string
           creator_activated_at?: string | null
           creator_bio?: string | null
           creator_description?: string | null
+          creator_gender?: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags?: string[] | null
           id: string
           is_creator?: boolean
@@ -493,11 +497,13 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          content_preference?: Database["public"]["Enums"]["content_preference"]
           cover_photo_url?: string | null
           created_at?: string
           creator_activated_at?: string | null
           creator_bio?: string | null
           creator_description?: string | null
+          creator_gender?: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags?: string[] | null
           id?: string
           is_creator?: boolean
@@ -701,6 +707,8 @@ export type Database = {
       start_live: { Args: { p_live_id: string }; Returns: boolean }
     }
     Enums: {
+      content_preference: "female" | "male" | "both"
+      creator_gender: "female" | "male"
       koi_transaction_type:
         | "purchase"
         | "tip_sent"
@@ -842,6 +850,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      content_preference: ["female", "male", "both"],
+      creator_gender: ["female", "male"],
       koi_transaction_type: [
         "purchase",
         "tip_sent",
