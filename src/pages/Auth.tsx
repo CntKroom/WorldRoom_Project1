@@ -5,13 +5,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Check } from "lucide-react";
 import { z } from "zod";
+
+type ContentPreferenceValue = "female" | "male" | "both";
+
+const PREFERENCE_OPTIONS: { value: ContentPreferenceValue; label: string }[] = [
+  { value: "female", label: "Femmes" },
+  { value: "male", label: "Hommes" },
+  { value: "both", label: "Femmes et Hommes" },
+];
 
 const authSchema = z.object({
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
   username: z.string().min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères").optional(),
+  contentPreference: z.enum(["female", "male", "both"]).optional(),
 });
 
 const Auth = () => {
@@ -19,9 +28,10 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const [contentPreference, setContentPreference] = useState<ContentPreferenceValue | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; contentPreference?: string }>({});
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -42,26 +52,31 @@ const Auth = () => {
   }, [navigate]);
 
   const validateForm = () => {
+    const fieldErrors: typeof errors = {};
+    
     try {
       if (isLogin) {
         authSchema.pick({ email: true, password: true }).parse({ email, password });
       } else {
         authSchema.parse({ email, password, username });
+        
+        // Validate content preference for signup
+        if (!contentPreference) {
+          fieldErrors.contentPreference = "Veuillez sélectionner une préférence de contenu";
+        }
       }
-      setErrors({});
-      return true;
     } catch (error) {
       if (error instanceof z.ZodError) {
-        const fieldErrors: typeof errors = {};
         error.errors.forEach((err) => {
           if (err.path[0]) {
             fieldErrors[err.path[0] as keyof typeof errors] = err.message;
           }
         });
-        setErrors(fieldErrors);
       }
-      return false;
     }
+    
+    setErrors(fieldErrors);
+    return Object.keys(fieldErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -100,7 +115,7 @@ const Auth = () => {
           description: "Bienvenue !",
         });
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -126,6 +141,18 @@ const Auth = () => {
             });
           }
           return;
+        }
+
+        // Update the profile with content preference
+        if (data.user && contentPreference) {
+          const { error: updateError } = await supabase
+            .from("profiles")
+            .update({ content_preference: contentPreference })
+            .eq("id", data.user.id);
+
+          if (updateError) {
+            console.error("Error updating content preference:", updateError);
+          }
         }
 
         toast({
@@ -230,6 +257,41 @@ const Auth = () => {
               )}
             </div>
 
+            {/* Content Preference - Only for signup */}
+            {!isLogin && (
+              <div className="space-y-3">
+                <Label>Préférences de contenu <span className="text-destructive">*</span></Label>
+                <p className="text-xs text-muted-foreground">
+                  Choisissez le type de créateurs que vous souhaitez voir
+                </p>
+                <div className="space-y-2">
+                  {PREFERENCE_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => {
+                        setContentPreference(option.value);
+                        setErrors((prev) => ({ ...prev, contentPreference: undefined }));
+                      }}
+                      className={`w-full flex items-center justify-between py-3 px-4 rounded-lg border transition-all ${
+                        contentPreference === option.value
+                          ? "border-pink-500 bg-pink-500/10"
+                          : "border-border/50 bg-background/60 hover:border-border"
+                      }`}
+                    >
+                      <span className="text-sm text-foreground">{option.label}</span>
+                      {contentPreference === option.value && (
+                        <Check className="w-4 h-4 text-pink-400" />
+                      )}
+                    </button>
+                  ))}
+                </div>
+                {errors.contentPreference && (
+                  <p className="text-sm text-destructive">{errors.contentPreference}</p>
+                )}
+              </div>
+            )}
+
             <Button
               type="submit"
               disabled={loading}
@@ -245,6 +307,7 @@ const Auth = () => {
               onClick={() => {
                 setIsLogin(!isLogin);
                 setErrors({});
+                setContentPreference(null);
               }}
               className="text-gold-soft hover:text-gold transition-colors"
             >
