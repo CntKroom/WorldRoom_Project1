@@ -15,7 +15,7 @@ import CreatorDashboard from "./pages/CreatorDashboard";
 import BecomeCreator from "./pages/BecomeCreator";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
-import { TermsOfUse, TermsOfSale, PrivacyPolicy, CookiesPolicy, CommunityGuidelines, LegalNotice } from "./pages/legal";
+import { TermsOfUse, TermsOfSale, PrivacyPolicy, CookiesPolicy, CommunityGuidelines, LegalNotice, AdultOnly, Contact } from "./pages/legal";
 
 const queryClient = new QueryClient();
 
@@ -44,6 +44,8 @@ const AppContent = () => {
           <Route path="/legal/cookies" element={<CookiesPolicy />} />
           <Route path="/legal/community" element={<CommunityGuidelines />} />
           <Route path="/legal/notice" element={<LegalNotice />} />
+          <Route path="/legal/adult-only" element={<AdultOnly />} />
+          <Route path="/legal/contact" element={<Contact />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

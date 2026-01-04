@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { X, FileText, Shield, Cookie, Users, Scale, ChevronRight } from "lucide-react";
+import { X, FileText, Shield, Cookie, Users, Scale, ChevronRight, ShieldAlert, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface RulesModalProps {
@@ -59,6 +59,18 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
       title: "Mentions légales",
       description: "Informations légales obligatoires",
       path: "/legal/notice"
+    },
+    {
+      icon: ShieldAlert,
+      title: "Accès réservé aux 18+",
+      description: "Informations sur la restriction d'âge",
+      path: "/legal/adult-only"
+    },
+    {
+      icon: MessageSquare,
+      title: "Contact",
+      description: "Nous contacter pour toute question",
+      path: "/legal/contact"
     }
   ];
 
