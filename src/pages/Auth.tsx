@@ -6,8 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
-import { Eye, EyeOff, ArrowLeft, Check } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, Check, CalendarIcon } from "lucide-react";
 import { z } from "zod";
+import { format, parse, isValid, differenceInYears } from "date-fns";
+import { fr } from "date-fns/locale";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 type ContentPreferenceValue = "female" | "male" | "both";
 
@@ -17,11 +22,17 @@ const PREFERENCE_OPTIONS: { value: ContentPreferenceValue; label: string }[] = [
   { value: "both", label: "Femmes et Hommes" },
 ];
 
+// Helper function to calculate age
+const calculateAge = (birthDate: Date): number => {
+  return differenceInYears(new Date(), birthDate);
+};
+
 const authSchema = z.object({
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
   username: z.string().min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères").optional(),
   contentPreference: z.enum(["female", "male", "both"]).optional(),
+  dateOfBirth: z.date().optional(),
 });
 
 const Auth = () => {
@@ -29,11 +40,13 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState<Date | undefined>(undefined);
+  const [dateOfBirthInput, setDateOfBirthInput] = useState("");
   const [contentPreference, setContentPreference] = useState<ContentPreferenceValue | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; contentPreference?: string; terms?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; contentPreference?: string; terms?: string; dateOfBirth?: string }>({});
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -53,6 +66,33 @@ const Auth = () => {
     return () => subscription.unsubscribe();
   }, [navigate]);
 
+  // Parse date input in DD/MM/YYYY format
+  const handleDateInputChange = (value: string) => {
+    setDateOfBirthInput(value);
+    setErrors((prev) => ({ ...prev, dateOfBirth: undefined }));
+    
+    // Only parse if we have a complete date
+    if (value.length === 10) {
+      const parsed = parse(value, "dd/MM/yyyy", new Date());
+      if (isValid(parsed)) {
+        setDateOfBirth(parsed);
+      } else {
+        setDateOfBirth(undefined);
+      }
+    } else {
+      setDateOfBirth(undefined);
+    }
+  };
+
+  // Handle date selection from calendar
+  const handleDateSelect = (date: Date | undefined) => {
+    setDateOfBirth(date);
+    if (date) {
+      setDateOfBirthInput(format(date, "dd/MM/yyyy"));
+    }
+    setErrors((prev) => ({ ...prev, dateOfBirth: undefined }));
+  };
+
   const validateForm = () => {
     const fieldErrors: typeof errors = {};
     
@@ -61,6 +101,17 @@ const Auth = () => {
         authSchema.pick({ email: true, password: true }).parse({ email, password });
       } else {
         authSchema.parse({ email, password, username });
+        
+        // Validate date of birth for signup
+        if (!dateOfBirth) {
+          fieldErrors.dateOfBirth = "La date de naissance est obligatoire";
+        } else if (!isValid(dateOfBirth)) {
+          fieldErrors.dateOfBirth = "Date de naissance invalide";
+        } else if (dateOfBirth >= new Date()) {
+          fieldErrors.dateOfBirth = "La date de naissance doit être dans le passé";
+        } else if (calculateAge(dateOfBirth) < 18) {
+          fieldErrors.dateOfBirth = "L'accès à cette application est strictement réservé aux personnes majeures (18+)";
+        }
         
         // Validate content preference for signup
         if (!contentPreference) {
@@ -129,6 +180,7 @@ const Auth = () => {
             emailRedirectTo: `${window.location.origin}/`,
             data: {
               username: username,
+              date_of_birth: dateOfBirth ? format(dateOfBirth, "yyyy-MM-dd") : null,
             },
           },
         });
@@ -264,6 +316,68 @@ const Auth = () => {
               )}
             </div>
 
+            {/* Date of Birth - Only for signup */}
+            {!isLogin && (
+              <div className="space-y-2">
+                <Label htmlFor="dateOfBirth">Date de naissance <span className="text-destructive">*</span></Label>
+                <p className="text-xs text-muted-foreground">
+                  Format : JJ/MM/AAAA - Vous devez avoir 18 ans ou plus
+                </p>
+                <div className="flex gap-2">
+                  <Input
+                    id="dateOfBirth"
+                    type="text"
+                    value={dateOfBirthInput}
+                    onChange={(e) => {
+                      // Format input as DD/MM/YYYY
+                      let value = e.target.value.replace(/\D/g, "");
+                      if (value.length > 8) value = value.slice(0, 8);
+                      if (value.length >= 4) {
+                        value = value.slice(0, 2) + "/" + value.slice(2, 4) + "/" + value.slice(4);
+                      } else if (value.length >= 2) {
+                        value = value.slice(0, 2) + "/" + value.slice(2);
+                      }
+                      handleDateInputChange(value);
+                    }}
+                    placeholder="JJ/MM/AAAA"
+                    maxLength={10}
+                    className="bg-background/60 border-border/50 flex-1"
+                  />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className={cn(
+                          "px-3 bg-background/60 border-border/50",
+                          !dateOfBirth && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="h-4 w-4" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="end">
+                      <Calendar
+                        mode="single"
+                        selected={dateOfBirth}
+                        onSelect={handleDateSelect}
+                        disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                        initialFocus
+                        locale={fr}
+                        className={cn("p-3 pointer-events-auto")}
+                        captionLayout="dropdown-buttons"
+                        fromYear={1920}
+                        toYear={new Date().getFullYear()}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                {errors.dateOfBirth && (
+                  <p className="text-sm text-destructive">{errors.dateOfBirth}</p>
+                )}
+              </div>
+            )}
+
             {/* Content Preference - Only for signup */}
             {!isLogin && (
               <div className="space-y-3">
@@ -346,6 +460,8 @@ const Auth = () => {
               setErrors({});
               setContentPreference(null);
               setAcceptedTerms(false);
+              setDateOfBirth(undefined);
+              setDateOfBirthInput("");
             }}
               className="text-gold-soft hover:text-gold transition-colors"
             >
