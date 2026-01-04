@@ -25,28 +25,10 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
 
   const legalPages = [
     {
-      icon: FileText,
-      title: "Conditions Générales d'Utilisation",
-      description: "Règles d'utilisation de la plateforme",
-      path: "/legal/terms"
-    },
-    {
-      icon: Scale,
-      title: "Conditions Générales de Vente",
-      description: "Conditions applicables aux achats",
-      path: "/legal/sales"
-    },
-    {
-      icon: Shield,
-      title: "Politique de confidentialité",
-      description: "Protection de vos données personnelles",
-      path: "/legal/privacy"
-    },
-    {
-      icon: Cookie,
-      title: "Politique de cookies",
-      description: "Utilisation des cookies sur le site",
-      path: "/legal/cookies"
+      icon: ShieldAlert,
+      title: "Accès réservé aux 18+",
+      description: "Informations sur la restriction d'âge",
+      path: "/legal/adult-only"
     },
     {
       icon: Users,
@@ -61,10 +43,28 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
       path: "/legal/notice"
     },
     {
-      icon: ShieldAlert,
-      title: "Accès réservé aux 18+",
-      description: "Informations sur la restriction d'âge",
-      path: "/legal/adult-only"
+      icon: Shield,
+      title: "Politique de confidentialité",
+      description: "Protection de vos données personnelles",
+      path: "/legal/privacy"
+    },
+    {
+      icon: Cookie,
+      title: "Politique de cookies",
+      description: "Utilisation des cookies sur le site",
+      path: "/legal/cookies"
+    },
+    {
+      icon: FileText,
+      title: "Conditions Générales d'Utilisation",
+      description: "Règles d'utilisation de la plateforme",
+      path: "/legal/terms"
+    },
+    {
+      icon: Scale,
+      title: "Conditions Générales de Vente",
+      description: "Conditions applicables aux achats",
+      path: "/legal/sales"
     },
     {
       icon: MessageSquare,
@@ -104,7 +104,7 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
           </button>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-2">
           {legalPages.map((page, index) => (
             <button
               key={index}
