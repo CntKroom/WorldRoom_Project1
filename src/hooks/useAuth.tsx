@@ -7,6 +7,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   totalXp: number;
+  isEmailConfirmed: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -16,6 +17,7 @@ const AuthContext = createContext<AuthContextType>({
   session: null,
   loading: true,
   totalXp: 0,
+  isEmailConfirmed: false,
   signOut: async () => {},
   refreshProfile: async () => {},
 });
@@ -43,6 +45,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       await fetchProfile(user.id);
     }
   };
+
+  // Check if email is confirmed
+  const isEmailConfirmed = user?.email_confirmed_at != null;
 
   useEffect(() => {
     // Set up auth state listener FIRST
@@ -108,7 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, totalXp, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ user, session, loading, totalXp, isEmailConfirmed, signOut, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   );

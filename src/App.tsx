@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { LevelUpNotification } from "@/components/LevelUpNotification";
+import { EmailVerificationRequired } from "@/components/EmailVerificationRequired";
 import Index from "./pages/Index";
 import Profile from "./pages/Profile";
 import PublicProfile from "./pages/PublicProfile";
@@ -20,7 +21,18 @@ import { TermsOfUse, TermsOfSale, PrivacyPolicy, CookiesPolicy, CommunityGuideli
 const queryClient = new QueryClient();
 
 const AppContent = () => {
-  const { totalXp } = useAuth();
+  const { user, totalXp, isEmailConfirmed, signOut, loading } = useAuth();
+  
+  // Show email verification screen if user is logged in but email not confirmed
+  if (!loading && user && !isEmailConfirmed) {
+    return (
+      <>
+        <Toaster />
+        <Sonner />
+        <EmailVerificationRequired email={user.email || ""} onSignOut={signOut} />
+      </>
+    );
+  }
   
   return (
     <>
