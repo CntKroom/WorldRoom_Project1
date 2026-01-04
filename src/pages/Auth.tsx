@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { Eye, EyeOff, ArrowLeft, Check } from "lucide-react";
 import { z } from "zod";
@@ -29,9 +30,10 @@ const Auth = () => {
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [contentPreference, setContentPreference] = useState<ContentPreferenceValue | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; contentPreference?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; contentPreference?: string; terms?: string }>({});
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -63,6 +65,11 @@ const Auth = () => {
         // Validate content preference for signup
         if (!contentPreference) {
           fieldErrors.contentPreference = "Veuillez sélectionner une préférence de contenu";
+        }
+        
+        // Validate terms acceptance for signup
+        if (!acceptedTerms) {
+          fieldErrors.terms = "Vous devez accepter les CGU et CGV pour vous inscrire";
         }
       }
     } catch (error) {
@@ -292,6 +299,36 @@ const Auth = () => {
               </div>
             )}
 
+            {/* Terms acceptance - Only for signup */}
+            {!isLogin && (
+              <div className="space-y-2">
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="terms"
+                    checked={acceptedTerms}
+                    onCheckedChange={(checked) => {
+                      setAcceptedTerms(checked === true);
+                      setErrors((prev) => ({ ...prev, terms: undefined }));
+                    }}
+                    className="mt-1"
+                  />
+                  <label htmlFor="terms" className="text-sm text-muted-foreground leading-relaxed cursor-pointer">
+                    J'accepte les{" "}
+                    <Link to="/legal/terms" className="text-crimson hover:underline" target="_blank">
+                      Conditions Générales d'Utilisation
+                    </Link>{" "}
+                    et les{" "}
+                    <Link to="/legal/sales" className="text-crimson hover:underline" target="_blank">
+                      Conditions Générales de Vente
+                    </Link>
+                  </label>
+                </div>
+                {errors.terms && (
+                  <p className="text-sm text-destructive">{errors.terms}</p>
+                )}
+              </div>
+            )}
+
             <Button
               type="submit"
               disabled={loading}
@@ -304,11 +341,12 @@ const Auth = () => {
           {/* Toggle */}
           <div className="text-center">
             <button
-              onClick={() => {
-                setIsLogin(!isLogin);
-                setErrors({});
-                setContentPreference(null);
-              }}
+            onClick={() => {
+              setIsLogin(!isLogin);
+              setErrors({});
+              setContentPreference(null);
+              setAcceptedTerms(false);
+            }}
               className="text-gold-soft hover:text-gold transition-colors"
             >
               {isLogin
