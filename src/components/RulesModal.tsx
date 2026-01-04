@@ -31,6 +31,12 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
       path: "/legal/terms"
     },
     {
+      icon: Scale,
+      title: "Conditions Générales de Vente",
+      description: "Conditions applicables aux achats",
+      path: "/legal/sales"
+    },
+    {
       icon: Shield,
       title: "Politique de confidentialité",
       description: "Protection de vos données personnelles",
@@ -49,7 +55,7 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
       path: "/legal/community"
     },
     {
-      icon: Scale,
+      icon: FileText,
       title: "Mentions légales",
       description: "Informations légales obligatoires",
       path: "/legal/notice"
@@ -77,7 +83,7 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h2 className="font-serif text-2xl font-medium">Règles & Légal</h2>
+          <h2 className="font-serif text-2xl font-medium">Règles & Informations Légales</h2>
           <button 
             onClick={onClose}
             className="p-2 rounded-full hover:bg-muted transition-colors"
