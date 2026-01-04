@@ -13,6 +13,7 @@ import { fr } from "date-fns/locale";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { ForgotPasswordDialog } from "@/components/ForgotPasswordDialog";
 
 type ContentPreferenceValue = "female" | "male" | "both";
 
@@ -47,6 +48,7 @@ const Auth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; username?: string; contentPreference?: string; terms?: string; dateOfBirth?: string }>({});
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -317,6 +319,17 @@ const Auth = () => {
               {errors.password && (
                 <p className="text-sm text-destructive">{errors.password}</p>
               )}
+              
+              {/* Forgot password link - Only for login */}
+              {isLogin && (
+                <button
+                  type="button"
+                  onClick={() => setShowForgotPassword(true)}
+                  className="text-sm text-crimson hover:underline"
+                >
+                  Mot de passe oublié ?
+                </button>
+              )}
             </div>
 
             {/* Date of Birth - Only for signup */}
@@ -475,6 +488,12 @@ const Auth = () => {
           </div>
         </div>
       </div>
+      
+      {/* Forgot Password Dialog */}
+      <ForgotPasswordDialog 
+        open={showForgotPassword} 
+        onOpenChange={setShowForgotPassword} 
+      />
     </div>
   );
 };

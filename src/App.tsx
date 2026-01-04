@@ -16,6 +16,7 @@ import CreatorDashboard from "./pages/CreatorDashboard";
 import BecomeCreator from "./pages/BecomeCreator";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import ResetPassword from "./pages/ResetPassword";
 import { TermsOfUse, TermsOfSale, PrivacyPolicy, CookiesPolicy, CommunityGuidelines, LegalNotice, AdultOnly, Contact } from "./pages/legal";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const AppContent = () => {
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/:id" element={<PublicProfile />} />
           <Route path="/search" element={<Search />} />
