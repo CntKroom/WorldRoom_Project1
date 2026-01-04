@@ -18,6 +18,7 @@ import Settings from "./pages/Settings";
 import SecuritySettings from "./pages/SecuritySettings";
 import NotFound from "./pages/NotFound";
 import ResetPassword from "./pages/ResetPassword";
+import PersonalSpace from "./pages/PersonalSpace";
 import { TermsOfUse, TermsOfSale, PrivacyPolicy, CookiesPolicy, CommunityGuidelines, LegalNotice, AdultOnly, Contact } from "./pages/legal";
 
 const queryClient = new QueryClient();
@@ -54,6 +55,7 @@ const AppContent = () => {
           <Route path="/become-creator" element={<BecomeCreator />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/security" element={<SecuritySettings />} />
+          <Route path="/personal-space" element={<PersonalSpace />} />
           <Route path="/legal/terms" element={<TermsOfUse />} />
           <Route path="/legal/sales" element={<TermsOfSale />} />
           <Route path="/legal/privacy" element={<PrivacyPolicy />} />

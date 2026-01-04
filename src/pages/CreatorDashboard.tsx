@@ -46,7 +46,6 @@ import {
   FullscreenLive,
   ScheduledLivesManager,
 } from "@/components/live";
-import CreatorPersonalSection from "@/components/profile/CreatorPersonalSection";
 
 interface CreatorProfile {
   username: string;
@@ -471,10 +470,10 @@ const CreatorDashboard = () => {
                 <Button
                   variant="outline"
                   className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-plum/50 hover:bg-plum/5"
-                  onClick={() => navigate("/settings")}
+                  onClick={() => navigate("/personal-space")}
                 >
-                  <Settings className="w-5 h-5 text-plum-light" />
-                  <span className="text-xs">Paramètres</span>
+                  <Coins className="w-5 h-5 text-plum-light" />
+                  <span className="text-xs">Espace perso</span>
                 </Button>
                 <Button
                   variant="outline"
@@ -494,13 +493,15 @@ const CreatorDashboard = () => {
                   <Eye className="w-5 h-5 text-gold" />
                   <span className="text-xs">Profil public</span>
                 </Button>
+                <Button
+                  variant="outline"
+                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-gold/50 hover:bg-gold/5"
+                  onClick={() => navigate("/shop")}
+                >
+                  <Coins className="w-5 h-5 text-gold" />
+                  <span className="text-xs">Boutique</span>
+                </Button>
               </div>
-
-              {/* 3. Personal Section - Koi Coins, Badges, Progression, Favorites, Subscriptions */}
-              <CreatorPersonalSection 
-                koiCoins={profile?.koi_coins || 0}
-                totalXp={profile?.total_xp || 0}
-              />
 
               {/* 4. Creator Level Progression & Wallet */}
               <CreatorProgressCard
@@ -583,6 +584,23 @@ const CreatorDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1">
+                  {/* Paramètres généraux */}
+                  <button 
+                    onClick={() => navigate("/settings")}
+                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Settings className="w-5 h-5 text-plum-light" />
+                      <div className="text-left">
+                        <span className="text-sm font-medium">Paramètres</span>
+                        <p className="text-xs text-muted-foreground">Notifications, préférences</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <Separator className="my-2" />
+
                   {/* Sécurité - Accès au module sécurité du compte */}
                   <button 
                     onClick={() => navigate("/security")}
