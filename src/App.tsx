@@ -15,6 +15,7 @@ import Shop from "./pages/Shop";
 import CreatorDashboard from "./pages/CreatorDashboard";
 import BecomeCreator from "./pages/BecomeCreator";
 import Settings from "./pages/Settings";
+import SecuritySettings from "./pages/SecuritySettings";
 import NotFound from "./pages/NotFound";
 import ResetPassword from "./pages/ResetPassword";
 import { TermsOfUse, TermsOfSale, PrivacyPolicy, CookiesPolicy, CommunityGuidelines, LegalNotice, AdultOnly, Contact } from "./pages/legal";
@@ -52,6 +53,7 @@ const AppContent = () => {
           <Route path="/creator" element={<CreatorDashboard />} />
           <Route path="/become-creator" element={<BecomeCreator />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/security" element={<SecuritySettings />} />
           <Route path="/legal/terms" element={<TermsOfUse />} />
           <Route path="/legal/sales" element={<TermsOfSale />} />
           <Route path="/legal/privacy" element={<PrivacyPolicy />} />

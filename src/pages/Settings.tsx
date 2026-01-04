@@ -16,7 +16,11 @@ const Settings = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const handleBack = () => {
-    navigate("/profile", { replace: true });
+    navigate(-1);
+  };
+
+  const handleSecurityClick = () => {
+    navigate("/security");
   };
 
   return (
@@ -63,7 +67,10 @@ const Settings = () => {
             </Collapsible>
 
             {/* Sécurité & Consentement */}
-            <button className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
+            <button 
+              onClick={handleSecurityClick}
+              className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors"
+            >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center">
                   <Shield className="w-5 h-5 text-gold" />
