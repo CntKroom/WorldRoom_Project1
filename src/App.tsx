@@ -15,7 +15,7 @@ import CreatorDashboard from "./pages/CreatorDashboard";
 import BecomeCreator from "./pages/BecomeCreator";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
-import { TermsOfUse, PrivacyPolicy, CookiesPolicy, CommunityGuidelines, LegalNotice } from "./pages/legal";
+import { TermsOfUse, TermsOfSale, PrivacyPolicy, CookiesPolicy, CommunityGuidelines, LegalNotice } from "./pages/legal";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +39,7 @@ const AppContent = () => {
           <Route path="/become-creator" element={<BecomeCreator />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/legal/terms" element={<TermsOfUse />} />
+          <Route path="/legal/sales" element={<TermsOfSale />} />
           <Route path="/legal/privacy" element={<PrivacyPolicy />} />
           <Route path="/legal/cookies" element={<CookiesPolicy />} />
           <Route path="/legal/community" element={<CommunityGuidelines />} />
