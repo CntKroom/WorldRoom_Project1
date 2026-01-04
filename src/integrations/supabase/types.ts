@@ -465,6 +465,7 @@ export type Database = {
           creator_description: string | null
           creator_gender: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags: string[] | null
+          date_of_birth: string | null
           id: string
           is_creator: boolean
           koi_coins: number
@@ -485,6 +486,7 @@ export type Database = {
           creator_description?: string | null
           creator_gender?: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags?: string[] | null
+          date_of_birth?: string | null
           id: string
           is_creator?: boolean
           koi_coins?: number
@@ -505,6 +507,7 @@ export type Database = {
           creator_description?: string | null
           creator_gender?: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags?: string[] | null
+          date_of_birth?: string | null
           id?: string
           is_creator?: boolean
           koi_coins?: number
