@@ -215,9 +215,12 @@ const Auth = () => {
         }
 
         toast({
-          title: "Inscription réussie",
-          description: "Votre compte a été créé !",
+          title: "Vérifiez votre email",
+          description: "Un email de confirmation vous a été envoyé. Cliquez sur le lien pour activer votre compte.",
         });
+        
+        // Don't navigate - user needs to confirm email first
+        return;
       }
     } catch (error) {
       toast({
