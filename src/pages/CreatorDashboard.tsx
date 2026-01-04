@@ -46,6 +46,7 @@ import {
   FullscreenLive,
   ScheduledLivesManager,
 } from "@/components/live";
+import CreatorPersonalSection from "@/components/profile/CreatorPersonalSection";
 
 interface CreatorProfile {
   username: string;
@@ -53,6 +54,7 @@ interface CreatorProfile {
   koi_coins: number;
   koi_credits: number;
   total_coins_received: number;
+  total_xp: number;
 }
 
 interface CreatorStats {
@@ -135,7 +137,7 @@ const CreatorDashboard = () => {
       const { data } = await supabase
         .from("profiles")
         .select(
-          "username, avatar_url, koi_coins, koi_credits, is_creator, total_coins_received"
+          "username, avatar_url, koi_coins, koi_credits, is_creator, total_coins_received, total_xp"
         )
         .eq("id", user.id)
         .maybeSingle();
@@ -492,18 +494,15 @@ const CreatorDashboard = () => {
                   <Eye className="w-5 h-5 text-gold" />
                   <span className="text-xs">Profil public</span>
                 </Button>
-                <Button
-                  variant="outline"
-                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-gold/50 hover:bg-gold/5"
-                  onClick={() => navigate("/shop")}
-                >
-                  <Coins className="w-5 h-5 text-gold" />
-                  <span className="text-xs font-semibold">{profile?.koi_coins?.toLocaleString("fr-FR") || 0}</span>
-                  <span className="text-xs text-muted-foreground">Koi Coins</span>
-                </Button>
               </div>
 
-              {/* 3. Creator Level Progression & Wallet */}
+              {/* 3. Personal Section - Koi Coins, Badges, Progression, Favorites, Subscriptions */}
+              <CreatorPersonalSection 
+                koiCoins={profile?.koi_coins || 0}
+                totalXp={profile?.total_xp || 0}
+              />
+
+              {/* 4. Creator Level Progression & Wallet */}
               <CreatorProgressCard
                 progression={creatorProgression}
                 koiCredits={profile?.koi_credits || 0}
