@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { X, Shield, Heart, MessageCircle, AlertTriangle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { X, FileText, Shield, Cookie, Users, Scale, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface RulesModalProps {
@@ -8,6 +9,7 @@ interface RulesModalProps {
 }
 
 const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
+  const navigate = useNavigate();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -21,28 +23,43 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
 
   if (!isVisible) return null;
 
-  const rules = [
+  const legalPages = [
     {
-      icon: Heart,
-      title: "Respect mutuel",
-      description: "Chaque interaction doit être basée sur le respect et le consentement."
-    },
-    {
-      icon: MessageCircle,
-      title: "Communication bienveillante",
-      description: "Les messages doivent rester élégants, jamais vulgaires ou agressifs."
+      icon: FileText,
+      title: "Conditions Générales d'Utilisation",
+      description: "Règles d'utilisation de la plateforme",
+      path: "/legal/terms"
     },
     {
       icon: Shield,
-      title: "Protection des utilisateurs",
-      description: "Aucun contenu impliquant des mineurs. Signalement immédiat de tout comportement suspect."
+      title: "Politique de confidentialité",
+      description: "Protection de vos données personnelles",
+      path: "/legal/privacy"
     },
     {
-      icon: AlertTriangle,
-      title: "Contenu approprié",
-      description: "Atmosphère suggestive et coquine, sans nudité ni contenu explicite."
+      icon: Cookie,
+      title: "Politique de cookies",
+      description: "Utilisation des cookies sur le site",
+      path: "/legal/cookies"
+    },
+    {
+      icon: Users,
+      title: "Règles de la communauté",
+      description: "Code de conduite et bonnes pratiques",
+      path: "/legal/community"
+    },
+    {
+      icon: Scale,
+      title: "Mentions légales",
+      description: "Informations légales obligatoires",
+      path: "/legal/notice"
     }
   ];
+
+  const handleNavigate = (path: string) => {
+    onClose();
+    navigate(path);
+  };
 
   return (
     <div 
@@ -60,7 +77,7 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-6">
-          <h2 className="font-serif text-2xl font-medium">Règles de conduite</h2>
+          <h2 className="font-serif text-2xl font-medium">Règles & Légal</h2>
           <button 
             onClick={onClose}
             className="p-2 rounded-full hover:bg-muted transition-colors"
@@ -69,25 +86,27 @@ const RulesModal = ({ isOpen, onClose }: RulesModalProps) => {
           </button>
         </div>
 
-        <div className="space-y-4">
-          {rules.map((rule, index) => (
-            <div 
+        <div className="space-y-2">
+          {legalPages.map((page, index) => (
+            <button
               key={index}
-              className="flex gap-4 p-4 rounded-xl bg-muted/50 border border-border/50"
+              onClick={() => handleNavigate(page.path)}
+              className="w-full flex items-center gap-4 p-4 rounded-xl bg-muted/50 border border-border/50 hover:bg-muted/80 hover:border-border transition-colors text-left"
             >
               <div className="p-2 rounded-lg bg-crimson/20 shrink-0">
-                <rule.icon className="w-5 h-5 text-crimson" />
+                <page.icon className="w-5 h-5 text-crimson" />
               </div>
-              <div>
-                <h3 className="font-medium mb-1">{rule.title}</h3>
-                <p className="text-sm text-muted-foreground">{rule.description}</p>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-medium text-sm">{page.title}</h3>
+                <p className="text-xs text-muted-foreground truncate">{page.description}</p>
               </div>
-            </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+            </button>
           ))}
         </div>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Le non-respect de ces règles entraînera une suspension immédiate.
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          En utilisant la plateforme, vous acceptez nos conditions.
         </p>
       </div>
     </div>
