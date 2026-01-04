@@ -20,7 +20,6 @@ import {
   History,
   CalendarPlus,
   Ban,
-  User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -470,10 +469,10 @@ const CreatorDashboard = () => {
                 <Button
                   variant="outline"
                   className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-plum/50 hover:bg-plum/5"
-                  onClick={() => navigate("/my-profile")}
+                  onClick={() => navigate("/settings")}
                 >
-                  <User className="w-5 h-5 text-plum-light" />
-                  <span className="text-xs">Mon profil</span>
+                  <Settings className="w-5 h-5 text-plum-light" />
+                  <span className="text-xs">Paramètres</span>
                 </Button>
                 <Button
                   variant="outline"
