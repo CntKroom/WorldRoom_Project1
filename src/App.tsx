@@ -9,7 +9,6 @@ import { EmailVerificationRequired } from "@/components/EmailVerificationRequire
 import Index from "./pages/Index";
 import Profile from "./pages/Profile";
 import PublicProfile from "./pages/PublicProfile";
-import MyProfile from "./pages/MyProfile";
 import Search from "./pages/Search";
 import Auth from "./pages/Auth";
 import Shop from "./pages/Shop";
@@ -49,7 +48,6 @@ const AppContent = () => {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/profile/:id" element={<PublicProfile />} />
-          <Route path="/my-profile" element={<MyProfile />} />
           <Route path="/search" element={<Search />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/creator" element={<CreatorDashboard />} />
