@@ -20,6 +20,7 @@ import {
   History,
   CalendarPlus,
   Ban,
+  User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -457,7 +458,7 @@ const CreatorDashboard = () => {
               </Card>
 
               {/* 2. Quick Actions */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-4 gap-3">
                 <Button
                   variant="outline"
                   className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-gold/50 hover:bg-gold/5"
@@ -468,14 +469,19 @@ const CreatorDashboard = () => {
                 </Button>
                 <Button
                   variant="outline"
+                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-plum/50 hover:bg-plum/5"
+                  onClick={() => navigate("/my-profile")}
+                >
+                  <User className="w-5 h-5 text-plum-light" />
+                  <span className="text-xs">Mon profil</span>
+                </Button>
+                <Button
+                  variant="outline"
                   className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-crimson/50 hover:bg-crimson/5"
                   onClick={() => {
-                    console.log("Profil public clicked, user:", user);
                     if (user?.id) {
-                      console.log("Navigating to:", `/profile/${user.id}`);
                       navigate(`/profile/${user.id}`);
                     } else {
-                      console.log("No user id available");
                       toast({
                         title: "Erreur",
                         description: "Impossible d'accéder au profil public",
