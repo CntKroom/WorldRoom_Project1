@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Radio, ShoppingBag, Search, User, Scale } from "lucide-react";
+import { Radio, ShoppingBag, Search, User, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -21,7 +21,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
     { icon: ShoppingBag, label: "Shop", path: "/shop", requiresAuth: true },
     { icon: Radio, label: "Live", path: "/", requiresAuth: false },
     { icon: Search, label: "Recherche", path: "/search", requiresAuth: true },
-    { icon: Scale, label: "Règles\n& Légal", onClick: onRulesClick, requiresAuth: false },
+    { icon: Info, label: "Infos", onClick: onRulesClick, requiresAuth: false },
   ];
 
   const handleClick = (item: typeof navItems[0]) => {
