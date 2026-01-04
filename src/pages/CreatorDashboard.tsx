@@ -579,6 +579,23 @@ const CreatorDashboard = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1">
+                  {/* Sécurité - Accès au module sécurité du compte */}
+                  <button 
+                    onClick={() => navigate("/security")}
+                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Shield className="w-5 h-5 text-gold" />
+                      <div className="text-left">
+                        <span className="text-sm font-medium">Sécurité & Consentement</span>
+                        <p className="text-xs text-muted-foreground">Protection du compte</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <Separator className="my-2" />
+
                   <ContentPreference />
 
                   <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
