@@ -21,7 +21,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
     { icon: ShoppingBag, label: "Shop", path: "/shop", requiresAuth: true },
     { icon: Radio, label: "Live", path: "/", requiresAuth: false },
     { icon: Search, label: "Recherche", path: "/search", requiresAuth: true },
-    { icon: Scale, label: "Règles & Légal", onClick: onRulesClick, requiresAuth: false },
+    { icon: Scale, label: "Règles\n& Légal", onClick: onRulesClick, requiresAuth: false },
   ];
 
   const handleClick = (item: typeof navItems[0]) => {
@@ -54,7 +54,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
                 )}
               >
                 <item.icon className={cn("w-6 h-6", isActive && "glow-crimson-icon")} />
-                <span className="text-xs">{item.label}</span>
+                <span className="text-xs whitespace-pre-wrap text-center leading-tight">{item.label}</span>
               </button>
             );
           })}
@@ -75,7 +75,7 @@ const BottomNav = ({ onRulesClick }: BottomNavProps) => {
               )}
             >
               <item.icon className={cn("w-5 h-5", isActive && "glow-crimson-icon")} />
-              <span className="text-[10px]">{item.label}</span>
+              <span className="text-[10px] whitespace-pre-wrap text-center leading-tight">{item.label}</span>
             </button>
           );
         })}
