@@ -133,41 +133,23 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     >
       <div
         className={cn(
-          "flex items-start gap-2 px-3 py-2 rounded-lg backdrop-blur-sm border max-w-xs sm:max-w-md animate-fade-in-up",
+          "px-3 py-2 rounded-lg backdrop-blur-sm border max-w-xs sm:max-w-md animate-fade-in-up",
           currentNote.is_private
-            ? "bg-plum/40 border-plum-light/30"
-            : "bg-background/30 border-foreground/20"
+            ? "bg-plum/20 border-plum-light/20"
+            : "bg-background/20 border-foreground/10"
         )}
       >
-        {/* Avatar */}
-        <div className="shrink-0">
-          {currentNote.sender_avatar ? (
-            <img
-              src={currentNote.sender_avatar}
-              alt={currentNote.sender_username}
-              className="w-8 h-8 rounded-full border border-foreground/20"
-            />
-          ) : (
-            <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center text-xs font-medium text-muted-foreground">
-              {currentNote.sender_username?.charAt(0).toUpperCase()}
-            </div>
+        <div className="flex items-center gap-1.5 mb-0.5">
+          <span className="font-medium text-foreground text-sm">
+            {currentNote.sender_username}
+          </span>
+          {currentNote.is_private && (
+            <Lock className="w-3 h-3 text-plum-light" />
           )}
         </div>
-
-        {/* Content */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <span className="font-medium text-foreground text-sm">
-              {currentNote.sender_username}
-            </span>
-            {currentNote.is_private && (
-              <Lock className="w-3 h-3 text-plum-light" />
-            )}
-          </div>
-          <p className="text-sm text-foreground/90 break-words">
-            {currentNote.message}
-          </p>
-        </div>
+        <p className="text-sm text-foreground/90 break-words">
+          {currentNote.message}
+        </p>
       </div>
     </div>
   );
