@@ -542,7 +542,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
     // Subscribe to system messages broadcast (mute/unmute notifications)
     const systemChannel = supabase
-      .channel(`live-system-${liveId}-${instanceIdRef.current}`)
+      .channel(`live-system-${liveId}`)
       .on("broadcast", { event: "system-message" }, (payload) => {
         console.log("[ChatOverlay] system-message broadcast", payload);
         if (payload.payload?.message) {
