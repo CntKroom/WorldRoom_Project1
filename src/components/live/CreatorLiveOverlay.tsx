@@ -17,7 +17,8 @@ import {
   Timer,
   TimerOff,
   FlipHorizontal2,
-  SwitchCamera,
+  Camera,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +31,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
@@ -46,13 +53,14 @@ interface CreatorLiveOverlayProps {
   onToggleSlowChat: () => void;
   onToggleMirror: () => void;
   onSwitchCamera: () => void;
+  onSelectCamera: (deviceId: string) => void;
   onUpdateLive: (title: string, tags: string[]) => Promise<boolean>;
   isMuted: boolean;
   isAudioReturnMuted: boolean;
   isChatEnabled: boolean;
   isSlowChatEnabled: boolean;
   isMirrored: boolean;
-  hasMultipleCameras: boolean;
+  availableCameras: MediaDeviceInfo[];
   isLoading: boolean;
   isUpdating: boolean;
 }
@@ -67,13 +75,14 @@ const CreatorLiveOverlay = ({
   onToggleSlowChat,
   onToggleMirror,
   onSwitchCamera,
+  onSelectCamera,
   onUpdateLive,
   isMuted,
   isAudioReturnMuted,
   isChatEnabled,
   isSlowChatEnabled,
   isMirrored,
-  hasMultipleCameras,
+  availableCameras,
   isLoading,
   isUpdating,
 }: CreatorLiveOverlayProps) => {
@@ -338,38 +347,60 @@ const CreatorLiveOverlay = ({
               )}
             </Button>
 
-            {/* Mirror toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleMirror();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                isMirrored && "border-primary bg-primary/20"
+            {/* Camera controls group */}
+            <div className="relative flex flex-col items-center gap-1">
+              {/* Camera selector dropdown - above the mirror button */}
+              {availableCameras.length > 1 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => e.stopPropagation()}
+                      className="h-8 px-2 rounded-full bg-background/60 backdrop-blur-sm border-border/50 text-xs"
+                    >
+                      <Camera className="w-3.5 h-3.5 mr-1" />
+                      <ChevronDown className="w-3 h-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent 
+                    align="center" 
+                    className="bg-card border-border z-50"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {availableCameras.map((camera, index) => (
+                      <DropdownMenuItem
+                        key={camera.deviceId}
+                        onClick={() => {
+                          onSelectCamera(camera.deviceId);
+                          resetHideTimer();
+                        }}
+                        className="text-sm"
+                      >
+                        {camera.label || `Caméra ${index + 1}`}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
-            >
-              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
-            </Button>
 
-            {/* Switch camera - only show if multiple cameras */}
-            {hasMultipleCameras && (
+              {/* Mirror toggle */}
               <Button
                 variant="outline"
                 size="lg"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onSwitchCamera();
+                  onToggleMirror();
                   resetHideTimer();
                 }}
-                className="w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50"
+                className={cn(
+                  "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                  isMirrored && "border-primary bg-primary/20"
+                )}
               >
-                <SwitchCamera className="w-5 h-5" />
+                <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
               </Button>
-            )}
+            </div>
 
             {/* End live button */}
             <Button
