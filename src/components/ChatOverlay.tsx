@@ -480,8 +480,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           table: "live_messages",
         },
         async (payload) => {
-          // Filter client-side to ensure we only process messages for this live
-          if (payload.new.live_id !== liveId) return;
+          // Filter client-side - use String() to ensure consistent comparison
+          if (String(payload.new.live_id) !== String(liveId)) return;
 
           const { data: profile } = await supabase
             .from("public_profiles")
@@ -513,8 +513,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           table: "live_messages",
         },
         (payload) => {
-          // Filter client-side
-          if (payload.old?.live_id !== liveId) return;
+          // Filter client-side - use String() for consistent comparison
+          if (String(payload.old?.live_id) !== String(liveId)) return;
           
           const deletedId = payload.old?.id;
           if (deletedId) {
