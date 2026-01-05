@@ -16,6 +16,8 @@ import {
   MessageSquare as MessageSquareIcon,
   Timer,
   TimerOff,
+  FlipHorizontal2,
+  SwitchCamera,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,11 +44,15 @@ interface CreatorLiveOverlayProps {
   onToggleAudioReturn: () => void;
   onToggleChat: () => void;
   onToggleSlowChat: () => void;
+  onToggleMirror: () => void;
+  onSwitchCamera: () => void;
   onUpdateLive: (title: string, tags: string[]) => Promise<boolean>;
   isMuted: boolean;
   isAudioReturnMuted: boolean;
   isChatEnabled: boolean;
   isSlowChatEnabled: boolean;
+  isMirrored: boolean;
+  hasMultipleCameras: boolean;
   isLoading: boolean;
   isUpdating: boolean;
 }
@@ -59,11 +65,15 @@ const CreatorLiveOverlay = ({
   onToggleAudioReturn,
   onToggleChat,
   onToggleSlowChat,
+  onToggleMirror,
+  onSwitchCamera,
   onUpdateLive,
   isMuted,
   isAudioReturnMuted,
   isChatEnabled,
   isSlowChatEnabled,
+  isMirrored,
+  hasMultipleCameras,
   isLoading,
   isUpdating,
 }: CreatorLiveOverlayProps) => {
@@ -327,6 +337,39 @@ const CreatorLiveOverlay = ({
                 <Mic className="w-5 h-5" />
               )}
             </Button>
+
+            {/* Mirror toggle */}
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMirror();
+                resetHideTimer();
+              }}
+              className={cn(
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                isMirrored && "border-primary bg-primary/20"
+              )}
+            >
+              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
+            </Button>
+
+            {/* Switch camera - only show if multiple cameras */}
+            {hasMultipleCameras && (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSwitchCamera();
+                  resetHideTimer();
+                }}
+                className="w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50"
+              >
+                <SwitchCamera className="w-5 h-5" />
+              </Button>
+            )}
 
             {/* End live button */}
             <Button
