@@ -1,15 +1,13 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Sparkles, Loader2, User, FileText, Tag, Users } from "lucide-react";
+import { ArrowLeft, Sparkles, Loader2, User, FileText, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { AVAILABLE_CREATOR_TAGS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 type CreatorGender = "female" | "male";
@@ -21,20 +19,8 @@ const BecomeCreator = () => {
   const [formData, setFormData] = useState({
     displayName: "",
     bio: "",
-    selectedTags: [] as string[],
     gender: null as CreatorGender | null,
   });
-
-  const handleTagToggle = (tag: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      selectedTags: prev.selectedTags.includes(tag)
-        ? prev.selectedTags.filter((t) => t !== tag)
-        : prev.selectedTags.length < 3
-        ? [...prev.selectedTags, tag]
-        : prev.selectedTags,
-    }));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,15 +44,6 @@ const BecomeCreator = () => {
       return;
     }
 
-    if (formData.selectedTags.length === 0) {
-      toast({
-        title: "Tags requis",
-        description: "Veuillez sélectionner au moins un tag.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     if (!formData.gender) {
       toast({
         title: "Genre requis",
@@ -84,7 +61,7 @@ const BecomeCreator = () => {
         is_creator: true,
         username: formData.displayName.trim(),
         creator_bio: formData.bio.trim() || null,
-        creator_tags: formData.selectedTags,
+        creator_tags: [],
         creator_activated_at: new Date().toISOString(),
         creator_gender: formData.gender,
       })
@@ -238,36 +215,6 @@ const BecomeCreator = () => {
               </div>
               <p className="text-xs text-muted-foreground mt-1">
                 Ce choix ne pourra pas être modifié après validation
-              </p>
-            </div>
-
-            {/* Tags */}
-            <div className="animate-fade-in-up" style={{ animationDelay: "250ms" }}>
-              <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
-                <Tag className="w-4 h-4 text-muted-foreground" />
-                Tes thématiques (max 3)
-              </label>
-              <div className="flex flex-wrap gap-2">
-                {AVAILABLE_CREATOR_TAGS.map((tag) => {
-                  const isSelected = formData.selectedTags.includes(tag);
-                  return (
-                    <Badge
-                      key={tag}
-                      variant={isSelected ? "default" : "outline"}
-                      className={`cursor-pointer transition-all ${
-                        isSelected
-                          ? "bg-primary text-primary-foreground"
-                          : "border-border/50 text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                      }`}
-                      onClick={() => handleTagToggle(tag)}
-                    >
-                      {tag}
-                    </Badge>
-                  );
-                })}
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">
-                {formData.selectedTags.length}/3 sélectionnés
               </p>
             </div>
 
