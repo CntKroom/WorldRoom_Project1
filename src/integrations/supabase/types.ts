@@ -967,6 +967,8 @@ export type Database = {
           creator_tags: string[] | null
           id: string | null
           is_creator: boolean | null
+          subscription_price: number | null
+          subscriptions_enabled: boolean | null
           total_xp: number | null
           username: string | null
         }
@@ -981,6 +983,8 @@ export type Database = {
           creator_tags?: string[] | null
           id?: string | null
           is_creator?: boolean | null
+          subscription_price?: number | null
+          subscriptions_enabled?: boolean | null
           total_xp?: number | null
           username?: string | null
         }
@@ -995,6 +999,8 @@ export type Database = {
           creator_tags?: string[] | null
           id?: string | null
           is_creator?: boolean | null
+          subscription_price?: number | null
+          subscriptions_enabled?: boolean | null
           total_xp?: number | null
           username?: string | null
         }
