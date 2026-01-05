@@ -311,6 +311,58 @@ const CreatorLiveOverlay = ({
               <span className="text-sm text-foreground">Muets</span>
             </button>
           </div>
+          
+          {/* Row 3: Activer/Désactiver commentaires à gauche */}
+          <div className="flex justify-start mt-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleChat();
+                resetHideTimer();
+              }}
+              className={cn(
+                "flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-sm transition-colors",
+                isChatEnabled 
+                  ? "bg-background/60 hover:bg-background/80" 
+                  : "bg-destructive/20 border border-destructive"
+              )}
+            >
+              {isChatEnabled ? (
+                <MessageSquare className="w-4 h-4 text-muted-foreground" />
+              ) : (
+                <MessageSquareOff className="w-4 h-4 text-destructive" />
+              )}
+              <span className="text-sm text-foreground">
+                {isChatEnabled ? "Désactiver chat" : "Activer chat"}
+              </span>
+            </button>
+          </div>
+          
+          {/* Row 4: Activer/Désactiver slow chat à gauche */}
+          <div className="flex justify-start mt-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleSlowChat();
+                resetHideTimer();
+              }}
+              className={cn(
+                "flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-sm transition-colors",
+                isSlowChatEnabled 
+                  ? "bg-gold/20 border border-gold" 
+                  : "bg-background/60 hover:bg-background/80"
+              )}
+            >
+              {isSlowChatEnabled ? (
+                <Timer className="w-4 h-4 text-gold" />
+              ) : (
+                <TimerOff className="w-4 h-4 text-muted-foreground" />
+              )}
+              <span className="text-sm text-foreground">
+                {isSlowChatEnabled ? "Désactiver slow" : "Activer slow"}
+              </span>
+            </button>
+          </div>
         </div>
         {/* Right side vertical control bar */}
         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
