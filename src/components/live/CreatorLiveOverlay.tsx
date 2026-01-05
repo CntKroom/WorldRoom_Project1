@@ -367,48 +367,6 @@ const CreatorLiveOverlay = ({
         {/* Right side vertical control bar */}
         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
           <div className="flex flex-col items-center gap-3">
-            {/* Chat toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleChat();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                !isChatEnabled && "border-destructive bg-destructive/20"
-              )}
-            >
-              {isChatEnabled ? (
-                <MessageSquare className="w-5 h-5" />
-              ) : (
-                <MessageSquareOff className="w-5 h-5 text-destructive" />
-              )}
-            </Button>
-
-            {/* Slow chat toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleSlowChat();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                isSlowChatEnabled && "border-gold bg-gold/20"
-              )}
-            >
-              {isSlowChatEnabled ? (
-                <Timer className="w-5 h-5 text-gold" />
-              ) : (
-                <TimerOff className="w-5 h-5" />
-              )}
-            </Button>
-
             {/* Mic toggle */}
             <Button
               variant="outline"
