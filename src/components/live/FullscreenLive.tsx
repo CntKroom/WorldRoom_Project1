@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { CameraOff, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import CreatorLiveOverlay from "./CreatorLiveOverlay";
 import DonationPopup from "./DonationPopup";
@@ -28,6 +29,7 @@ const FullscreenLive = ({
   const [isMuted, setIsMuted] = useState(live.muteByDefault);
   const [isAudioReturnMuted, setIsAudioReturnMuted] = useState(true);
   const [isChatEnabled, setIsChatEnabled] = useState(live.chatEnabled);
+  const [isSlowChatEnabled, setIsSlowChatEnabled] = useState(live.slowChatEnabled);
   const [isCameraOff, setIsCameraOff] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -88,8 +90,26 @@ const FullscreenLive = ({
     setIsAudioReturnMuted(!isAudioReturnMuted);
   };
 
-  const toggleChat = () => {
-    setIsChatEnabled(!isChatEnabled);
+  const toggleChat = async () => {
+    const newValue = !isChatEnabled;
+    setIsChatEnabled(newValue);
+    
+    // Persist to database for real-time sync
+    await supabase
+      .from("lives")
+      .update({ chat_enabled: newValue })
+      .eq("id", live.id);
+  };
+
+  const toggleSlowChat = async () => {
+    const newValue = !isSlowChatEnabled;
+    setIsSlowChatEnabled(newValue);
+    
+    // Persist to database for real-time sync
+    await supabase
+      .from("lives")
+      .update({ slow_chat_enabled: newValue })
+      .eq("id", live.id);
   };
 
   const handleEndLive = async (): Promise<LiveStats | null> => {
@@ -187,10 +207,12 @@ const FullscreenLive = ({
             onToggleMute={toggleMute}
             onToggleAudioReturn={toggleAudioReturn}
             onToggleChat={toggleChat}
+            onToggleSlowChat={toggleSlowChat}
             onUpdateLive={handleUpdateLive}
             isMuted={isMuted}
             isAudioReturnMuted={isAudioReturnMuted}
             isChatEnabled={isChatEnabled}
+            isSlowChatEnabled={isSlowChatEnabled}
             isLoading={isLoading}
             isUpdating={isUpdating}
           />

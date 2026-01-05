@@ -14,6 +14,8 @@ import {
   List,
   Settings2,
   MessageSquare as MessageSquareIcon,
+  Timer,
+  TimerOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,10 +41,12 @@ interface CreatorLiveOverlayProps {
   onToggleMute: () => void;
   onToggleAudioReturn: () => void;
   onToggleChat: () => void;
+  onToggleSlowChat: () => void;
   onUpdateLive: (title: string, tags: string[]) => Promise<boolean>;
   isMuted: boolean;
   isAudioReturnMuted: boolean;
   isChatEnabled: boolean;
+  isSlowChatEnabled: boolean;
   isLoading: boolean;
   isUpdating: boolean;
 }
@@ -54,10 +58,12 @@ const CreatorLiveOverlay = ({
   onToggleMute,
   onToggleAudioReturn,
   onToggleChat,
+  onToggleSlowChat,
   onUpdateLive,
   isMuted,
   isAudioReturnMuted,
   isChatEnabled,
+  isSlowChatEnabled,
   isLoading,
   isUpdating,
 }: CreatorLiveOverlayProps) => {
@@ -258,7 +264,49 @@ const CreatorLiveOverlay = ({
         </div>
         {/* Bottom control bar */}
         <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background/80 to-transparent pointer-events-auto">
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex items-center justify-center gap-3">
+            {/* Chat toggle */}
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleChat();
+                resetHideTimer();
+              }}
+              className={cn(
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                !isChatEnabled && "border-destructive bg-destructive/20"
+              )}
+            >
+              {isChatEnabled ? (
+                <MessageSquare className="w-5 h-5" />
+              ) : (
+                <MessageSquareOff className="w-5 h-5 text-destructive" />
+              )}
+            </Button>
+
+            {/* Slow chat toggle */}
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleSlowChat();
+                resetHideTimer();
+              }}
+              className={cn(
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                isSlowChatEnabled && "border-gold bg-gold/20"
+              )}
+            >
+              {isSlowChatEnabled ? (
+                <Timer className="w-5 h-5 text-gold" />
+              ) : (
+                <TimerOff className="w-5 h-5" />
+              )}
+            </Button>
+
             {/* Mic toggle */}
             <Button
               variant="outline"
@@ -269,14 +317,14 @@ const CreatorLiveOverlay = ({
                 resetHideTimer();
               }}
               className={cn(
-                "w-14 h-14 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
                 isMuted && "border-destructive bg-destructive/20"
               )}
             >
               {isMuted ? (
-                <MicOff className="w-6 h-6 text-destructive" />
+                <MicOff className="w-5 h-5 text-destructive" />
               ) : (
-                <Mic className="w-6 h-6" />
+                <Mic className="w-5 h-5" />
               )}
             </Button>
 
@@ -289,12 +337,12 @@ const CreatorLiveOverlay = ({
                 setShowEndConfirm(true);
               }}
               disabled={isLoading}
-              className="w-14 h-14 rounded-full p-0"
+              className="w-12 h-12 rounded-full p-0"
             >
               {isLoading ? (
-                <Loader2 className="w-6 h-6 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                <PhoneOff className="w-6 h-6" />
+                <PhoneOff className="w-5 h-5" />
               )}
             </Button>
           </div>

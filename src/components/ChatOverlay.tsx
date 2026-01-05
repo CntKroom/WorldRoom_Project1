@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { Send, Eye, ChevronDown, Trophy, Crown, MessageSquare } from "lucide-react";
+import { Send, Eye, ChevronDown, Trophy, Crown, MessageSquare, Timer } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +19,7 @@ interface ChatMessage {
   message: string;
   timestamp: number;
   totalXp?: number;
+  isSystem?: boolean;
 }
 
 interface ChatOverlayProps {
@@ -51,6 +52,10 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [internalInputValue, setInternalInputValue] = useState("");
   const [isInputVisible, setIsInputVisible] = useState(!hideInputBar);
+  const [isChatEnabled, setIsChatEnabled] = useState(true);
+  const [isSlowChatEnabled, setIsSlowChatEnabled] = useState(false);
+  const [slowChatCooldown, setSlowChatCooldown] = useState(0);
+  const [lastMessageTime, setLastMessageTime] = useState<number | null>(null);
   
   // Use external input if provided, otherwise use internal
   const inputValue = externalInputValue !== undefined ? externalInputValue : internalInputValue;
@@ -66,6 +71,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const isInitialLoad = useRef(true);
   const mobileHideTimerRef = useRef<NodeJS.Timeout | null>(null);
   const handleSendRef = useRef<() => void>(() => {});
+  const cooldownIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Listen for custom event to toggle chat input (from CreatorLiveOverlay)
   useEffect(() => {
@@ -77,6 +83,111 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       window.removeEventListener('toggle-creator-chat-input', handleToggleChatInput);
     };
   }, []);
+
+  // Subscribe to live settings (chat_enabled, slow_chat_enabled) in real-time
+  useEffect(() => {
+    if (!isActive || liveId === "default") return;
+
+    // Fetch initial settings
+    const fetchSettings = async () => {
+      const { data } = await supabase
+        .from("lives")
+        .select("chat_enabled, slow_chat_enabled")
+        .eq("id", liveId)
+        .maybeSingle();
+
+      if (data) {
+        const wasEnabled = isChatEnabled;
+        setIsChatEnabled(data.chat_enabled);
+        setIsSlowChatEnabled(data.slow_chat_enabled);
+        
+        // Add system message when chat is disabled
+        if (wasEnabled && !data.chat_enabled) {
+          addSystemMessage("Les commentaires sont temporairement désactivés par le créateur.");
+        }
+      }
+    };
+
+    fetchSettings();
+
+    // Subscribe to changes
+    const channel = supabase
+      .channel(`live-settings-${liveId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "lives",
+          filter: `id=eq.${liveId}`,
+        },
+        (payload) => {
+          const newData = payload.new as any;
+          const oldData = payload.old as any;
+          
+          // Chat enabled changed
+          if (newData.chat_enabled !== undefined) {
+            setIsChatEnabled(newData.chat_enabled);
+            if (oldData.chat_enabled && !newData.chat_enabled) {
+              addSystemMessage("Les commentaires sont temporairement désactivés par le créateur.");
+            } else if (!oldData.chat_enabled && newData.chat_enabled) {
+              addSystemMessage("Les commentaires sont à nouveau activés.");
+            }
+          }
+          
+          // Slow chat changed
+          if (newData.slow_chat_enabled !== undefined) {
+            setIsSlowChatEnabled(newData.slow_chat_enabled);
+            if (!oldData.slow_chat_enabled && newData.slow_chat_enabled) {
+              addSystemMessage("Mode slow chat activé (30 secondes entre chaque message).");
+            } else if (oldData.slow_chat_enabled && !newData.slow_chat_enabled) {
+              addSystemMessage("Mode slow chat désactivé.");
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [isActive, liveId]);
+
+  // Add system message helper
+  const addSystemMessage = useCallback((text: string) => {
+    const systemMsg: ChatMessage = {
+      id: `system-${Date.now()}`,
+      userId: "system",
+      username: "Système",
+      message: text,
+      timestamp: Date.now(),
+      isSystem: true,
+    };
+    setMessages((prev) => [...prev.slice(-49), systemMsg]);
+  }, []);
+
+  // Slow chat cooldown timer
+  useEffect(() => {
+    if (slowChatCooldown > 0) {
+      cooldownIntervalRef.current = setInterval(() => {
+        setSlowChatCooldown((prev) => {
+          if (prev <= 1) {
+            if (cooldownIntervalRef.current) {
+              clearInterval(cooldownIntervalRef.current);
+            }
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return () => {
+      if (cooldownIntervalRef.current) {
+        clearInterval(cooldownIntervalRef.current);
+      }
+    };
+  }, [slowChatCooldown > 0]);
 
   // Reset mobile hide timer (15 seconds)
   const resetMobileHideTimer = useCallback(() => {
@@ -246,6 +357,16 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       return;
     }
 
+    // Check if chat is disabled (creators can always send)
+    if (!isChatEnabled && !hideInputBar) {
+      return;
+    }
+
+    // Check slow chat cooldown (creators are exempt)
+    if (isSlowChatEnabled && !hideInputBar && slowChatCooldown > 0) {
+      return;
+    }
+
     // Fetch current user's XP for proper rank color
     const { data: profile } = await supabase
       .from("profiles")
@@ -286,10 +407,17 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       });
 
       setInputValue("");
+      
+      // Start slow chat cooldown for viewers
+      if (isSlowChatEnabled && !hideInputBar) {
+        setSlowChatCooldown(30);
+        setLastMessageTime(Date.now());
+      }
+      
       // Force scroll after sending own message
       setTimeout(() => scrollToBottom(true), 100);
     }
-  }, [inputValue, user, liveId, setInputValue, scrollToBottom]);
+  }, [inputValue, user, liveId, setInputValue, scrollToBottom, isChatEnabled, isSlowChatEnabled, slowChatCooldown, hideInputBar]);
 
   // Expose handleSend to parent via ref
   useImperativeHandle(ref, () => ({
@@ -311,6 +439,25 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
   // Message component for reuse
   const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => {
+    // System message styling
+    if (msg.isSystem) {
+      return (
+        <div className="animate-fade-in">
+          <div className={cn(
+            "rounded-lg px-3 py-2 bg-gold/10 border border-gold/20",
+            isDesktop ? "" : "max-w-[95%]"
+          )}>
+            <p className={cn(
+              "text-gold italic",
+              isDesktop ? "text-sm" : "text-xs"
+            )}>
+              {msg.message}
+            </p>
+          </div>
+        </div>
+      );
+    }
+
     const level = getLevelFromXp(msg.totalXp || 0);
     const rank = getRankFromLevel(level);
     const icon = getRankIcon(level, isDesktop ? "w-3 h-3" : "w-2.5 h-2.5");
@@ -349,6 +496,19 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       </div>
     );
   };
+
+  // Get input placeholder based on chat state
+  const getInputPlaceholder = () => {
+    if (!user) return "Connectez-vous pour écrire...";
+    if (!isChatEnabled && !hideInputBar) return "Les commentaires sont désactivés";
+    if (isSlowChatEnabled && slowChatCooldown > 0 && !hideInputBar) {
+      return `Slow chat — attendez ${slowChatCooldown}s`;
+    }
+    return "Écris un message...";
+  };
+
+  // Check if input should be disabled
+  const isInputDisabled = !hideInputBar && (!isChatEnabled || (isSlowChatEnabled && slowChatCooldown > 0));
 
   // Desktop variant - full sidebar
   if (variant === "desktop") {
@@ -405,23 +565,38 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
           {/* Input */}
           <div className="px-3 py-2 border-t border-border/30 shrink-0">
+            {/* Slow chat indicator */}
+            {isSlowChatEnabled && (
+              <div className="flex items-center gap-2 mb-2 text-xs text-gold">
+                <Timer className="w-3 h-3" />
+                <span>Slow chat activé (30s)</span>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <input
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
+                disabled={isInputDisabled}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
                     handleSend();
                   }
                 }}
-                placeholder={user ? "Écris un message..." : "Connectez-vous..."}
-                className="flex-1 bg-background/60 border border-border/50 rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
+                placeholder={getInputPlaceholder()}
+                className={cn(
+                  "flex-1 bg-background/60 border border-border/50 rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all",
+                  isInputDisabled && "opacity-50 cursor-not-allowed"
+                )}
               />
               <button
                 onClick={handleSend}
-                className="p-2 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+                disabled={isInputDisabled}
+                className={cn(
+                  "p-2 rounded-lg bg-crimson/80 hover:bg-crimson transition-colors glow-crimson",
+                  isInputDisabled && "opacity-50 cursor-not-allowed"
+                )}
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -451,6 +626,13 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           )}
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Slow chat indicator for mobile */}
+          {isSlowChatEnabled && !hideInputBar && (
+            <div className="flex items-center gap-2 mb-2 px-2 text-xs text-gold">
+              <Timer className="w-3 h-3" />
+              <span>Slow chat activé {slowChatCooldown > 0 ? `(${slowChatCooldown}s)` : "(30s)"}</span>
+            </div>
+          )}
           <div className="flex items-center gap-2">
             <div className="flex-1 relative">
               <input
@@ -458,14 +640,18 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onClick={(e) => e.stopPropagation()}
+                disabled={isInputDisabled}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
                     onSendMessage ? onSendMessage() : handleSend();
                   }
                 }}
-                placeholder={user ? "Écris un message..." : "Connectez-vous pour écrire..."}
-                className="w-full bg-background/40 backdrop-blur-sm border border-border/50 rounded-full px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all"
+                placeholder={getInputPlaceholder()}
+                className={cn(
+                  "w-full bg-background/40 backdrop-blur-sm border border-border/50 rounded-full px-4 py-2.5 text-sm placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-crimson/50 transition-all",
+                  isInputDisabled && "opacity-50 cursor-not-allowed"
+                )}
               />
             </div>
             {!hideSendButton && (
@@ -474,7 +660,11 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                   e.stopPropagation();
                   onSendMessage ? onSendMessage() : handleSend();
                 }}
-                className="p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson"
+                disabled={isInputDisabled}
+                className={cn(
+                  "p-2.5 rounded-full bg-crimson/80 hover:bg-crimson transition-colors glow-crimson",
+                  isInputDisabled && "opacity-50 cursor-not-allowed"
+                )}
               >
                 <Send className="w-5 h-5" />
               </button>
