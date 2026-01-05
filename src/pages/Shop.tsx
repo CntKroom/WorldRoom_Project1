@@ -24,6 +24,7 @@ import RulesModal from "@/components/RulesModal";
 import { KoiCoinsCounter } from "@/components/KoiCoinsCounter";
 import { useAuth } from "@/hooks/useAuth";
 import { useKoiCoins } from "@/hooks/useKoiCoins";
+import { useNoAds } from "@/hooks/useNoAds";
 import { toast } from "@/hooks/use-toast";
 
 interface ShopPack {
@@ -120,6 +121,7 @@ const Shop = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { addCoins, isProcessing } = useKoiCoins();
+  const { activateNoAds } = useNoAds();
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [selectedPack, setSelectedPack] = useState<ShopPack | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -159,6 +161,9 @@ const Shop = () => {
       });
       return;
     }
+    
+    // Activate No Ads for this pack (replaces any existing duration)
+    await activateNoAds(selectedPack.id);
     
     // Success - close confirm, show success
     setPurchasedCoins(selectedPack.coins);
