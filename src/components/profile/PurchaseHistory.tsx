@@ -2,8 +2,7 @@ import { useState, useEffect } from "react";
 import { Loader2, ShoppingBag, Coins } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { format } from "date-fns";
-import { fr } from "date-fns/locale";
+import { formatLocalDateTime } from "@/lib/timezone";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Transaction = Tables<"koi_transactions">;
@@ -69,7 +68,7 @@ const PurchaseHistory = () => {
                 +{transaction.amount} Koi Coins
               </p>
               <p className="text-xs text-muted-foreground">
-                {format(new Date(transaction.created_at), "d MMMM yyyy 'à' HH:mm", { locale: fr })}
+                {formatLocalDateTime(transaction.created_at, "d MMMM yyyy 'à' HH:mm")}
               </p>
             </div>
           </div>

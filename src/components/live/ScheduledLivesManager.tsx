@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { format, isPast, isToday, isTomorrow } from "date-fns";
-import { fr } from "date-fns/locale";
 import {
   Calendar,
   Clock,
@@ -25,6 +23,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
+import { getRelativeDateLabel, formatLocalTime, parseUTC } from "@/lib/timezone";
 import type { ScheduledLive, ScheduledLiveConfig } from "@/hooks/useScheduledLives";
 import ScheduleLiveForm from "./ScheduleLiveForm";
 
@@ -83,16 +82,14 @@ const ScheduledLivesManager = ({
   };
 
   const canLaunchLive = (live: ScheduledLive): boolean => {
-    const scheduledDate = new Date(live.scheduledAt);
+    const scheduledDate = parseUTC(live.scheduledAt);
+    if (!scheduledDate) return false;
     // Can launch if scheduled time has passed or is within 5 minutes
     return scheduledDate.getTime() <= Date.now() + 5 * 60 * 1000;
   };
 
   const getDateLabel = (dateStr: string): string => {
-    const date = new Date(dateStr);
-    if (isToday(date)) return "Aujourd'hui";
-    if (isTomorrow(date)) return "Demain";
-    return format(date, "EEEE d MMMM", { locale: fr });
+    return getRelativeDateLabel(dateStr, "EEEE d MMMM");
   };
 
   // Show form
@@ -155,7 +152,6 @@ const ScheduledLivesManager = ({
           ) : (
             <div className="space-y-4">
               {scheduledLives.map((live) => {
-                const scheduledDate = new Date(live.scheduledAt);
                 const canLaunch = canLaunchLive(live);
                 const isLaunching = launchingLiveId === live.id;
 
@@ -185,7 +181,7 @@ const ScheduledLivesManager = ({
                           </span>
                           <span className="flex items-center gap-1">
                             <Clock className="w-3.5 h-3.5" />
-                            {format(scheduledDate, "HH:mm")}
+                            {formatLocalTime(live.scheduledAt)}
                           </span>
                           {live.estimatedDurationMinutes && (
                             <span className="text-xs">

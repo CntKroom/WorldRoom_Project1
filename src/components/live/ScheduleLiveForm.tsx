@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { AMBIANCE_TAGS } from "@/lib/constants";
+import { formatLocalTime, combineLocalDateTime, toUTCString } from "@/lib/timezone";
 import type { ScheduledLiveConfig } from "@/hooks/useScheduledLives";
 
 interface ScheduleLiveFormProps {
@@ -59,7 +60,7 @@ const ScheduleLiveForm = ({
   );
   const [selectedTime, setSelectedTime] = useState(
     initialData?.scheduledAt
-      ? format(new Date(initialData.scheduledAt), "HH:mm")
+      ? formatLocalTime(initialData.scheduledAt.toISOString())
       : "20:00"
   );
   const [selectedDuration, setSelectedDuration] = useState<number | undefined>(
@@ -79,10 +80,8 @@ const ScheduleLiveForm = ({
 
   const getScheduledDateTime = (): Date | null => {
     if (!selectedDate) return null;
-    const [hours, minutes] = selectedTime.split(":").map(Number);
-    const dateTime = new Date(selectedDate);
-    dateTime.setHours(hours, minutes, 0, 0);
-    return dateTime;
+    // Combine local date and time, then it will be converted to UTC when stored
+    return combineLocalDateTime(selectedDate, selectedTime);
   };
 
   const isValidSchedule = (): boolean => {
