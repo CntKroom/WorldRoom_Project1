@@ -136,6 +136,7 @@ const Index = () => {
 
   // Sync displayLives with backend, BUT NEVER while the end-of-live overlay is visible.
   // Important: preserve the currently watched live by ID even if the list reorders (e.g. due to viewer_count sorting).
+  // CRITICAL: Only update state if something actually changed to prevent unnecessary re-renders and scroll jumps.
   useEffect(() => {
     if (endedLiveInfo) return;
 
@@ -144,20 +145,21 @@ const Index = () => {
       ? mappedLivesFromActive.findIndex((l) => l.id === currentId)
       : -1;
 
-    setDisplayLives(mappedLivesFromActive);
+    // Check if the list content actually changed (compare IDs)
+    const prevIds = displayLivesRef.current.map((l) => l.id).join(",");
+    const nextIds = mappedLivesFromActive.map((l) => l.id).join(",");
+    const listChanged = prevIds !== nextIds;
 
-    // If the list reordered, keep the user on the same live (by id)
+    // Only update displayLives if the list actually changed
+    if (listChanged) {
+      setDisplayLives(mappedLivesFromActive);
+    }
+
+    // If the list reordered and the current live moved, update index silently (no scroll)
     if (nextIndex >= 0 && nextIndex !== currentLiveIndexRef.current) {
       lastScrollIndexRef.current = nextIndex;
       setCurrentLiveIndex(nextIndex);
-
-      const isDesktop = window.innerWidth >= 1024;
-      if (!isDesktop && containerRef.current) {
-        containerRef.current.scrollTo({
-          top: nextIndex * window.innerHeight,
-          behavior: "auto",
-        });
-      }
+      // DON'T scroll - just update the index to stay on the same live
     }
 
     // Keep index valid when the list shrinks (normal behavior)
