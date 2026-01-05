@@ -109,8 +109,11 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   );
 
   // Moderator & mute hooks
-  const { muteUser, unmuteUser, isUserMuted } = useLiveMutes(liveId !== "default" ? liveId : undefined);
+  const { muteUser, unmuteUser, isUserMuted, mutedUsers } = useLiveMutes(liveId !== "default" ? liveId : undefined);
   const [currentUserIsModerator, setCurrentUserIsModerator] = useState(false);
+  
+  // Check if current user is muted in this live
+  const isCurrentUserMuted = user ? isUserMuted(user.id) : false;
   const [moderatorIds, setModeratorIds] = useState<Set<string>>(new Set());
 
   // Check if current user is a moderator for this live's creator
@@ -610,6 +613,13 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           return;
         }
 
+        if (errorMessage.includes("USER_MUTED")) {
+          toast("Vous êtes muet", {
+            description: "Vous ne pouvez plus envoyer de messages dans ce live.",
+          });
+          return;
+        }
+
         console.error("Error sending message:", error);
         toast.error("Impossible d'envoyer le message");
         return;
@@ -837,6 +847,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   // Get input placeholder based on chat state
   const getInputPlaceholder = () => {
     if (!user) return "Connectez-vous pour écrire...";
+    if (isCurrentUserMuted) return "Vous êtes muet dans ce live";
     if (!isChatEnabled && !hideInputBar) return "Les commentaires sont désactivés";
     if (isSlowChatEnabled && slowChatCooldown > 0 && !hideInputBar) {
       return `Slow chat — attendez ${slowChatCooldown}s`;
@@ -845,7 +856,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   };
 
   // Check if input should be disabled
-  const isInputDisabled = !hideInputBar && (!isChatEnabled || (isSlowChatEnabled && slowChatCooldown > 0));
+  const isInputDisabled = !hideInputBar && (isCurrentUserMuted || !isChatEnabled || (isSlowChatEnabled && slowChatCooldown > 0));
 
   // Desktop variant - full sidebar
   if (variant === "desktop") {
