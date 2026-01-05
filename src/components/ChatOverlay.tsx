@@ -207,7 +207,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   // Listen for custom event to toggle chat input (from CreatorLiveOverlay)
   useEffect(() => {
     const handleToggleChatInput = () => {
-      setIsInputVisible(true);
+      setIsInputVisible(prev => !prev);
     };
     window.addEventListener('toggle-creator-chat-input', handleToggleChatInput);
     return () => {
