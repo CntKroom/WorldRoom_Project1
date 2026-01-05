@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { CameraOff, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import CreatorLiveOverlay from "./CreatorLiveOverlay";
 import DonationPopup from "./DonationPopup";
@@ -34,14 +35,16 @@ const FullscreenLive = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Sync state with live prop when it changes from database
+  // Sync state with live prop when it changes from database (viewer only)
   useEffect(() => {
+    if (isCreator) return;
     setIsChatEnabled(live.chatEnabled ?? true);
-  }, [live.chatEnabled]);
+  }, [isCreator, live.chatEnabled]);
 
   useEffect(() => {
+    if (isCreator) return;
     setIsSlowChatEnabled(live.slowChatEnabled ?? false);
-  }, [live.slowChatEnabled]);
+  }, [isCreator, live.slowChatEnabled]);
 
   // Viewer-side realtime sync for moderation settings (works even if parent doesn't refresh live prop)
   useEffect(() => {
@@ -67,6 +70,9 @@ const FullscreenLive = ({
 
     fetchSettings();
 
+    // Fallback: poll settings (in case realtime is blocked by the network)
+    const pollId = setInterval(fetchSettings, 2000);
+
     const channel = supabase
       .channel(`fullscreen-live-settings-${live.id}`)
       .on(
@@ -84,6 +90,7 @@ const FullscreenLive = ({
       });
 
     return () => {
+      clearInterval(pollId);
       supabase.removeChannel(channel);
     };
   }, [live.id, live.status]);
@@ -147,23 +154,59 @@ const FullscreenLive = ({
   const toggleChat = async () => {
     const newValue = !isChatEnabled;
     setIsChatEnabled(newValue);
-    
+
     // Persist to database for real-time sync
-    await supabase
+    const { data, error } = await supabase
       .from("lives")
       .update({ chat_enabled: newValue })
-      .eq("id", live.id);
+      .eq("id", live.id)
+      .select("chat_enabled, slow_chat_enabled")
+      .maybeSingle();
+
+    if (error) {
+      console.error("[FullscreenLive] toggleChat error", error);
+      setIsChatEnabled(!newValue);
+      toast({
+        title: "Impossible de modifier les commentaires",
+        description: "Réessaie dans un instant.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (data) {
+      setIsChatEnabled(data.chat_enabled);
+      setIsSlowChatEnabled(data.slow_chat_enabled);
+    }
   };
 
   const toggleSlowChat = async () => {
     const newValue = !isSlowChatEnabled;
     setIsSlowChatEnabled(newValue);
-    
+
     // Persist to database for real-time sync
-    await supabase
+    const { data, error } = await supabase
       .from("lives")
       .update({ slow_chat_enabled: newValue })
-      .eq("id", live.id);
+      .eq("id", live.id)
+      .select("chat_enabled, slow_chat_enabled")
+      .maybeSingle();
+
+    if (error) {
+      console.error("[FullscreenLive] toggleSlowChat error", error);
+      setIsSlowChatEnabled(!newValue);
+      toast({
+        title: "Impossible de modifier le slow chat",
+        description: "Réessaie dans un instant.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (data) {
+      setIsChatEnabled(data.chat_enabled);
+      setIsSlowChatEnabled(data.slow_chat_enabled);
+    }
   };
 
   const handleEndLive = async (): Promise<LiveStats | null> => {
