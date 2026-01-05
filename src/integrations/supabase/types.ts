@@ -131,30 +131,36 @@ export type Database = {
       }
       creator_subscriptions: {
         Row: {
+          cancelled_at: string | null
           created_at: string
           creator_id: string
           expires_at: string | null
           id: string
           is_active: boolean
           started_at: string
+          status: string | null
           subscriber_id: string
         }
         Insert: {
+          cancelled_at?: string | null
           created_at?: string
           creator_id: string
           expires_at?: string | null
           id?: string
           is_active?: boolean
           started_at?: string
+          status?: string | null
           subscriber_id: string
         }
         Update: {
+          cancelled_at?: string | null
           created_at?: string
           creator_id?: string
           expires_at?: string | null
           id?: string
           is_active?: boolean
           started_at?: string
+          status?: string | null
           subscriber_id?: string
         }
         Relationships: []
@@ -752,6 +758,8 @@ export type Database = {
           last_profile_edit_at: string | null
           no_ads_expires_at: string | null
           no_ads_lifetime: boolean | null
+          subscription_price: number | null
+          subscriptions_enabled: boolean | null
           total_coins_received: number
           total_xp: number
           username: string
@@ -775,6 +783,8 @@ export type Database = {
           last_profile_edit_at?: string | null
           no_ads_expires_at?: string | null
           no_ads_lifetime?: boolean | null
+          subscription_price?: number | null
+          subscriptions_enabled?: boolean | null
           total_coins_received?: number
           total_xp?: number
           username: string
@@ -798,6 +808,8 @@ export type Database = {
           last_profile_edit_at?: string | null
           no_ads_expires_at?: string | null
           no_ads_lifetime?: boolean | null
+          subscription_price?: number | null
+          subscriptions_enabled?: boolean | null
           total_coins_received?: number
           total_xp?: number
           username?: string
@@ -1002,6 +1014,7 @@ export type Database = {
           transaction_id: string
         }[]
       }
+      cancel_subscription: { Args: { p_creator_id: string }; Returns: boolean }
       count_subscriber_photos: {
         Args: { p_creator_id: string }
         Returns: number
@@ -1019,6 +1032,10 @@ export type Database = {
         }[]
       }
       has_active_live: { Args: { p_creator_id: string }; Returns: boolean }
+      has_active_subscription: {
+        Args: { p_creator_id: string; p_subscriber_id: string }
+        Returns: boolean
+      }
       increment_viewer_count: {
         Args: { p_live_id: string }
         Returns: undefined
@@ -1050,6 +1067,13 @@ export type Database = {
         }[]
       }
       start_live: { Args: { p_live_id: string }; Returns: boolean }
+      subscribe_to_creator: {
+        Args: { p_creator_id: string }
+        Returns: {
+          expires_at: string
+          subscription_id: string
+        }[]
+      }
     }
     Enums: {
       content_preference: "female" | "male" | "both"
