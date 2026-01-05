@@ -283,7 +283,7 @@ const CreatorLiveOverlay = ({
               }}
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
             >
-              <Ban className="w-4 h-4 text-crimson" />
+              <Ban className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Bloqués</span>
             </button>
           </div>
@@ -418,6 +418,23 @@ const CreatorLiveOverlay = ({
               )}
             </div>
 
+            {/* Mirror toggle */}
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMirror();
+                resetHideTimer();
+              }}
+              className={cn(
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                isMirrored && "border-primary bg-primary/20"
+              )}
+            >
+              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
+            </Button>
+
             {/* Mic toggle */}
             <Button
               variant="outline"
@@ -437,23 +454,6 @@ const CreatorLiveOverlay = ({
               ) : (
                 <Mic className="w-5 h-5" />
               )}
-            </Button>
-
-            {/* Mirror toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleMirror();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                isMirrored && "border-primary bg-primary/20"
-              )}
-            >
-              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
             </Button>
 
             {/* End live button */}
