@@ -1123,6 +1123,12 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                   onTouchMove={handleTouchMove}
                   onTouchEnd={handleLongPressEnd}
                   onTouchCancel={handleLongPressEnd}
+                  onClick={() => {
+                    // Only open moderation if not scrolling
+                    if (canModerate && !isOwnMessage && !isCreatorMessage && !isScrollingRef.current) {
+                      setLongPressMessageId(longPressMessageId === msg.id ? null : msg.id);
+                    }
+                  }}
                   onContextMenu={(e) => {
                     if (canModerate && !isOwnMessage && !isCreatorMessage) {
                       e.preventDefault();
