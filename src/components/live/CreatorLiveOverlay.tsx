@@ -289,9 +289,9 @@ const CreatorLiveOverlay = ({
             </button>
           </div>
         </div>
-        {/* Right side vertical control bar */}
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
-          <div className="flex flex-col items-center gap-3">
+        {/* Bottom control bar */}
+        <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background/80 to-transparent pointer-events-auto">
+          <div className="flex items-center justify-center gap-3">
             {/* Chat toggle */}
             <Button
               variant="outline"
@@ -402,7 +402,6 @@ const CreatorLiveOverlay = ({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent 
                     align="end" 
-                    side="left"
                     className="bg-card border-border z-50"
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -432,7 +431,7 @@ const CreatorLiveOverlay = ({
                 setShowEndConfirm(true);
               }}
               disabled={isLoading}
-              className="w-12 h-12 rounded-full p-0 mt-2"
+              className="w-12 h-12 rounded-full p-0"
             >
               {isLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
