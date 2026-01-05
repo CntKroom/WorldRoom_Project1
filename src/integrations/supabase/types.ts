@@ -963,6 +963,10 @@ export type Database = {
           transaction_id: string
         }[]
       }
+      decrement_viewer_count: {
+        Args: { p_live_id: string }
+        Returns: undefined
+      }
       end_live: {
         Args: { p_live_id: string }
         Returns: {
@@ -972,6 +976,10 @@ export type Database = {
         }[]
       }
       has_active_live: { Args: { p_creator_id: string }; Returns: boolean }
+      increment_viewer_count: {
+        Args: { p_live_id: string }
+        Returns: undefined
+      }
       is_blocked: {
         Args: { checker_id: string; target_id: string }
         Returns: boolean

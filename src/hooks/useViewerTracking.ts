@@ -55,9 +55,10 @@ export const useViewerTracking = (liveId: string | undefined, isActive: boolean)
       console.log("[ViewerTracking] Joined successfully, record ID:", data.id);
 
       // Update viewer_count on lives table
-      await supabase.rpc("increment_viewer_count", { p_live_id: liveId }).catch((err) => {
-        console.error("[ViewerTracking] Error incrementing viewer count:", err);
-      });
+      const { error: rpcError } = await supabase.rpc("increment_viewer_count" as any, { p_live_id: liveId });
+      if (rpcError) {
+        console.error("[ViewerTracking] Error incrementing viewer count:", rpcError);
+      }
     }
   }, [liveId, user?.id]);
 
@@ -85,9 +86,10 @@ export const useViewerTracking = (liveId: string | undefined, isActive: boolean)
 
     // Decrement viewer_count on lives table
     if (liveId) {
-      await supabase.rpc("decrement_viewer_count", { p_live_id: liveId }).catch((err) => {
-        console.error("[ViewerTracking] Error decrementing viewer count:", err);
-      });
+      const { error: rpcError } = await supabase.rpc("decrement_viewer_count" as any, { p_live_id: liveId });
+      if (rpcError) {
+        console.error("[ViewerTracking] Error decrementing viewer count:", rpcError);
+      }
     }
 
     // Reset refs
