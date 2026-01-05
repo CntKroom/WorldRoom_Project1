@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 import { useCreatorScheduledLives } from "@/hooks/useScheduledLives";
 import ProfileActions from "./ProfileActions";
+import ModeratorOption from "./ModeratorOption";
 import {
   CreatorProfileHeader,
   CreatorDescription,
@@ -271,6 +272,16 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             creatorId={profile.id}
             createdAt={profile.created_at}
           />
+
+          {/* Moderator Option - visible only to creators during their live */}
+          {!isOwner && user && (
+            <div className="mx-6 mt-6">
+              <ModeratorOption
+                targetUserId={profile.id}
+                targetUsername={profile.username}
+              />
+            </div>
+          )}
 
           {/* Report/Block Actions - Bottom of profile */}
           {!isOwner && user && (

@@ -38,6 +38,7 @@ import { useLive, LiveConfig, LiveStats } from "@/hooks/useLive";
 import { useLiveSummary, LiveSummaryData } from "@/hooks/useLiveSummary";
 import { useScheduledLives } from "@/hooks/useScheduledLives";
 import BlockedUsersSection from "@/components/profile/BlockedUsersSection";
+import ModeratorsSection from "@/components/profile/ModeratorsSection";
 import ContentPreference from "@/components/profile/ContentPreference";
 import CreatorDonationsHistory from "@/components/profile/CreatorDonationsHistory";
 import {
@@ -557,7 +558,21 @@ const CreatorDashboard = () => {
                     Modération
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-1">
+                <CardContent className="space-y-4">
+                  {/* Moderators subsection */}
+                  <div className="py-2">
+                    <div className="flex items-center gap-3 px-4 mb-3">
+                      <Shield className="w-5 h-5 text-gold" />
+                      <span className="text-sm font-medium">Modérateurs</span>
+                    </div>
+                    <div className="px-2">
+                      <ModeratorsSection compact />
+                    </div>
+                  </div>
+
+                  <Separator className="my-2" />
+
+                  {/* Blocked users subsection */}
                   <div className="py-2">
                     <div className="flex items-center gap-3 px-4 mb-3">
                       <Ban className="w-5 h-5 text-muted-foreground" />
