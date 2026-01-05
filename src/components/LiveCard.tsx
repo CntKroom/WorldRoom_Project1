@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Coins, Volume2, VolumeX, ArrowLeftRight, Send, Gift, Radio } from "lucide-react";
+import { Coins, Volume2, VolumeX, ArrowLeftRight, Send, Gift, Radio } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay, { ChatOverlayRef } from "./ChatOverlay";
@@ -32,8 +32,6 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
   // Use external mute state if provided, otherwise use internal
   const isMuted = externalMuted !== undefined ? externalMuted : internalMuted;
   const setIsMuted = onMuteChange || setInternalMuted;
-  const [isLiked, setIsLiked] = useState(false);
-  const [showReaction, setShowReaction] = useState(false);
   const [showOverlay, setShowOverlay] = useState(true);
   const [internalLayoutInverted, setInternalLayoutInverted] = useState(false);
   const [showDonationPopover, setShowDonationPopover] = useState(false);
@@ -137,11 +135,6 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
     };
   }, [isActive, live?.id]);
 
-  const handleDoubleTap = () => {
-    setIsLiked(true);
-    setShowReaction(true);
-    setTimeout(() => setShowReaction(false), 1000);
-  };
 
   const handleTap = () => {
     setShowOverlay(true);
@@ -154,7 +147,6 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
       {/* Video Container - Centered on desktop */}
       <div 
         className="relative h-full w-full lg:w-auto lg:aspect-[9/16] lg:mx-auto lg:max-h-screen"
-        onDoubleClick={handleDoubleTap}
       >
         {/* Background Image/Video */}
         <div className="absolute inset-0">
@@ -190,15 +182,6 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
           </div>
         )}
 
-        {/* Double tap reaction */}
-        {showReaction && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <Heart 
-              className="w-32 h-32 text-crimson-glow fill-crimson-glow animate-pulse-soft"
-              style={{ filter: 'drop-shadow(0 0 20px hsl(350 60% 45% / 0.8))' }}
-            />
-          </div>
-        )}
 
         {/* Top Bar - Mobile/Tablet only */}
         {!isFocusMode && (
