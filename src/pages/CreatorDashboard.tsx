@@ -8,6 +8,7 @@ import {
   Eye,
   Users,
   Coins,
+  Heart,
   Radio,
   ChevronRight,
   AlertCircle,
@@ -535,7 +536,7 @@ const CreatorDashboard = () => {
                       </p>
                     </div>
                     <div className="text-center p-4 rounded-lg bg-background/30">
-                      <Users className="w-6 h-6 text-rose mx-auto mb-2" />
+                      <Heart className="w-6 h-6 text-rose mx-auto mb-2" />
                       <p className="text-2xl font-semibold text-foreground">
                         {stats.avgEngagement}%
                       </p>
