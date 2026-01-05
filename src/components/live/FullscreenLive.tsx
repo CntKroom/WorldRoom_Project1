@@ -28,11 +28,20 @@ const FullscreenLive = ({
 }: FullscreenLiveProps) => {
   const [isMuted, setIsMuted] = useState(live.muteByDefault);
   const [isAudioReturnMuted, setIsAudioReturnMuted] = useState(true);
-  const [isChatEnabled, setIsChatEnabled] = useState(live.chatEnabled);
-  const [isSlowChatEnabled, setIsSlowChatEnabled] = useState(live.slowChatEnabled);
+  const [isChatEnabled, setIsChatEnabled] = useState(live.chatEnabled ?? true);
+  const [isSlowChatEnabled, setIsSlowChatEnabled] = useState(live.slowChatEnabled ?? false);
   const [isCameraOff, setIsCameraOff] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+
+  // Sync state with live prop when it changes from database
+  useEffect(() => {
+    setIsChatEnabled(live.chatEnabled ?? true);
+  }, [live.chatEnabled]);
+
+  useEffect(() => {
+    setIsSlowChatEnabled(live.slowChatEnabled ?? false);
+  }, [live.slowChatEnabled]);
 
   // Initialize camera/mic for creator
   useEffect(() => {
