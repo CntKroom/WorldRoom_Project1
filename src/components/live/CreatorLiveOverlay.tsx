@@ -201,9 +201,9 @@ const CreatorLiveOverlay = ({
 
   return (
     <>
-      {/* Tap area to show overlay - exclude bottom area where chat is */}
+      {/* Tap area to show overlay - positioned above the comments area (top 55% of screen) */}
       <div
-        className="absolute inset-x-0 top-0 bottom-1/3 z-10"
+        className="absolute inset-x-0 top-0 bottom-[45%] z-10"
         onClick={handleTap}
       />
 
