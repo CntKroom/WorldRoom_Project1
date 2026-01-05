@@ -1002,6 +1002,10 @@ export type Database = {
           transaction_id: string
         }[]
       }
+      count_subscriber_photos: {
+        Args: { p_creator_id: string }
+        Returns: number
+      }
       decrement_viewer_count: {
         Args: { p_live_id: string }
         Returns: undefined

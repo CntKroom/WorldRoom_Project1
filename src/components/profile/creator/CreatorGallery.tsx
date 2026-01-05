@@ -86,20 +86,14 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
       setPhotos(data as GalleryPhoto[]);
     }
 
-    // If not subscribed and not owner, count locked photos separately
+    // If not subscribed and not owner, count locked photos using DB function
     if (!isOwner && !isSubscribed) {
-      // We need to get count of subscriber-only photos the user can't see
-      // Since RLS blocks them, we use a different approach - count from owner perspective
-      // For now, we'll show a placeholder count (this will be improved with a DB function)
-      const { count } = await supabase
-        .from("creator_gallery_photos")
-        .select("*", { count: "exact", head: true })
-        .eq("creator_id", creatorId)
-        .eq("visibility", "subscribers");
+      const { data: countData } = await supabase
+        .rpc("count_subscriber_photos", { p_creator_id: creatorId });
       
-      // Since the user can't see these (RLS), we only get count if owner
-      // For non-subscribers, we show locked placeholders
-      setLockedPhotosCount(0); // Will be updated via a public function
+      if (countData !== null) {
+        setLockedPhotosCount(countData);
+      }
     }
 
     setIsLoading(false);
@@ -341,12 +335,12 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
             )}
 
             {/* Subscriber Photos Section */}
-            {(subscriberPhotos.length > 0 || (!isSubscribed && !isOwner)) && (
+            {(subscriberPhotos.length > 0 || (!isSubscribed && !isOwner && lockedPhotosCount > 0)) && (
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Lock className="w-4 h-4 text-primary" />
                   <span className="text-xs text-muted-foreground uppercase tracking-wider">
-                    Réservé aux abonnés {isOwner && `(${subscriberPhotos.length})`}
+                    Réservé aux abonnés {(isOwner || isSubscribed) ? `(${subscriberPhotos.length})` : lockedPhotosCount > 0 ? `(${lockedPhotosCount})` : ""}
                   </span>
                 </div>
                 
@@ -365,7 +359,7 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
                     ))}
                   </div>
                 ) : (
-                  <LockedGalleryPreview creatorId={creatorId} />
+                  <LockedGalleryPreview creatorId={creatorId} count={lockedPhotosCount} />
                 )}
               </div>
             )}
@@ -488,9 +482,10 @@ const PhotoCard = ({ photo, isOwner, isEditMode, onSelect, onDelete, onToggleVis
 
 interface LockedGalleryPreviewProps {
   creatorId: string;
+  count: number;
 }
 
-const LockedGalleryPreview = ({ creatorId }: LockedGalleryPreviewProps) => {
+const LockedGalleryPreview = ({ creatorId, count }: LockedGalleryPreviewProps) => {
   const { subscribe, isLoading } = useSubscription(creatorId);
   const { user } = useAuth();
 
@@ -513,11 +508,14 @@ const LockedGalleryPreview = ({ creatorId }: LockedGalleryPreviewProps) => {
     }
   };
 
+  // Show up to 3 placeholders, or actual count if less
+  const placeholderCount = Math.min(count || 3, 6);
+
   return (
     <div className="space-y-4">
       {/* Blurred placeholder thumbnails */}
       <div className="grid grid-cols-3 gap-2">
-        {[1, 2, 3].map((i) => (
+        {Array.from({ length: Math.min(placeholderCount, 3) }).map((_, i) => (
           <div
             key={i}
             className="relative aspect-square rounded-lg overflow-hidden bg-muted/30"
@@ -533,7 +531,10 @@ const LockedGalleryPreview = ({ creatorId }: LockedGalleryPreviewProps) => {
       {/* CTA */}
       <div className="text-center py-4">
         <p className="text-sm text-muted-foreground mb-3">
-          Contenu réservé aux abonnés
+          {count > 0 
+            ? `${count} photo${count > 1 ? 's' : ''} réservée${count > 1 ? 's' : ''} aux abonnés`
+            : "Contenu réservé aux abonnés"
+          }
         </p>
         <Button
           onClick={handleSubscribe}
