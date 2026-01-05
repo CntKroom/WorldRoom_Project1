@@ -540,10 +540,22 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         console.log("[ChatOverlay] live messages channel status", status, liveId);
       });
 
+    // Subscribe to system messages broadcast (mute/unmute notifications)
+    const systemChannel = supabase
+      .channel(`live-system-${liveId}-${instanceIdRef.current}`)
+      .on("broadcast", { event: "system-message" }, (payload) => {
+        console.log("[ChatOverlay] system-message broadcast", payload);
+        if (payload.payload?.message) {
+          addSystemMessage(payload.payload.message);
+        }
+      })
+      .subscribe();
+
     return () => {
       supabase.removeChannel(channel);
+      supabase.removeChannel(systemChannel);
     };
-  }, [isActive, liveId]);
+  }, [isActive, liveId, addSystemMessage]);
 
   const sendMessageToDb = useCallback(
     async (rawMessage: string, opts?: { fromQueue?: boolean }) => {
@@ -737,15 +749,9 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   // Mute/unmute handler
   const handleToggleMute = async (userId: string, username: string) => {
     if (isUserMuted(userId)) {
-      const success = await unmuteUser(userId);
-      if (success) {
-        addSystemMessage(`${username} peut à nouveau envoyer des messages.`);
-      }
+      await unmuteUser(userId, username);
     } else {
-      const success = await muteUser(userId);
-      if (success) {
-        addSystemMessage(`${username} a été rendu muet.`);
-      }
+      await muteUser(userId, username);
     }
   };
 

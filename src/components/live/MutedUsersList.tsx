@@ -14,9 +14,9 @@ const MutedUsersList = ({ liveId, isOpen, onClose }: MutedUsersListProps) => {
   const { mutedUsers, isLoading, unmuteUser } = useLiveMutes(liveId);
   const [unmutingId, setUnmutingId] = useState<string | null>(null);
 
-  const handleUnmute = async (userId: string) => {
+  const handleUnmute = async (userId: string, username: string) => {
     setUnmutingId(userId);
-    await unmuteUser(userId);
+    await unmuteUser(userId, username);
     setUnmutingId(null);
   };
 
@@ -91,7 +91,7 @@ const MutedUsersList = ({ liveId, isOpen, onClose }: MutedUsersListProps) => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleUnmute(mutedUser.user_id)}
+                    onClick={() => handleUnmute(mutedUser.user_id, mutedUser.username)}
                     disabled={unmutingId === mutedUser.user_id}
                     className="h-8 gap-1.5"
                   >
