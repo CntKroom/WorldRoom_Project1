@@ -468,7 +468,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
     fetchMessages();
 
-    // Subscribe to new messages
+    // Subscribe to new messages and deletions
     const channel = supabase
       .channel(`live-messages-${liveId}`)
       .on(
@@ -500,6 +500,21 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             if (prev.some((m) => m.id === newMsg.id)) return prev;
             return [...prev.slice(-49), newMsg];
           });
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "live_messages",
+          filter: `live_id=eq.${liveId}`,
+        },
+        (payload) => {
+          const deletedId = payload.old?.id;
+          if (deletedId) {
+            setMessages((prev) => prev.filter((m) => m.id !== deletedId));
+          }
         }
       )
       .subscribe();
