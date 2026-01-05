@@ -12,6 +12,7 @@ interface Viewer {
   username: string;
   avatar_url: string | null;
   joined_at: string;
+  is_creator?: boolean;
 }
 
 interface ViewersListProps {
@@ -56,21 +57,25 @@ const ViewersList = ({ liveId, isOpen, onClose }: ViewersListProps) => {
         .filter((v) => v.user_id)
         .map((v) => v.user_id as string);
 
-      let profilesMap: Record<string, { username: string; avatar_url: string | null }> = {};
+      let profilesMap: Record<string, { username: string; avatar_url: string | null; is_creator: boolean }> = {};
 
       if (userIds.length > 0) {
         const { data: profiles } = await supabase
           .from("public_profiles")
-          .select("id, username, avatar_url")
+          .select("id, username, avatar_url, is_creator")
           .in("id", userIds);
 
-        if (profiles) {
+      if (profiles) {
           profilesMap = profiles.reduce((acc, p) => {
             if (p.id) {
-              acc[p.id] = { username: p.username || "Anonyme", avatar_url: p.avatar_url };
+              acc[p.id] = { 
+                username: p.username || "Anonyme", 
+                avatar_url: p.avatar_url,
+                is_creator: p.is_creator || false
+              };
             }
             return acc;
-          }, {} as Record<string, { username: string; avatar_url: string | null }>);
+          }, {} as Record<string, { username: string; avatar_url: string | null; is_creator: boolean }>);
         }
       }
 
@@ -85,6 +90,9 @@ const ViewersList = ({ liveId, isOpen, onClose }: ViewersListProps) => {
           ? profilesMap[v.user_id].avatar_url 
           : null,
         joined_at: v.joined_at,
+        is_creator: v.user_id && profilesMap[v.user_id] 
+          ? profilesMap[v.user_id].is_creator 
+          : false,
       }));
 
       setViewers(mappedViewers);
@@ -115,10 +123,10 @@ const ViewersList = ({ liveId, isOpen, onClose }: ViewersListProps) => {
     };
   }, [isOpen, liveId]);
 
-  const handleViewerClick = (userId: string | null) => {
-    if (!userId) return;
+  const handleViewerClick = (viewer: Viewer) => {
+    if (!viewer.user_id) return;
     onClose();
-    navigate(`/profile/${userId}`);
+    navigate(viewer.is_creator ? `/creator/${viewer.user_id}` : `/profile/${viewer.user_id}`);
   };
 
   if (!isOpen) return null;
@@ -165,7 +173,7 @@ const ViewersList = ({ liveId, isOpen, onClose }: ViewersListProps) => {
               {viewers.map((viewer) => (
                 <button
                   key={viewer.id}
-                  onClick={() => handleViewerClick(viewer.user_id)}
+                  onClick={() => handleViewerClick(viewer)}
                   disabled={!viewer.user_id}
                   className={cn(
                     "w-full flex items-center gap-3 p-3 rounded-lg transition-colors text-left",

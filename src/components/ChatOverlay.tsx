@@ -23,6 +23,7 @@ interface ChatMessage {
   timestamp: number;
   totalXp?: number;
   isSystem?: boolean;
+  isUserCreator?: boolean;
 }
 
 interface ChatOverlayProps {
@@ -460,7 +461,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         const userIds = [...new Set(data.map(msg => msg.user_id))];
         const { data: profiles } = await supabase
           .from("public_profiles")
-          .select("id, username, avatar_url, total_xp")
+          .select("id, username, avatar_url, total_xp, is_creator")
           .in("id", userIds);
 
         const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
@@ -475,6 +476,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             message: msg.message,
             timestamp: new Date(msg.created_at).getTime(),
             totalXp: profile?.total_xp || 0,
+            isUserCreator: profile?.is_creator || false,
           };
         });
         setMessages(formattedMessages);
@@ -502,7 +504,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
           const { data: profile } = await supabase
             .from("public_profiles")
-            .select("id, username, avatar_url, total_xp")
+            .select("id, username, avatar_url, total_xp, is_creator")
             .eq("id", (payload as any).new.user_id)
             .maybeSingle();
 
@@ -514,6 +516,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             message: (payload as any).new.message,
             timestamp: new Date((payload as any).new.created_at).getTime(),
             totalXp: profile?.total_xp || 0,
+            isUserCreator: profile?.is_creator || false,
           };
 
           setMessages((prev) => {
@@ -851,7 +854,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
           <div className="flex items-baseline gap-2 flex-wrap">
             <button 
-              onClick={() => navigate(`/profile/${msg.userId}`)}
+              onClick={() => navigate(msg.isUserCreator ? `/creator/${msg.userId}` : `/profile/${msg.userId}`)}
               className={cn(
                 "font-medium cursor-pointer flex items-center gap-1",
                 rank.color,
@@ -1207,7 +1210,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                   )}
 
                   <button 
-                    onClick={() => navigate(`/profile/${msg.userId}`)}
+                    onClick={() => navigate(msg.isUserCreator ? `/creator/${msg.userId}` : `/profile/${msg.userId}`)}
                     className={cn(
                       "text-[11px] font-medium cursor-pointer flex items-center gap-1 touch-pan-y",
                       rank.color,
