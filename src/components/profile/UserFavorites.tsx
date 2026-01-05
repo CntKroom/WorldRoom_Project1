@@ -85,7 +85,7 @@ const UserFavorites = () => {
               {favorites.map((fav) => (
                 <button
                   key={fav.id}
-                  onClick={() => navigate(`/profile/${fav.creator_id}`)}
+                  onClick={() => navigate(`/creator/${fav.creator_id}`)}
                   className="flex flex-col items-center p-2 rounded-xl hover:bg-card/50 transition-colors"
                 >
                   <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-rose/30 mb-2">

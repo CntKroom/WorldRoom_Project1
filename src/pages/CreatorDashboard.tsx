@@ -485,7 +485,7 @@ const CreatorDashboard = () => {
                   className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-crimson/50 hover:bg-crimson/5"
                   onClick={() => {
                     if (user?.id) {
-                      navigate(`/profile/${user.id}`);
+                      navigate(`/creator/${user.id}`);
                     } else {
                       toast({
                         title: "Erreur",

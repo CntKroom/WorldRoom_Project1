@@ -224,7 +224,7 @@ const Search = () => {
                         navigate("/");
                       } else {
                         // If creator is offline, navigate to their public profile
-                        navigate(`/profile/${creator.id}`);
+                        navigate(`/creator/${creator.id}`);
                       }
                     }}
                     className="relative aspect-[3/4] rounded-xl overflow-hidden group"
