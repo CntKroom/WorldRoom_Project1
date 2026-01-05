@@ -105,7 +105,7 @@ const UserSubscriptions = () => {
   }, [user]);
 
   const handleCreatorClick = (creatorId: string) => {
-    navigate(`/creator/${creatorId}`);
+    navigate(`/profile/${creatorId}`);
   };
 
   const handleCancelSubscription = async () => {
