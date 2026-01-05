@@ -469,6 +469,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     fetchMessages();
 
     // Subscribe to new messages and deletions
+    // Note: Using unfiltered subscription and filtering client-side for reliability
     const channel = supabase
       .channel(`live-messages-${liveId}`)
       .on(
@@ -477,9 +478,11 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           event: "INSERT",
           schema: "public",
           table: "live_messages",
-          filter: `live_id=eq.${liveId}`,
         },
         async (payload) => {
+          // Filter client-side to ensure we only process messages for this live
+          if (payload.new.live_id !== liveId) return;
+
           const { data: profile } = await supabase
             .from("public_profiles")
             .select("id, username, avatar_url, total_xp")
@@ -508,9 +511,11 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           event: "DELETE",
           schema: "public",
           table: "live_messages",
-          filter: `live_id=eq.${liveId}`,
         },
         (payload) => {
+          // Filter client-side
+          if (payload.old?.live_id !== liveId) return;
+          
           const deletedId = payload.old?.id;
           if (deletedId) {
             setMessages((prev) => prev.filter((m) => m.id !== deletedId));
@@ -1037,27 +1042,28 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           )
         )
       )}>
-        {/* New message bubble - positioned at bottom of messages container */}
-        {hasNewMessages && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              scrollToBottom(true);
-            }}
-            className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-crimson/90 backdrop-blur-sm text-white text-[10px] font-medium shadow-lg animate-fade-in-up hover:bg-crimson transition-colors pointer-events-auto"
-          >
-            ↓ Nouveau
-          </button>
-        )}
-        <div 
-          ref={messagesContainerRef}
-          className={cn(
-            "space-y-2 overflow-y-auto pointer-events-auto hide-scrollbar",
-            hideInputBar && showInputToggle ? "max-h-64 w-full max-w-md" : "max-h-72"
+        <div className="relative w-full">
+          {/* New message bubble - centered in the middle of the messages area */}
+          {hasNewMessages && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                scrollToBottom(true);
+              }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-2.5 py-1 rounded-full bg-crimson/90 backdrop-blur-sm text-white text-[10px] font-medium shadow-lg animate-fade-in-up hover:bg-crimson transition-colors pointer-events-auto"
+            >
+              ↓ Nouveau
+            </button>
           )}
-          onScroll={handleMobileScroll}
-          onTouchStart={handleMobileScroll}
-        >
+          <div 
+            ref={messagesContainerRef}
+            className={cn(
+              "space-y-2 overflow-y-auto pointer-events-auto hide-scrollbar",
+              hideInputBar && showInputToggle ? "max-h-64 w-full max-w-md" : "max-h-72"
+            )}
+            onScroll={handleMobileScroll}
+            onTouchStart={handleMobileScroll}
+          >
           {messages.map((msg, index) => {
             const level = getLevelFromXp(msg.totalXp || 0);
             const rank = getRankFromLevel(level);
@@ -1157,7 +1163,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           })}
           <div ref={messagesEndRef} />
         </div>
-
+        </div>
 
         {/* Backdrop to close mobile actions */}
         {longPressMessageId && (
