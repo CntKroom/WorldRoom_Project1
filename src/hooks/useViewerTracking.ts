@@ -2,8 +2,16 @@ import { useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 
-const generateSessionId = () => {
-  return `session_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+const SESSION_STORAGE_KEY = "viewer_session_id";
+
+const getOrCreateSessionId = (): string => {
+  // Try to get existing session ID from sessionStorage (persists per tab)
+  let sessionId = sessionStorage.getItem(SESSION_STORAGE_KEY);
+  if (!sessionId) {
+    sessionId = `session_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+    sessionStorage.setItem(SESSION_STORAGE_KEY, sessionId);
+  }
+  return sessionId;
 };
 
 const getDeviceType = (): string => {
@@ -15,11 +23,12 @@ const getDeviceType = (): string => {
 
 export const useViewerTracking = (liveId: string | undefined, isActive: boolean) => {
   const { user } = useAuth();
-  const sessionIdRef = useRef<string>(generateSessionId());
+  const sessionIdRef = useRef<string>(getOrCreateSessionId());
   const viewerRecordIdRef = useRef<string | null>(null);
   const joinedAtRef = useRef<string | null>(null);
   const currentLiveIdRef = useRef<string | null>(null);
   const isJoiningRef = useRef(false);
+  const hasIncrementedRef = useRef(false);
 
   useEffect(() => {
     // Skip if no live ID or not active
@@ -96,53 +105,74 @@ export const useViewerTracking = (liveId: string | undefined, isActive: boolean)
       currentLiveIdRef.current = null;
     }
 
-    // Join the new live
+    // Join the new live - first check if we already have an active record for this session
     isJoiningRef.current = true;
     const deviceType = getDeviceType();
     const joinedAt = new Date().toISOString();
 
     console.log("[ViewerTracking] Joining live:", liveId, "user:", user?.id, "session:", sessionIdRef.current);
 
+    // Check if there's already an active record for this session on this live
     supabase
       .from("live_viewers")
-      .upsert(
-        {
-          live_id: liveId,
-          user_id: user?.id || null,
-          session_id: sessionIdRef.current,
-          device_type: deviceType,
-          joined_at: joinedAt,
-          left_at: null,
-        },
-        {
-          // Avoid duplicate session errors when the UI briefly re-tracks the same live
-          // (e.g. list reordering). We reuse the same row.
-          onConflict: "live_id,session_id",
-        }
-      )
-      .select("id")
-      .single()
-      .then(({ data, error }) => {
-        isJoiningRef.current = false;
-
-        if (error) {
-          console.error("[ViewerTracking] Error joining:", error);
+      .select("id, joined_at")
+      .eq("live_id", liveId)
+      .eq("session_id", sessionIdRef.current)
+      .is("left_at", null)
+      .maybeSingle()
+      .then(({ data: existingRecord, error: selectError }) => {
+        if (selectError) {
+          console.error("[ViewerTracking] Error checking existing:", selectError);
+          isJoiningRef.current = false;
           return;
         }
 
-        if (data) {
-          viewerRecordIdRef.current = data.id;
-          joinedAtRef.current = joinedAt;
+        if (existingRecord) {
+          // Already have an active record, just reuse it without incrementing
+          console.log("[ViewerTracking] Reusing existing record:", existingRecord.id);
+          viewerRecordIdRef.current = existingRecord.id;
+          joinedAtRef.current = existingRecord.joined_at;
           currentLiveIdRef.current = liveId;
-          console.log("[ViewerTracking] Joined successfully, record ID:", data.id);
-
-          // Increment viewer count
-          supabase
-            .rpc("increment_viewer_count" as any, { p_live_id: liveId })
-            .then(({ error: rpcError }) => {
-              if (rpcError) console.error("[ViewerTracking] Error incrementing:", rpcError);
-            });
+          isJoiningRef.current = false;
+          return;
         }
+
+        // No existing record, create new one and increment counter
+        supabase
+          .from("live_viewers")
+          .insert({
+            live_id: liveId,
+            user_id: user?.id || null,
+            session_id: sessionIdRef.current,
+            device_type: deviceType,
+            joined_at: joinedAt,
+            left_at: null,
+          })
+          .select("id")
+          .single()
+          .then(({ data, error }) => {
+            isJoiningRef.current = false;
+
+            if (error) {
+              console.error("[ViewerTracking] Error joining:", error);
+              return;
+            }
+
+            if (data) {
+              viewerRecordIdRef.current = data.id;
+              joinedAtRef.current = joinedAt;
+              currentLiveIdRef.current = liveId;
+              hasIncrementedRef.current = true;
+              console.log("[ViewerTracking] Joined successfully, record ID:", data.id);
+
+              // Increment viewer count only for new records
+              supabase
+                .rpc("increment_viewer_count" as any, { p_live_id: liveId })
+                .then(({ error: rpcError }) => {
+                  if (rpcError) console.error("[ViewerTracking] Error incrementing:", rpcError);
+                });
+            }
+          });
       });
 
     // Cleanup on unmount
