@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Mic,
   MicOff,
-  Volume2,
   VolumeX,
   MessageSquare,
   MessageSquareOff,
@@ -42,6 +41,7 @@ import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import DonationsHistory from "./DonationsHistory";
 import EditLiveModal from "./EditLiveModal";
 import ViewersList from "./ViewersList";
+import MutedUsersList from "./MutedUsersList";
 
 interface CreatorLiveOverlayProps {
   live: LiveSession;
@@ -90,6 +90,7 @@ const CreatorLiveOverlay = ({
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDonationsHistory, setShowDonationsHistory] = useState(false);
   const [showViewersList, setShowViewersList] = useState(false);
+  const [showMutedUsers, setShowMutedUsers] = useState(false);
   const [duration, setDuration] = useState(0);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
   const [hideTimeout, setHideTimeout] = useState<NodeJS.Timeout | null>(null);
@@ -285,6 +286,18 @@ const CreatorLiveOverlay = ({
             >
               <MessageSquare className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Commenter</span>
+            </button>
+            
+            {/* Muted users button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowMutedUsers(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <VolumeX className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Muets</span>
             </button>
           </div>
         </div>
@@ -489,6 +502,13 @@ const CreatorLiveOverlay = ({
         liveId={live.id}
         isOpen={showViewersList}
         onClose={() => setShowViewersList(false)}
+      />
+
+      {/* Muted Users Panel */}
+      <MutedUsersList
+        liveId={live.id}
+        isOpen={showMutedUsers}
+        onClose={() => setShowMutedUsers(false)}
       />
     </>
   );
