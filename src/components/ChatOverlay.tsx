@@ -1056,18 +1056,6 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         )
       )}>
         <div className="relative w-full">
-          {/* New message bubble - centered in the middle of the messages area */}
-          {hasNewMessages && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                scrollToBottom(true);
-              }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-2.5 py-1 rounded-full bg-crimson/90 backdrop-blur-sm text-white text-[10px] font-medium shadow-lg animate-fade-in-up hover:bg-crimson transition-colors pointer-events-auto"
-            >
-              ↓ Nouveau
-            </button>
-          )}
           <div 
             ref={messagesContainerRef}
             className={cn(
@@ -1175,7 +1163,20 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             );
           })}
           <div ref={messagesEndRef} />
-        </div>
+          </div>
+
+          {/* New message bubble - positioned at the bottom, centered relative to messages */}
+          {hasNewMessages && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                scrollToBottom(true);
+              }}
+              className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1 rounded-full bg-crimson/90 backdrop-blur-sm text-white text-[10px] font-medium shadow-lg animate-fade-in-up hover:bg-crimson transition-colors pointer-events-auto"
+            >
+              ↓ Nouveau
+            </button>
+          )}
         </div>
 
         {/* Backdrop to close mobile actions */}
