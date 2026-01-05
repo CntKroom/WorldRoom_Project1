@@ -9,6 +9,7 @@ import PublicCreatorProfile from "@/components/profile/PublicCreatorProfile";
 import { useUserProgression } from "@/hooks/useUserProgression";
 import UserBadges from "@/components/profile/UserBadges";
 import ProfileActions from "@/components/profile/ProfileActions";
+import ModeratorOption from "@/components/profile/ModeratorOption";
 
 interface ProfileData {
   id: string;
@@ -174,6 +175,16 @@ const PublicProfile = () => {
           <div className="mt-8">
             <UserBadges />
           </div>
+
+          {/* Moderator Option - visible only to creators during their live */}
+          {user && user.id !== profileData.id && (
+            <div className="mt-6">
+              <ModeratorOption
+                targetUserId={profileData.id}
+                targetUsername={profileData.username}
+              />
+            </div>
+          )}
 
           {/* Report/Block Actions - Bottom of profile */}
           {user && user.id !== profileData.id && (

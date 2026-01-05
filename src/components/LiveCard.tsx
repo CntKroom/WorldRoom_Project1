@@ -348,6 +348,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
             hideSendButton={isLayoutInverted}
             chatEnabled={chatEnabled}
             slowChatEnabled={slowChatEnabled}
+            creatorId={live.creatorId}
           />
         )}
 
@@ -415,6 +416,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
             viewers={live.viewers}
             chatEnabled={chatEnabled}
             slowChatEnabled={slowChatEnabled}
+            creatorId={live.creatorId}
           />
         </div>
       )}

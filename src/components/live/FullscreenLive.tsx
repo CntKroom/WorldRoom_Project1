@@ -369,6 +369,8 @@ const FullscreenLive = ({
             showInputToggle={isCreator}
             chatEnabled={isChatEnabled}
             slowChatEnabled={isSlowChatEnabled}
+            creatorId={live.creatorId}
+            isCreator={isCreator}
           />
         )}
 
