@@ -1,0 +1,114 @@
+import { useState } from "react";
+import { X, Ban, UserCheck, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { useBlocking } from "@/hooks/useBlocking";
+
+interface BlockedUsersListProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+const BlockedUsersList = ({ isOpen, onClose }: BlockedUsersListProps) => {
+  const { blockedUsers, isLoading, unblockUser } = useBlocking();
+  const [unblockingId, setUnblockingId] = useState<string | null>(null);
+
+  const handleUnblock = async (userId: string) => {
+    setUnblockingId(userId);
+    await unblockUser(userId);
+    setUnblockingId(null);
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      
+      {/* Panel */}
+      <div className="relative w-full max-w-md max-h-[70vh] bg-card border border-border rounded-t-2xl sm:rounded-2xl overflow-hidden animate-fade-in">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <div className="flex items-center gap-2">
+            <Ban className="w-5 h-5 text-crimson" />
+            <h3 className="font-semibold text-foreground">Utilisateurs bloqués</h3>
+            <span className="px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs">
+              {blockedUsers.length}
+            </span>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            className="h-8 w-8"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
+
+        {/* Content */}
+        <div className="p-4 overflow-y-auto max-h-[calc(70vh-60px)]">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : blockedUsers.length === 0 ? (
+            <div className="text-center py-8">
+              <UserCheck className="w-12 h-12 mx-auto text-muted-foreground/50 mb-3" />
+              <p className="text-muted-foreground">Aucun utilisateur bloqué</p>
+              <p className="text-sm text-muted-foreground/70 mt-1">
+                Les utilisateurs que vous bloquez apparaîtront ici
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {blockedUsers.map((blockedUser) => (
+                <div
+                  key={blockedUser.id}
+                  className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-crimson/20 flex items-center justify-center">
+                      <Ban className="w-4 h-4 text-crimson" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground text-sm">
+                        {blockedUser.username}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Bloqué depuis {new Date(blockedUser.created_at).toLocaleDateString("fr-FR", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleUnblock(blockedUser.blocked_user_id)}
+                    disabled={unblockingId === blockedUser.blocked_user_id}
+                    className="h-8 gap-1.5"
+                  >
+                    {unblockingId === blockedUser.blocked_user_id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <UserCheck className="w-3.5 h-3.5" />
+                    )}
+                    Débloquer
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default BlockedUsersList;

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { Send, Eye, ChevronDown, Trophy, Crown, Timer, Shield, Trash2, VolumeX, Volume2 } from "lucide-react";
+import { Send, Eye, ChevronDown, Trophy, Crown, Timer, Shield, Trash2, VolumeX, Volume2, Ban } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { getRankFromLevel, getLevelFromXp } from "@/hooks/useUserProgression";
 import { toast } from "@/components/ui/sonner";
 import { useLiveMutes } from "@/hooks/useModerators";
+import { useBlocking } from "@/hooks/useBlocking";
 
 export interface ChatOverlayRef {
   handleSend: () => void;
@@ -111,6 +112,10 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   // Moderator & mute hooks
   const { muteUser, unmuteUser, isUserMuted, mutedUsers } = useLiveMutes(liveId !== "default" ? liveId : undefined);
   const [currentUserIsModerator, setCurrentUserIsModerator] = useState(false);
+  
+  // Blocking hook (for creators only)
+  const { blockUser, isBlocked: isBlockedUser } = useBlocking();
+  const [blockingUserId, setBlockingUserId] = useState<string | null>(null);
   
   // Check if current user is muted in this live
   const isCurrentUserMuted = user ? isUserMuted(user.id) : false;
@@ -755,6 +760,21 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     }
   };
 
+  // Block user handler (creator only)
+  const handleBlockUser = async (userId: string, username: string) => {
+    setBlockingUserId(userId);
+    const success = await blockUser(userId);
+    if (success) {
+      // Broadcast system message
+      await supabase.channel(`live-system-${liveId}`).send({
+        type: "broadcast",
+        event: "system-message",
+        payload: { message: `${username} a été bloqué.` },
+      });
+    }
+    setBlockingUserId(null);
+  };
+
   const handleCloseMobileActions = useCallback(() => {
     setLongPressMessageId(null);
   }, []);
@@ -815,6 +835,17 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
               >
                 {isMutedUser ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
               </button>
+              {/* Block button - creator only */}
+              {isCreator && !isBlockedUser(msg.userId) && (
+                <button
+                  onClick={() => handleBlockUser(msg.userId, msg.username)}
+                  disabled={blockingUserId === msg.userId}
+                  className="p-1 rounded bg-crimson/20 hover:bg-crimson/40 text-crimson transition-colors"
+                  title="Bloquer"
+                >
+                  <Ban className="w-3 h-3" />
+                </button>
+              )}
             </div>
           )}
 
@@ -1146,6 +1177,21 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                         {isMutedUser ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
                         {isMutedUser ? "Démuter" : "Mute"}
                       </button>
+                      {/* Block button - creator only */}
+                      {isCreator && !isBlockedUser(msg.userId) && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleBlockUser(msg.userId, msg.username);
+                            handleCloseMobileActions();
+                          }}
+                          disabled={blockingUserId === msg.userId}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-crimson/20 hover:bg-crimson/40 text-crimson transition-colors text-xs font-medium"
+                        >
+                          <Ban className="w-3.5 h-3.5" />
+                          Bloquer
+                        </button>
+                      )}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
