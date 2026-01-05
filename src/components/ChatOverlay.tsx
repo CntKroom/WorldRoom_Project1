@@ -1037,6 +1037,18 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           )
         )
       )}>
+        {/* New message bubble - positioned at bottom of messages container */}
+        {hasNewMessages && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              scrollToBottom(true);
+            }}
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-crimson/90 backdrop-blur-sm text-white text-[10px] font-medium shadow-lg animate-fade-in-up hover:bg-crimson transition-colors pointer-events-auto"
+          >
+            ↓ Nouveau
+          </button>
+        )}
         <div 
           ref={messagesContainerRef}
           className={cn(
@@ -1146,18 +1158,6 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           <div ref={messagesEndRef} />
         </div>
 
-        {/* New message bubble - shown when user scrolled up and new messages arrived */}
-        {hasNewMessages && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              scrollToBottom(true);
-            }}
-            className="mt-2 px-4 py-2 rounded-full bg-crimson/90 backdrop-blur-sm text-white text-xs font-medium shadow-lg animate-fade-in-up hover:bg-crimson transition-colors pointer-events-auto"
-          >
-            Nouveau message ↓
-          </button>
-        )}
 
         {/* Backdrop to close mobile actions */}
         {longPressMessageId && (
