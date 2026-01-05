@@ -89,10 +89,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const [hasNewMessages, setHasNewMessages] = useState(false);
   const [mobileCommentsVisible, setMobileCommentsVisible] = useState(true);
   const [longPressMessageId, setLongPressMessageId] = useState<string | null>(null);
-  const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
   const isScrollingRef = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -741,46 +739,6 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       }
     }
   };
-
-  // Long press handlers for mobile moderation with scroll detection
-  const handleLongPressStart = useCallback((messageId: string, e?: React.TouchEvent) => {
-    // Store touch start position to detect scrolling
-    if (e?.touches?.[0]) {
-      touchStartPosRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    }
-    isScrollingRef.current = false;
-    
-    longPressTimerRef.current = setTimeout(() => {
-      // Only open moderation if not scrolling
-      if (!isScrollingRef.current) {
-        setLongPressMessageId(messageId);
-      }
-    }, 500); // 500ms long press
-  }, []);
-
-  const handleLongPressEnd = useCallback(() => {
-    if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-    touchStartPosRef.current = null;
-  }, []);
-
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    // If user moves more than 10px, consider it a scroll
-    if (touchStartPosRef.current && e.touches?.[0]) {
-      const deltaX = Math.abs(e.touches[0].clientX - touchStartPosRef.current.x);
-      const deltaY = Math.abs(e.touches[0].clientY - touchStartPosRef.current.y);
-      if (deltaX > 10 || deltaY > 10) {
-        isScrollingRef.current = true;
-        // Cancel long press timer
-        if (longPressTimerRef.current) {
-          clearTimeout(longPressTimerRef.current);
-          longPressTimerRef.current = null;
-        }
-      }
-    }
-  }, []);
 
   const handleCloseMobileActions = useCallback(() => {
     setLongPressMessageId(null);
