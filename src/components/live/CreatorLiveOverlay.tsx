@@ -364,23 +364,36 @@ const CreatorLiveOverlay = ({
               <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
             </Button>
 
-            {/* Camera switch with dropdown */}
-            <div className="relative flex flex-col items-center gap-1">
-              {/* Camera selector dropdown - above the switch button */}
+            {/* Camera switch with dropdown overlay */}
+            <div className="relative">
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSwitchCamera();
+                  resetHideTimer();
+                }}
+                className="w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50"
+              >
+                <Camera className="w-5 h-5" />
+              </Button>
+              
+              {/* Camera selector - small button overlapping top-right */}
               {availableCameras.length > 1 && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      variant="outline"
-                      size="sm"
+                      variant="ghost"
+                      size="icon"
                       onClick={(e) => e.stopPropagation()}
-                      className="h-6 px-1.5 rounded-full bg-background/60 backdrop-blur-sm border-border/50 text-xs"
+                      className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-background/80 backdrop-blur-sm border border-border/50 p-0 hover:bg-background"
                     >
                       <ChevronDown className="w-3 h-3" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent 
-                    align="center" 
+                    align="end" 
                     className="bg-card border-border z-50"
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -399,20 +412,6 @@ const CreatorLiveOverlay = ({
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-
-              {/* Switch camera button - toggles front/back on click */}
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSwitchCamera();
-                  resetHideTimer();
-                }}
-                className="w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50"
-              >
-                <Camera className="w-5 h-5" />
-              </Button>
             </div>
 
             {/* End live button */}
