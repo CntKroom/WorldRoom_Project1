@@ -1126,14 +1126,6 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                     longPressMessageId === msg.id && "ring-2 ring-crimson",
                     canModerate && !isOwnMessage && !isCreatorMessage && "cursor-pointer"
                   )}
-                  onTouchStart={(e) => {
-                    if (canModerate && !isOwnMessage && !isCreatorMessage) {
-                      handleLongPressStart(msg.id, e);
-                    }
-                  }}
-                  onTouchMove={handleTouchMove}
-                  onTouchEnd={handleLongPressEnd}
-                  onTouchCancel={handleLongPressEnd}
                   onClick={(e) => {
                     // Only open moderation if not scrolling (same behavior for creator and moderators)
                     if (canModerate && !isOwnMessage && !isCreatorMessage && !isScrollingRef.current) {
