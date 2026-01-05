@@ -357,12 +357,12 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       return;
     }
 
-    // Check if chat is disabled (creators can always send)
+    // Check if chat is disabled (creators can always send - hideInputBar means creator)
     if (!isChatEnabled && !hideInputBar) {
       return;
     }
 
-    // Check slow chat cooldown (creators are exempt)
+    // Check slow chat cooldown on client side (creators are exempt)
     if (isSlowChatEnabled && !hideInputBar && slowChatCooldown > 0) {
       return;
     }
@@ -384,7 +384,31 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       .select("id, created_at")
       .single();
 
-    if (!error && data) {
+    if (error) {
+      // Handle server-side enforcement errors
+      const errorMessage = error.message || "";
+      
+      if (errorMessage.includes("CHAT_DISABLED")) {
+        // Chat was disabled between client check and server insert
+        setIsChatEnabled(false);
+        return;
+      }
+      
+      if (errorMessage.includes("SLOW_CHAT_WAIT:")) {
+        // Extract wait time from error message
+        const match = errorMessage.match(/SLOW_CHAT_WAIT:(\d+)/);
+        if (match) {
+          const waitSeconds = parseInt(match[1], 10);
+          setSlowChatCooldown(waitSeconds);
+        }
+        return;
+      }
+      
+      console.error("Error sending message:", error);
+      return;
+    }
+
+    if (data) {
       const username =
         profile?.username ||
         (user.user_metadata as any)?.username ||
@@ -408,7 +432,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
       setInputValue("");
       
-      // Start slow chat cooldown for viewers
+      // Start slow chat cooldown for viewers after successful send
       if (isSlowChatEnabled && !hideInputBar) {
         setSlowChatCooldown(30);
         setLastMessageTime(Date.now());
