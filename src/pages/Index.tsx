@@ -107,15 +107,19 @@ const Index = () => {
   const currentLiveIndexRef = useRef(0);
   const displayLivesRef = useRef<Live[]>(mappedLivesFromActive);
 
+  // Get live ID to track - only for real lives (UUID format), not mocks
+  const currentLive = displayLives[currentLiveIndex];
   const trackedLiveId = useMemo(() => {
-    const current = displayLives[currentLiveIndex];
-    if (!current) return undefined;
+    if (!currentLive) return undefined;
     if (endedLiveInfo) return undefined;
-    if (!isUuid(current.id)) return undefined; // ignore mock lives
-    if (user?.id && current.creatorId === user.id) return undefined; // don't count creator as viewer
-    return current.id;
-  }, [displayLives, currentLiveIndex, endedLiveInfo, user?.id]);
+    // Must be a valid UUID (real live from DB)
+    if (!isUuid(currentLive.id)) return undefined;
+    // Don't count creator watching their own live
+    if (user?.id && currentLive.creatorId === user.id) return undefined;
+    return currentLive.id;
+  }, [currentLive?.id, currentLive?.creatorId, endedLiveInfo, user?.id]);
 
+  // Track viewer when watching a real live
   useViewerTracking(trackedLiveId, Boolean(trackedLiveId));
 
   useEffect(() => {
