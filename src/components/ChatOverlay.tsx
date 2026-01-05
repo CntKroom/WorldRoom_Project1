@@ -1135,17 +1135,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                   onTouchEnd={handleLongPressEnd}
                   onTouchCancel={handleLongPressEnd}
                   onClick={(e) => {
-                    // Only open moderation if not scrolling
+                    // Only open moderation if not scrolling (same behavior for creator and moderators)
                     if (canModerate && !isOwnMessage && !isCreatorMessage && !isScrollingRef.current) {
-                      // For creator view, only allow click in top part of the message bubble
-                      if (isCreator) {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        const clickY = e.clientY - rect.top;
-                        const threshold = rect.height * 0.4; // Top 40% of the bubble
-                        if (clickY > threshold) {
-                          return; // Ignore clicks in the bottom part
-                        }
-                      }
                       setLongPressMessageId(longPressMessageId === msg.id ? null : msg.id);
                     }
                   }}
