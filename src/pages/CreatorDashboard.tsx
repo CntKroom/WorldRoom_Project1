@@ -545,25 +545,15 @@ const CreatorDashboard = () => {
                 </CardContent>
               </Card>
 
-              {/* 5. Settings Section with Blocked Users */}
+              {/* 5. Moderation Section */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
                   <CardTitle className="font-serif text-lg flex items-center gap-2">
-                    <Settings className="w-5 h-5" />
-                    Paramètres
+                    <Shield className="w-5 h-5" />
+                    Modération
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1">
-                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <Shield className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-sm">Confidentialité</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>
-
-                  <Separator className="my-2" />
-
                   <div className="py-2">
                     <div className="flex items-center gap-3 px-4 mb-3">
                       <Ban className="w-5 h-5 text-muted-foreground" />
@@ -573,6 +563,24 @@ const CreatorDashboard = () => {
                       <BlockedUsersSection compact />
                     </div>
                   </div>
+
+                  <Separator className="my-2" />
+
+                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <Settings className="w-5 h-5 text-muted-foreground" />
+                      <span className="text-sm">Paramètres de modération</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <AlertCircle className="w-5 h-5 text-muted-foreground" />
+                      <span className="text-sm">Règles personnelles & limites</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
                 </CardContent>
               </Card>
 
@@ -624,23 +632,6 @@ const CreatorDashboard = () => {
                     <div className="flex items-center gap-3">
                       <Settings className="w-5 h-5 text-muted-foreground" />
                       <span className="text-sm">Modifier bio et ambiances</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>
-
-
-                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <Shield className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-sm">Paramètres de modération</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>
-
-                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <AlertCircle className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-sm">Règles personnelles & limites</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
