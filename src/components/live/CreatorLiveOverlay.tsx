@@ -264,31 +264,30 @@ const CreatorLiveOverlay = ({
             </div>
           </div>
 
-          {/* Edit & Comment buttons - under the timer */}
+          {/* Comment & Moderation buttons - under the timer */}
           <div className="flex justify-end gap-2 mt-2">
-            {/* Edit Live button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowEditModal(true);
-              }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
-            >
-              <Settings2 className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm text-foreground">Modifier</span>
-            </button>
-            
             {/* Comment button */}
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                // Dispatch custom event to show comment input
                 window.dispatchEvent(new CustomEvent('toggle-creator-chat-input'));
               }}
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
             >
               <MessageSquare className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Commenter</span>
+            </button>
+            
+            {/* Blocked users button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowBlockedUsers(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <Ban className="w-4 h-4 text-crimson" />
+              <span className="text-sm text-foreground">Bloqués</span>
             </button>
             
             {/* Muted users button */}
@@ -302,17 +301,19 @@ const CreatorLiveOverlay = ({
               <VolumeX className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Muets</span>
             </button>
-            
-            {/* Blocked users button */}
+          </div>
+          
+          {/* Modify button - below */}
+          <div className="flex justify-end mt-2">
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                setShowBlockedUsers(true);
+                setShowEditModal(true);
               }}
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
             >
-              <Ban className="w-4 h-4 text-crimson" />
-              <span className="text-sm text-foreground">Bloqués</span>
+              <Settings2 className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Modifier</span>
             </button>
           </div>
         </div>
