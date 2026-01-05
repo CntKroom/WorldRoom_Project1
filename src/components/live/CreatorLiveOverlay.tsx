@@ -42,6 +42,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import DonationsHistory from "./DonationsHistory";
 import EditLiveModal from "./EditLiveModal";
+import ViewersList from "./ViewersList";
 
 interface CreatorLiveOverlayProps {
   live: LiveSession;
@@ -89,6 +90,7 @@ const CreatorLiveOverlay = ({
   const [showEndConfirm, setShowEndConfirm] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDonationsHistory, setShowDonationsHistory] = useState(false);
+  const [showViewersList, setShowViewersList] = useState(false);
   const [duration, setDuration] = useState(0);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
   const [hideTimeout, setHideTimeout] = useState<NodeJS.Timeout | null>(null);
@@ -214,11 +216,17 @@ const CreatorLiveOverlay = ({
             <span className="text-sm font-semibold text-gold">{totalDonations}</span>
           </div>
 
-          {/* Viewers count - right */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm">
+          {/* Viewers count - right - clickable */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowViewersList(true);
+            }}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors pointer-events-auto"
+          >
             <Users className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm text-foreground">{live.viewerCount}</span>
-          </div>
+          </button>
         </div>
       </div>
 
@@ -474,6 +482,13 @@ const CreatorLiveOverlay = ({
         currentTags={live.tags}
         onSave={onUpdateLive}
         isLoading={isUpdating}
+      />
+
+      {/* Viewers List Panel */}
+      <ViewersList
+        liveId={live.id}
+        isOpen={showViewersList}
+        onClose={() => setShowViewersList(false)}
       />
     </>
   );
