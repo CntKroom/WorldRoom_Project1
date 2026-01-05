@@ -18,6 +18,7 @@ import {
   History,
   CalendarPlus,
   Ban,
+  Crown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,7 @@ import BlockedUsersSection from "@/components/profile/BlockedUsersSection";
 import ModeratorsSection from "@/components/profile/ModeratorsSection";
 import ContentPreference from "@/components/profile/ContentPreference";
 import CreatorDonationsHistory from "@/components/profile/CreatorDonationsHistory";
+import SubscriptionSettings from "@/components/profile/creator/SubscriptionSettings";
 import {
   PreLiveSetup,
   TechnicalCheck,
@@ -548,7 +550,10 @@ const CreatorDashboard = () => {
                 </CardContent>
               </Card>
 
-              {/* 5. Moderation Section */}
+              {/* 5. Subscription Settings */}
+              <SubscriptionSettings />
+
+              {/* 6. Moderation Section */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
                   <CardTitle className="font-serif text-lg flex items-center gap-2">

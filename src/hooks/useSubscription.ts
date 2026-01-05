@@ -2,14 +2,49 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 
+interface SubscriptionDetails {
+  id: string;
+  status: string;
+  started_at: string;
+  expires_at: string | null;
+  cancelled_at: string | null;
+}
+
+interface CreatorSubscriptionSettings {
+  subscription_price: number;
+  subscriptions_enabled: boolean;
+}
+
 export const useSubscription = (creatorId: string) => {
   const { user } = useAuth();
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [subscriptionDetails, setSubscriptionDetails] = useState<SubscriptionDetails | null>(null);
+  const [creatorSettings, setCreatorSettings] = useState<CreatorSubscriptionSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const checkSubscription = async () => {
-      if (!user || !creatorId) {
+      if (!creatorId) {
+        setIsSubscribed(false);
+        setIsLoading(false);
+        return;
+      }
+
+      // Fetch creator subscription settings
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("subscription_price, subscriptions_enabled")
+        .eq("id", creatorId)
+        .maybeSingle();
+
+      if (profileData) {
+        setCreatorSettings({
+          subscription_price: profileData.subscription_price ?? 500,
+          subscriptions_enabled: profileData.subscriptions_enabled ?? false,
+        });
+      }
+
+      if (!user) {
         setIsSubscribed(false);
         setIsLoading(false);
         return;
@@ -22,18 +57,25 @@ export const useSubscription = (creatorId: string) => {
         return;
       }
 
+      // Check active subscription
       const { data, error } = await supabase
         .from("creator_subscriptions")
-        .select("id")
+        .select("id, status, started_at, expires_at, cancelled_at")
         .eq("subscriber_id", user.id)
         .eq("creator_id", creatorId)
         .eq("is_active", true)
         .maybeSingle();
 
       if (!error && data) {
-        setIsSubscribed(true);
+        // Check if subscription is still valid
+        const isValid = data.status === "active" && 
+          (!data.expires_at || new Date(data.expires_at) > new Date());
+        
+        setIsSubscribed(isValid);
+        setSubscriptionDetails(data as SubscriptionDetails);
       } else {
         setIsSubscribed(false);
+        setSubscriptionDetails(null);
       }
       setIsLoading(false);
     };
@@ -62,25 +104,63 @@ export const useSubscription = (creatorId: string) => {
     };
   }, [user, creatorId]);
 
-  const subscribe = async () => {
-    if (!user) return false;
+  const subscribe = async (): Promise<{ success: boolean; expiresAt?: string }> => {
+    if (!user) return { success: false };
 
-    const { error } = await supabase
-      .from("creator_subscriptions")
-      .insert({
-        subscriber_id: user.id,
-        creator_id: creatorId,
-      });
+    try {
+      const { data, error } = await supabase
+        .rpc("subscribe_to_creator", { p_creator_id: creatorId });
 
-    if (error) {
+      if (error) {
+        console.error("Error subscribing:", error);
+        return { success: false };
+      }
+
+      if (data && data.length > 0) {
+        setIsSubscribed(true);
+        return { success: true, expiresAt: data[0].expires_at };
+      }
+
+      return { success: false };
+    } catch (error) {
       console.error("Error subscribing:", error);
-      return false;
+      return { success: false };
     }
-
-    setIsSubscribed(true);
-    return true;
   };
 
+  const cancelSubscription = async (): Promise<boolean> => {
+    if (!user) return false;
+
+    try {
+      const { data, error } = await supabase
+        .rpc("cancel_subscription", { p_creator_id: creatorId });
+
+      if (error) {
+        console.error("Error cancelling subscription:", error);
+        return false;
+      }
+
+      // Subscription is cancelled but still active until expires_at
+      // Just refresh the subscription details
+      const { data: refreshedData } = await supabase
+        .from("creator_subscriptions")
+        .select("id, status, started_at, expires_at, cancelled_at")
+        .eq("subscriber_id", user.id)
+        .eq("creator_id", creatorId)
+        .maybeSingle();
+
+      if (refreshedData) {
+        setSubscriptionDetails(refreshedData as SubscriptionDetails);
+      }
+
+      return data === true;
+    } catch (error) {
+      console.error("Error cancelling subscription:", error);
+      return false;
+    }
+  };
+
+  // Legacy unsubscribe (immediate removal)
   const unsubscribe = async () => {
     if (!user) return false;
 
@@ -96,8 +176,17 @@ export const useSubscription = (creatorId: string) => {
     }
 
     setIsSubscribed(false);
+    setSubscriptionDetails(null);
     return true;
   };
 
-  return { isSubscribed, isLoading, subscribe, unsubscribe };
+  return { 
+    isSubscribed, 
+    isLoading, 
+    subscribe, 
+    unsubscribe, 
+    cancelSubscription,
+    subscriptionDetails,
+    creatorSettings,
+  };
 };

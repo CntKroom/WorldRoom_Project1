@@ -1,14 +1,30 @@
 import { useState, useEffect } from "react";
-import { CreditCard, ChevronRight, Crown, Loader2 } from "lucide-react";
+import { Crown, ChevronRight, Loader2, Calendar, AlertCircle, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toast } from "@/hooks/use-toast";
 
 interface Subscription {
   id: string;
   creator_id: string;
   started_at: string;
+  expires_at: string | null;
+  status: string;
+  cancelled_at: string | null;
   is_active: boolean;
   creator?: {
     username: string;
@@ -21,47 +37,49 @@ const UserSubscriptions = () => {
   const navigate = useNavigate();
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+
+  const fetchSubscriptions = async () => {
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("creator_subscriptions")
+      .select("id, creator_id, started_at, expires_at, status, cancelled_at, is_active")
+      .eq("subscriber_id", user.id)
+      .eq("is_active", true);
+
+    if (error) {
+      console.error("Error fetching subscriptions:", error);
+      setIsLoading(false);
+      return;
+    }
+
+    // Fetch creator profiles for each subscription
+    if (data && data.length > 0) {
+      const creatorIds = data.map(sub => sub.creator_id);
+      const { data: profiles } = await supabase
+        .from("public_profiles")
+        .select("id, username, avatar_url")
+        .in("id", creatorIds);
+
+      const subscriptionsWithCreators = data.map(sub => ({
+        ...sub,
+        creator: profiles?.find(p => p.id === sub.creator_id) || undefined
+      }));
+
+      setSubscriptions(subscriptionsWithCreators);
+    } else {
+      setSubscriptions([]);
+    }
+
+    setIsLoading(false);
+  };
 
   useEffect(() => {
-    const fetchSubscriptions = async () => {
-      if (!user) {
-        setIsLoading(false);
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from("creator_subscriptions")
-        .select("id, creator_id, started_at, is_active")
-        .eq("subscriber_id", user.id)
-        .eq("is_active", true);
-
-      if (error) {
-        console.error("Error fetching subscriptions:", error);
-        setIsLoading(false);
-        return;
-      }
-
-      // Fetch creator profiles for each subscription
-      if (data && data.length > 0) {
-        const creatorIds = data.map(sub => sub.creator_id);
-        const { data: profiles } = await supabase
-          .from("public_profiles")
-          .select("id, username, avatar_url")
-          .in("id", creatorIds);
-
-        const subscriptionsWithCreators = data.map(sub => ({
-          ...sub,
-          creator: profiles?.find(p => p.id === sub.creator_id) || undefined
-        }));
-
-        setSubscriptions(subscriptionsWithCreators);
-      } else {
-        setSubscriptions([]);
-      }
-
-      setIsLoading(false);
-    };
-
     fetchSubscriptions();
 
     // Subscribe to changes
@@ -90,6 +108,60 @@ const UserSubscriptions = () => {
     navigate(`/creator/${creatorId}`);
   };
 
+  const handleCancelSubscription = async () => {
+    if (!cancellingId) return;
+
+    setIsCancelling(true);
+    try {
+      const subscription = subscriptions.find(s => s.id === cancellingId);
+      if (!subscription) return;
+
+      const { data, error } = await supabase
+        .rpc("cancel_subscription", { p_creator_id: subscription.creator_id });
+
+      if (error) throw error;
+
+      toast({
+        title: "Abonnement résilié",
+        description: "Votre abonnement reste actif jusqu'à la fin de la période en cours",
+      });
+
+      fetchSubscriptions();
+    } catch (error) {
+      console.error("Error cancelling subscription:", error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de résilier l'abonnement",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCancelling(false);
+      setCancellingId(null);
+    }
+  };
+
+  const getStatusBadge = (subscription: Subscription) => {
+    if (subscription.status === "cancelled") {
+      return (
+        <Badge variant="outline" className="text-amber-500 border-amber-500/50 text-xs">
+          Résilié
+        </Badge>
+      );
+    }
+    if (subscription.expires_at && new Date(subscription.expires_at) < new Date()) {
+      return (
+        <Badge variant="outline" className="text-destructive border-destructive/50 text-xs">
+          Expiré
+        </Badge>
+      );
+    }
+    return (
+      <Badge variant="outline" className="text-green-500 border-green-500/50 text-xs">
+        Actif
+      </Badge>
+    );
+  };
+
   return (
     <section className="px-6 mb-6">
       <h3 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">
@@ -114,37 +186,106 @@ const UserSubscriptions = () => {
         ) : (
           <div className="divide-y divide-border/30">
             {subscriptions.map((subscription) => (
-              <button
+              <div
                 key={subscription.id}
-                onClick={() => handleCreatorClick(subscription.creator_id)}
-                className="w-full flex items-center justify-between py-4 px-4 hover:bg-card/50 transition-colors first:rounded-t-xl last:rounded-b-xl"
+                className="py-4 px-4 first:rounded-t-xl last:rounded-b-xl"
               >
-                <div className="flex items-center gap-3">
-                  <Avatar className="w-10 h-10 border-2 border-primary/20">
-                    <AvatarImage src={subscription.creator?.avatar_url || undefined} />
-                    <AvatarFallback className="bg-primary/10 text-primary">
-                      {subscription.creator?.username?.charAt(0).toUpperCase() || "?"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="text-left">
-                    <p className="text-sm font-medium text-foreground">
-                      {subscription.creator?.username || "Créateur"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Abonné depuis le {new Date(subscription.started_at).toLocaleDateString("fr-FR", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric"
-                      })}
-                    </p>
+                <div className="flex items-center justify-between">
+                  <button
+                    onClick={() => handleCreatorClick(subscription.creator_id)}
+                    className="flex items-center gap-3 flex-1 text-left hover:opacity-80 transition-opacity"
+                  >
+                    <Avatar className="w-10 h-10 border-2 border-primary/20">
+                      <AvatarImage src={subscription.creator?.avatar_url || undefined} />
+                      <AvatarFallback className="bg-primary/10 text-primary">
+                        {subscription.creator?.username?.charAt(0).toUpperCase() || "?"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium text-foreground">
+                          {subscription.creator?.username || "Créateur"}
+                        </p>
+                        {getStatusBadge(subscription)}
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                        <Calendar className="w-3 h-3" />
+                        {subscription.expires_at ? (
+                          subscription.status === "cancelled" ? (
+                            <span>Accès jusqu'au {new Date(subscription.expires_at).toLocaleDateString("fr-FR", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric"
+                            })}</span>
+                          ) : (
+                            <span>Renouvellement le {new Date(subscription.expires_at).toLocaleDateString("fr-FR", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric"
+                            })}</span>
+                          )
+                        ) : (
+                          <span>Depuis le {new Date(subscription.started_at).toLocaleDateString("fr-FR", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric"
+                          })}</span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                  
+                  <div className="flex items-center gap-2">
+                    {subscription.status !== "cancelled" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setCancellingId(subscription.id)}
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <XCircle className="w-4 h-4" />
+                      </Button>
+                    )}
+                    <ChevronRight 
+                      className="w-5 h-5 text-muted-foreground cursor-pointer hover:text-foreground"
+                      onClick={() => handleCreatorClick(subscription.creator_id)}
+                    />
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground" />
-              </button>
+              </div>
             ))}
           </div>
         )}
       </div>
+
+      {/* Cancel Confirmation Dialog */}
+      <AlertDialog open={!!cancellingId} onOpenChange={() => setCancellingId(null)}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertCircle className="w-5 h-5 text-amber-500" />
+              Résilier l'abonnement ?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Votre abonnement restera actif jusqu'à la fin de la période en cours. 
+              Vous conserverez l'accès au contenu exclusif jusqu'à cette date.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isCancelling}>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleCancelSubscription}
+              disabled={isCancelling}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isCancelling ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : null}
+              Résilier
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 };

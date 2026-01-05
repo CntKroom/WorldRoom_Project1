@@ -486,8 +486,9 @@ interface LockedGalleryPreviewProps {
 }
 
 const LockedGalleryPreview = ({ creatorId, count }: LockedGalleryPreviewProps) => {
-  const { subscribe, isLoading } = useSubscription(creatorId);
+  const { subscribe, isLoading, creatorSettings } = useSubscription(creatorId);
   const { user } = useAuth();
+  const [isSubscribing, setIsSubscribing] = useState(false);
 
   const handleSubscribe = async () => {
     if (!user) {
@@ -498,18 +499,40 @@ const LockedGalleryPreview = ({ creatorId, count }: LockedGalleryPreviewProps) =
       });
       return;
     }
-    
-    const success = await subscribe();
-    if (success) {
+
+    if (!creatorSettings?.subscriptions_enabled) {
       toast({
-        title: "Abonnement activé",
-        description: "Vous avez maintenant accès au contenu exclusif"
+        title: "Abonnements indisponibles",
+        description: "Ce créateur n'a pas activé les abonnements",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsSubscribing(true);
+    const result = await subscribe();
+    setIsSubscribing(false);
+    
+    if (result.success) {
+      toast({
+        title: "Abonnement activé !",
+        description: result.expiresAt 
+          ? `Accès jusqu'au ${new Date(result.expiresAt).toLocaleDateString("fr-FR")}`
+          : "Vous avez maintenant accès au contenu exclusif"
+      });
+    } else {
+      toast({
+        title: "Erreur",
+        description: "Impossible de vous abonner. Réessayez plus tard.",
+        variant: "destructive",
       });
     }
   };
 
   // Show up to 3 placeholders, or actual count if less
   const placeholderCount = Math.min(count || 3, 6);
+  const subscriptionPrice = creatorSettings?.subscription_price ?? 500;
+  const subscriptionsEnabled = creatorSettings?.subscriptions_enabled ?? false;
 
   return (
     <div className="space-y-4">
@@ -536,18 +559,29 @@ const LockedGalleryPreview = ({ creatorId, count }: LockedGalleryPreviewProps) =
             : "Contenu réservé aux abonnés"
           }
         </p>
-        <Button
-          onClick={handleSubscribe}
-          disabled={isLoading}
-          className="bg-primary hover:bg-primary/90"
-        >
-          {isLoading ? (
-            <Loader2 className="w-4 h-4 animate-spin mr-2" />
-          ) : (
-            <Users className="w-4 h-4 mr-2" />
-          )}
-          S'abonner pour accéder
-        </Button>
+        {subscriptionsEnabled ? (
+          <>
+            <Button
+              onClick={handleSubscribe}
+              disabled={isLoading || isSubscribing}
+              className="bg-primary hover:bg-primary/90"
+            >
+              {isLoading || isSubscribing ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : (
+                <Users className="w-4 h-4 mr-2" />
+              )}
+              S'abonner pour {subscriptionPrice} KoiCoins/mois
+            </Button>
+            <p className="text-xs text-muted-foreground mt-2">
+              Paiement mensuel • Résiliable à tout moment
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Les abonnements ne sont pas encore disponibles pour ce créateur
+          </p>
+        )}
       </div>
     </div>
   );
