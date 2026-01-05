@@ -1091,7 +1091,17 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
               "space-y-2 overflow-y-auto pointer-events-auto hide-scrollbar",
               hideInputBar && showInputToggle ? "max-h-64 w-full max-w-md" : "max-h-72"
             )}
-            onScroll={handleMobileScroll}
+            onScroll={(e) => {
+              handleMobileScroll();
+              // Mark as scrolling when container scrolls
+              isScrollingRef.current = true;
+              if (scrollTimeoutRef.current) {
+                clearTimeout(scrollTimeoutRef.current);
+              }
+              scrollTimeoutRef.current = setTimeout(() => {
+                isScrollingRef.current = false;
+              }, 150);
+            }}
             onTouchStart={handleMobileScroll}
           >
           {messages.map((msg, index) => {
@@ -1123,9 +1133,18 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                   onTouchMove={handleTouchMove}
                   onTouchEnd={handleLongPressEnd}
                   onTouchCancel={handleLongPressEnd}
-                  onClick={() => {
+                  onClick={(e) => {
                     // Only open moderation if not scrolling
                     if (canModerate && !isOwnMessage && !isCreatorMessage && !isScrollingRef.current) {
+                      // For creator view, only allow click in top part of the message bubble
+                      if (isCreator) {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const clickY = e.clientY - rect.top;
+                        const threshold = rect.height * 0.4; // Top 40% of the bubble
+                        if (clickY > threshold) {
+                          return; // Ignore clicks in the bottom part
+                        }
+                      }
                       setLongPressMessageId(longPressMessageId === msg.id ? null : msg.id);
                     }
                   }}
