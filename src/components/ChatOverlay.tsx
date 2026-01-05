@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import AuthPromptDialog from "./AuthPromptDialog";
 import { cn } from "@/lib/utils";
 import { getRankFromLevel, getLevelFromXp } from "@/hooks/useUserProgression";
+import { toast } from "@/components/ui/sonner";
 
 export interface ChatOverlayRef {
   handleSend: () => void;
@@ -70,6 +71,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
   const [slowChatCooldown, setSlowChatCooldown] = useState(0);
   const [lastMessageTime, setLastMessageTime] = useState<number | null>(null);
+  const [queuedMessage, setQueuedMessage] = useState<string | null>(null);
+  const autoSendInFlightRef = useRef(false);
 
   // Use external input if provided, otherwise use internal
   const inputValue = externalInputValue !== undefined ? externalInputValue : internalInputValue;
@@ -246,7 +249,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         clearInterval(cooldownIntervalRef.current);
       }
     };
-  }, [slowChatCooldown > 0]);
+  }, [slowChatCooldown]);
+
 
   // Reset mobile hide timer (15 seconds)
   const resetMobileHideTimer = useCallback(() => {
@@ -407,100 +411,152 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     };
   }, [isActive, liveId]);
 
-  const handleSend = useCallback(async () => {
-    const trimmed = inputValue.trim();
-    if (!trimmed) return;
+  const sendMessageToDb = useCallback(
+    async (rawMessage: string, opts?: { fromQueue?: boolean }) => {
+      const trimmed = rawMessage.trim();
+      if (!trimmed) return;
 
-    if (!user) {
-      setShowAuthPrompt(true);
-      return;
-    }
-
-    // Check if chat is disabled (creators can always send - hideInputBar means creator)
-    if (!isChatEnabled && !hideInputBar) {
-      return;
-    }
-
-    // Check slow chat cooldown on client side (creators are exempt)
-    if (isSlowChatEnabled && !hideInputBar && slowChatCooldown > 0) {
-      return;
-    }
-
-    // Fetch current user's XP for proper rank color
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("username, avatar_url, total_xp")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    const { data, error } = await supabase
-      .from("live_messages")
-      .insert({
-        user_id: user.id,
-        live_id: liveId,
-        message: trimmed,
-      })
-      .select("id, created_at")
-      .single();
-
-    if (error) {
-      // Handle server-side enforcement errors
-      const errorMessage = error.message || "";
-
-      if (errorMessage.includes("CHAT_DISABLED")) {
-        // Chat was disabled between client check and server insert
-        setChatEnabledState(false);
+      if (!user) {
+        setShowAuthPrompt(true);
         return;
       }
 
-      if (errorMessage.includes("SLOW_CHAT_WAIT:")) {
-        // Extract wait time from error message
-        const match = errorMessage.match(/SLOW_CHAT_WAIT:(\d+)/);
-        if (match) {
-          const waitSeconds = parseInt(match[1], 10);
-          setSlowChatCooldown(waitSeconds);
+      // Check if chat is disabled (creators can always send - hideInputBar means creator)
+      if (!isChatEnabled && !hideInputBar) {
+        toast("Commentaires désactivés", {
+          description: "Le créateur a temporairement désactivé les commentaires.",
+        });
+        return;
+      }
+
+      // Check slow chat cooldown on client side (creators are exempt)
+      if (isSlowChatEnabled && !hideInputBar && slowChatCooldown > 0 && !opts?.fromQueue) {
+        setQueuedMessage(trimmed);
+        toast("Slow chat activé", {
+          description: `Votre message sera envoyé dans ${slowChatCooldown}s.`,
+        });
+        return;
+      }
+
+      // Fetch current user's XP for proper rank color
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("username, avatar_url, total_xp")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const { data, error } = await supabase
+        .from("live_messages")
+        .insert({
+          user_id: user.id,
+          live_id: liveId,
+          message: trimmed,
+        })
+        .select("id, created_at")
+        .single();
+
+      if (error) {
+        const errorMessage = error.message || "";
+
+        if (errorMessage.includes("CHAT_DISABLED")) {
+          setChatEnabledState(false);
+          toast("Commentaires désactivés", {
+            description: "Le créateur a temporairement désactivé les commentaires.",
+          });
+          return;
         }
+
+        if (errorMessage.includes("SLOW_CHAT_WAIT:")) {
+          const match = errorMessage.match(/SLOW_CHAT_WAIT:(\d+)/);
+          if (match) {
+            const waitSeconds = parseInt(match[1], 10);
+            setSlowChatCooldown(waitSeconds);
+            setQueuedMessage(trimmed);
+            toast("Slow chat activé", {
+              description: `Votre message sera envoyé dans ${waitSeconds}s.`,
+            });
+          }
+          return;
+        }
+
+        console.error("Error sending message:", error);
+        toast.error("Impossible d'envoyer le message");
         return;
       }
 
-      console.error("Error sending message:", error);
-      return;
-    }
+      if (data) {
+        const username =
+          profile?.username ||
+          (user.user_metadata as any)?.username ||
+          (user.email ? user.email.split("@")[0] : null) ||
+          "Moi";
 
-    if (data) {
-      const username =
-        profile?.username ||
-        (user.user_metadata as any)?.username ||
-        (user.email ? user.email.split("@")[0] : null) ||
-        "Moi";
+        const optimisticMsg: ChatMessage = {
+          id: data.id,
+          userId: user.id,
+          username,
+          avatarUrl: profile?.avatar_url || null,
+          message: trimmed,
+          timestamp: new Date(data.created_at).getTime(),
+          totalXp: profile?.total_xp || 0,
+        };
 
-      const optimisticMsg: ChatMessage = {
-        id: data.id,
-        userId: user.id,
-        username,
-        avatarUrl: profile?.avatar_url || null,
-        message: trimmed,
-        timestamp: new Date(data.created_at).getTime(),
-        totalXp: profile?.total_xp || 0,
-      };
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === optimisticMsg.id)) return prev;
+          return [...prev.slice(-49), optimisticMsg];
+        });
 
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === optimisticMsg.id)) return prev;
-        return [...prev.slice(-49), optimisticMsg];
-      });
+        setInputValue("");
+        setQueuedMessage(null);
 
-      setInputValue("");
-      
-      // Start slow chat cooldown for viewers after successful send
-      if (isSlowChatEnabled && !hideInputBar) {
-        setSlowChatCooldown(30);
-        setLastMessageTime(Date.now());
+        // Start slow chat cooldown for viewers after successful send
+        if (isSlowChatEnabled && !hideInputBar) {
+          setSlowChatCooldown(30);
+          setLastMessageTime(Date.now());
+        }
+
+        // Force scroll after sending own message
+        setTimeout(() => scrollToBottom(true), 100);
       }
-      
-      // Force scroll after sending own message
-      setTimeout(() => scrollToBottom(true), 100);
-    }
-  }, [inputValue, user, liveId, setInputValue, scrollToBottom, isChatEnabled, isSlowChatEnabled, slowChatCooldown, hideInputBar]);
+    },
+    [
+      user,
+      isChatEnabled,
+      hideInputBar,
+      isSlowChatEnabled,
+      slowChatCooldown,
+      liveId,
+      scrollToBottom,
+      setInputValue,
+    ]
+  );
+
+  // Auto-send queued message when cooldown reaches 0
+  useEffect(() => {
+    if (!isActive || hideInputBar) return;
+    if (!queuedMessage) return;
+    if (!isChatEnabled) return;
+    if (!isSlowChatEnabled) return;
+    if (slowChatCooldown !== 0) return;
+    if (autoSendInFlightRef.current) return;
+
+    autoSendInFlightRef.current = true;
+    sendMessageToDb(queuedMessage, { fromQueue: true }).finally(() => {
+      autoSendInFlightRef.current = false;
+    });
+  }, [
+    isActive,
+    hideInputBar,
+    queuedMessage,
+    isChatEnabled,
+    isSlowChatEnabled,
+    slowChatCooldown,
+    sendMessageToDb,
+  ]);
+
+  const handleSend = useCallback(async () => {
+    await sendMessageToDb(inputValue);
+  }, [inputValue, sendMessageToDb]);
 
   // Expose handleSend to parent via ref
   useImperativeHandle(ref, () => ({
