@@ -135,13 +135,36 @@ const Index = () => {
   }, [displayLives]);
 
   // Sync displayLives with backend, BUT NEVER while the end-of-live overlay is visible.
+  // Important: preserve the currently watched live by ID even if the list reorders (e.g. due to viewer_count sorting).
   useEffect(() => {
     if (endedLiveInfo) return;
 
+    const currentId = displayLivesRef.current[currentLiveIndexRef.current]?.id;
+    const nextIndex = currentId
+      ? mappedLivesFromActive.findIndex((l) => l.id === currentId)
+      : -1;
+
     setDisplayLives(mappedLivesFromActive);
 
+    // If the list reordered, keep the user on the same live (by id)
+    if (nextIndex >= 0 && nextIndex !== currentLiveIndexRef.current) {
+      lastScrollIndexRef.current = nextIndex;
+      setCurrentLiveIndex(nextIndex);
+
+      const isDesktop = window.innerWidth >= 1024;
+      if (!isDesktop && containerRef.current) {
+        containerRef.current.scrollTo({
+          top: nextIndex * window.innerHeight,
+          behavior: "auto",
+        });
+      }
+    }
+
     // Keep index valid when the list shrinks (normal behavior)
-    if (mappedLivesFromActive.length > 0 && currentLiveIndex >= mappedLivesFromActive.length) {
+    if (
+      mappedLivesFromActive.length > 0 &&
+      currentLiveIndexRef.current >= mappedLivesFromActive.length
+    ) {
       setCurrentLiveIndex(0);
       lastScrollIndexRef.current = 0;
 
@@ -150,7 +173,7 @@ const Index = () => {
         containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
-  }, [mappedLivesFromActive, endedLiveInfo, currentLiveIndex]);
+  }, [mappedLivesFromActive, endedLiveInfo]);
 
   const handleAgeConfirm = () => {
     sessionStorage.setItem("age-verified", "true");

@@ -105,13 +105,21 @@ export const useViewerTracking = (liveId: string | undefined, isActive: boolean)
 
     supabase
       .from("live_viewers")
-      .insert({
-        live_id: liveId,
-        user_id: user?.id || null,
-        session_id: sessionIdRef.current,
-        device_type: deviceType,
-        joined_at: joinedAt,
-      })
+      .upsert(
+        {
+          live_id: liveId,
+          user_id: user?.id || null,
+          session_id: sessionIdRef.current,
+          device_type: deviceType,
+          joined_at: joinedAt,
+          left_at: null,
+        },
+        {
+          // Avoid duplicate session errors when the UI briefly re-tracks the same live
+          // (e.g. list reordering). We reuse the same row.
+          onConflict: "live_id,session_id",
+        }
+      )
       .select("id")
       .single()
       .then(({ data, error }) => {
