@@ -34,29 +34,43 @@ interface ChatOverlayProps {
   hideSendButton?: boolean;
   hideInputBar?: boolean;
   showInputToggle?: boolean;
+  /** Optional: when provided, the parent controls chat enabled state (no local realtime subscription). */
+  chatEnabled?: boolean;
+  /** Optional: when provided, the parent controls slow chat enabled state (no local realtime subscription). */
+  slowChatEnabled?: boolean;
 }
 
-const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({ 
-  isActive, 
-  variant = "mobile", 
-  liveId = "default", 
-  viewers, 
+const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
+  isActive,
+  variant = "mobile",
+  liveId = "default",
+  viewers,
   isInverted = false,
   onSendMessage,
   inputValue: externalInputValue,
   onInputChange,
   hideSendButton = false,
   hideInputBar = false,
-  showInputToggle = false
+  showInputToggle = false,
+  chatEnabled: controlledChatEnabled,
+  slowChatEnabled: controlledSlowChatEnabled,
 }, ref) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [internalInputValue, setInternalInputValue] = useState("");
   const [isInputVisible, setIsInputVisible] = useState(!hideInputBar);
-  const [isChatEnabled, setIsChatEnabled] = useState(true);
-  const [isSlowChatEnabled, setIsSlowChatEnabled] = useState(false);
+
+  const [chatEnabledState, setChatEnabledState] = useState(true);
+  const [slowChatEnabledState, setSlowChatEnabledState] = useState(false);
+
+  const isSettingsControlled =
+    controlledChatEnabled !== undefined || controlledSlowChatEnabled !== undefined;
+
+  const isChatEnabled = controlledChatEnabled ?? chatEnabledState;
+  const isSlowChatEnabled = controlledSlowChatEnabled ?? slowChatEnabledState;
+
   const [slowChatCooldown, setSlowChatCooldown] = useState(0);
   const [lastMessageTime, setLastMessageTime] = useState<number | null>(null);
-  
+
   // Use external input if provided, otherwise use internal
   const inputValue = externalInputValue !== undefined ? externalInputValue : internalInputValue;
   const setInputValue = onInputChange || setInternalInputValue;
@@ -72,6 +86,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const mobileHideTimerRef = useRef<NodeJS.Timeout | null>(null);
   const handleSendRef = useRef<() => void>(() => {});
   const cooldownIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const prevSettingsRef = useRef<{ chat?: boolean; slow?: boolean }>({});
 
   // Listen for custom event to toggle chat input (from CreatorLiveOverlay)
   useEffect(() => {
@@ -85,22 +100,28 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   }, []);
 
   // Subscribe to live settings (chat_enabled, slow_chat_enabled) in real-time
+  // (Only when not controlled by parent)
   useEffect(() => {
-    if (!isActive || liveId === "default") return;
+    if (!isActive || liveId === "default" || isSettingsControlled) return;
 
     // Fetch initial settings
     const fetchSettings = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("lives")
         .select("chat_enabled, slow_chat_enabled")
         .eq("id", liveId)
         .maybeSingle();
 
+      if (error) {
+        console.warn("[ChatOverlay] fetchSettings error", error);
+        return;
+      }
+
       if (data) {
         const wasEnabled = isChatEnabled;
-        setIsChatEnabled(data.chat_enabled);
-        setIsSlowChatEnabled(data.slow_chat_enabled);
-        
+        setChatEnabledState(data.chat_enabled);
+        setSlowChatEnabledState(data.slow_chat_enabled);
+
         // Add system message when chat is disabled
         if (wasEnabled && !data.chat_enabled) {
           addSystemMessage("Les commentaires sont temporairement désactivés par le créateur.");
@@ -122,36 +143,39 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           filter: `id=eq.${liveId}`,
         },
         (payload) => {
+          console.log("[ChatOverlay] lives UPDATE", payload);
           const newData = payload.new as any;
           const oldData = payload.old as any;
-          
+
           // Chat enabled changed
           if (newData.chat_enabled !== undefined) {
-            setIsChatEnabled(newData.chat_enabled);
-            if (oldData.chat_enabled && !newData.chat_enabled) {
+            setChatEnabledState(newData.chat_enabled);
+            if (oldData?.chat_enabled && !newData.chat_enabled) {
               addSystemMessage("Les commentaires sont temporairement désactivés par le créateur.");
-            } else if (!oldData.chat_enabled && newData.chat_enabled) {
+            } else if (oldData?.chat_enabled === false && newData.chat_enabled) {
               addSystemMessage("Les commentaires sont à nouveau activés.");
             }
           }
-          
+
           // Slow chat changed
           if (newData.slow_chat_enabled !== undefined) {
-            setIsSlowChatEnabled(newData.slow_chat_enabled);
-            if (!oldData.slow_chat_enabled && newData.slow_chat_enabled) {
+            setSlowChatEnabledState(newData.slow_chat_enabled);
+            if (oldData?.slow_chat_enabled === false && newData.slow_chat_enabled) {
               addSystemMessage("Mode slow chat activé (30 secondes entre chaque message).");
-            } else if (oldData.slow_chat_enabled && !newData.slow_chat_enabled) {
+            } else if (oldData?.slow_chat_enabled && !newData.slow_chat_enabled) {
               addSystemMessage("Mode slow chat désactivé.");
             }
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log("[ChatOverlay] live settings channel status", status, liveId);
+      });
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isActive, liveId]);
+  }, [isActive, liveId, isSettingsControlled]);
 
   // Add system message helper
   const addSystemMessage = useCallback((text: string) => {
@@ -165,6 +189,37 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     };
     setMessages((prev) => [...prev.slice(-49), systemMsg]);
   }, []);
+
+  // When the parent controls settings, announce changes here.
+  useEffect(() => {
+    if (!isActive || !isSettingsControlled) return;
+
+    const prev = prevSettingsRef.current;
+
+    // First run: just initialize baseline
+    if (prev.chat === undefined && prev.slow === undefined) {
+      prevSettingsRef.current = { chat: isChatEnabled, slow: isSlowChatEnabled };
+      return;
+    }
+
+    if (prev.chat !== undefined && prev.chat !== isChatEnabled) {
+      addSystemMessage(
+        isChatEnabled
+          ? "Les commentaires sont à nouveau activés."
+          : "Les commentaires sont temporairement désactivés par le créateur."
+      );
+    }
+
+    if (prev.slow !== undefined && prev.slow !== isSlowChatEnabled) {
+      addSystemMessage(
+        isSlowChatEnabled
+          ? "Mode slow chat activé (30 secondes entre chaque message)."
+          : "Mode slow chat désactivé."
+      );
+    }
+
+    prevSettingsRef.current = { chat: isChatEnabled, slow: isSlowChatEnabled };
+  }, [isActive, isSettingsControlled, isChatEnabled, isSlowChatEnabled, addSystemMessage]);
 
   // Slow chat cooldown timer
   useEffect(() => {
@@ -387,13 +442,13 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     if (error) {
       // Handle server-side enforcement errors
       const errorMessage = error.message || "";
-      
+
       if (errorMessage.includes("CHAT_DISABLED")) {
         // Chat was disabled between client check and server insert
-        setIsChatEnabled(false);
+        setChatEnabledState(false);
         return;
       }
-      
+
       if (errorMessage.includes("SLOW_CHAT_WAIT:")) {
         // Extract wait time from error message
         const match = errorMessage.match(/SLOW_CHAT_WAIT:(\d+)/);
@@ -403,7 +458,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         }
         return;
       }
-      
+
       console.error("Error sending message:", error);
       return;
     }
