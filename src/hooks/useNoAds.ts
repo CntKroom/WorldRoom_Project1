@@ -122,6 +122,12 @@ export const useNoAds = () => {
   const activateNoAds = async (packId: string): Promise<boolean> => {
     if (!user) return false;
 
+    // If user already has lifetime, don't allow any changes (protect lifetime status)
+    if (status.isLifetime) {
+      console.log("[useNoAds] User already has lifetime, skipping activation");
+      return true; // Return true since they already have the best status
+    }
+
     const duration = PACK_DURATIONS[packId];
     if (!duration) {
       console.error("[useNoAds] Unknown pack:", packId);
