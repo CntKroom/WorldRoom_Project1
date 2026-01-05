@@ -189,6 +189,43 @@ const FullscreenLive = ({
     await initStream(newFacing);
   };
 
+  const selectCamera = async (deviceId: string) => {
+    // Stop existing stream
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+    }
+
+    try {
+      const constraints: MediaStreamConstraints = {
+        audio: live.audioEnabled,
+        video: live.videoEnabled
+          ? { deviceId: { exact: deviceId } }
+          : false,
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = stream;
+
+      if (videoRef.current && live.videoEnabled) {
+        videoRef.current.srcObject = stream;
+      }
+
+      // Apply current mute state
+      if (isMuted) {
+        stream.getAudioTracks().forEach((track) => {
+          track.enabled = false;
+        });
+      }
+    } catch (error) {
+      console.error("Error selecting camera:", error);
+      toast({
+        title: "Erreur de caméra",
+        description: "Impossible de changer de caméra.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const toggleChat = async () => {
     const newValue = !isChatEnabled;
     setIsChatEnabled(newValue);
@@ -347,13 +384,14 @@ const FullscreenLive = ({
             onToggleSlowChat={toggleSlowChat}
             onToggleMirror={toggleMirror}
             onSwitchCamera={switchCamera}
+            onSelectCamera={selectCamera}
             onUpdateLive={handleUpdateLive}
             isMuted={isMuted}
             isAudioReturnMuted={isAudioReturnMuted}
             isChatEnabled={isChatEnabled}
             isSlowChatEnabled={isSlowChatEnabled}
             isMirrored={isMirrored}
-            hasMultipleCameras={availableCameras.length > 1}
+            availableCameras={availableCameras}
             isLoading={isLoading}
             isUpdating={isUpdating}
           />
