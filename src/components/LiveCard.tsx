@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Coins, Volume2, VolumeX, ArrowLeftRight, Send, Gift, Radio } from "lucide-react";
+import { Coins, Volume2, VolumeX, ArrowLeftRight, Send, Gift, Radio, MessageSquareHeart } from "lucide-react";
 import { Live } from "@/data/mockLives";
 import { cn } from "@/lib/utils";
 import ChatOverlay, { ChatOverlayRef } from "./ChatOverlay";
@@ -11,6 +11,8 @@ import MobileDonationPopover from "./MobileDonationPopover";
 import { CreatorLevelBadge } from "@/components/creator";
 import { CREATOR_TIERS } from "@/lib/creatorLevels";
 import EndOfLiveOverlay from "./live/EndOfLiveOverlay";
+import TipNoteModal from "./live/TipNoteModal";
+import TipNoteDisplay from "./live/TipNoteDisplay";
 
 interface LiveCardProps {
   live: Live;
@@ -35,6 +37,7 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
   const [showOverlay, setShowOverlay] = useState(true);
   const [internalLayoutInverted, setInternalLayoutInverted] = useState(false);
   const [showDonationPopover, setShowDonationPopover] = useState(false);
+  const [showTipNoteModal, setShowTipNoteModal] = useState(false);
 
   // Live settings (viewer-side) — polled + realtime so it updates without leaving the live
   const [chatEnabled, setChatEnabled] = useState(true);
@@ -257,6 +260,18 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
               <Coins className="w-8 h-8 text-gold-bright" />
             </button>
           )}
+          {/* Tip Note Button - Only if logged in */}
+          {user && (
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowTipNoteModal(true);
+              }}
+              className="px-4 py-2 rounded-full bg-gradient-to-r from-crimson/30 to-plum/30 backdrop-blur-sm border border-crimson/40 transition-all hover:bg-crimson/40 active:scale-90"
+            >
+              <MessageSquareHeart className="w-5 h-5 text-crimson" />
+            </button>
+          )}
           {/* Donation Button - Only if logged in */}
           {user && (
             <button 
@@ -303,6 +318,23 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
           onClose={() => setShowDonationPopover(false)}
           creatorId={live.creatorId}
         />
+
+        {/* Tip Note Modal */}
+        <TipNoteModal
+          isOpen={showTipNoteModal}
+          onClose={() => setShowTipNoteModal(false)}
+          liveId={live.id}
+          creatorId={live.creatorId}
+        />
+
+        {/* Tip Note Display */}
+        {isActive && (
+          <TipNoteDisplay
+            liveId={live.id}
+            creatorId={live.creatorId}
+            variant="viewer"
+          />
+        )}
 
         {/* Send Button - Fixed position next to input bar when inverted */}
         {isLayoutInverted && (

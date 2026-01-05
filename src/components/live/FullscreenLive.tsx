@@ -6,6 +6,7 @@ import { toast } from "@/hooks/use-toast";
 import type { LiveSession, LiveStats } from "@/hooks/useLive";
 import CreatorLiveOverlay from "./CreatorLiveOverlay";
 import DonationPopup from "./DonationPopup";
+import TipNoteDisplay from "./TipNoteDisplay";
 import ChatOverlay from "@/components/ChatOverlay";
 
 interface FullscreenLiveProps {
@@ -356,6 +357,15 @@ const FullscreenLive = ({
         {/* Donation Popup - Real-time donations */}
         {live.status === "live" && (
           <DonationPopup liveId={live.id} />
+        )}
+
+        {/* Tip Note Display - Real-time tip notes */}
+        {live.status === "live" && (
+          <TipNoteDisplay
+            liveId={live.id}
+            creatorId={live.creatorId}
+            variant={isCreator ? "creator" : "viewer"}
+          />
         )}
 
         {/* Chat overlay - keep mounted so viewers see moderation changes instantly */}

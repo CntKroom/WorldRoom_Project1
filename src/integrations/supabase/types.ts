@@ -760,6 +760,9 @@ export type Database = {
           no_ads_lifetime: boolean | null
           subscription_price: number | null
           subscriptions_enabled: boolean | null
+          tip_note_private_price: number | null
+          tip_note_public_price: number | null
+          tip_notes_enabled: boolean | null
           total_coins_received: number
           total_xp: number
           username: string
@@ -785,6 +788,9 @@ export type Database = {
           no_ads_lifetime?: boolean | null
           subscription_price?: number | null
           subscriptions_enabled?: boolean | null
+          tip_note_private_price?: number | null
+          tip_note_public_price?: number | null
+          tip_notes_enabled?: boolean | null
           total_coins_received?: number
           total_xp?: number
           username: string
@@ -810,11 +816,55 @@ export type Database = {
           no_ads_lifetime?: boolean | null
           subscription_price?: number | null
           subscriptions_enabled?: boolean | null
+          tip_note_private_price?: number | null
+          tip_note_public_price?: number | null
+          tip_notes_enabled?: boolean | null
           total_coins_received?: number
           total_xp?: number
           username?: string
         }
         Relationships: []
+      }
+      tip_notes: {
+        Row: {
+          amount: number
+          created_at: string
+          creator_id: string
+          id: string
+          is_private: boolean
+          live_id: string
+          message: string
+          sender_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          creator_id: string
+          id?: string
+          is_private?: boolean
+          live_id: string
+          message: string
+          sender_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          creator_id?: string
+          id?: string
+          is_private?: boolean
+          live_id?: string
+          message?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tip_notes_live_id_fkey"
+            columns: ["live_id"]
+            isOneToOne: false
+            referencedRelation: "lives"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_blocks: {
         Row: {
