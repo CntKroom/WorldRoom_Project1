@@ -361,7 +361,7 @@ const CreatorLiveOverlay = ({
           </div>
         </div>
         {/* Right side vertical control bar */}
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
+        <div className="absolute right-4 top-1/3 -translate-y-1/2 pointer-events-auto">
           <div className="flex flex-col items-center gap-3">
             {/* Mirror toggle */}
             <Button
