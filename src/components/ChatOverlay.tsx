@@ -1006,7 +1006,9 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       {(isInputVisible || !hideInputBar) && (
         <div 
           className={cn(
-            "fixed bottom-4 z-20 lg:hidden pointer-events-auto transition-all duration-300",
+            "fixed z-20 lg:hidden pointer-events-auto transition-all duration-300",
+            // Creator view: lower position
+            hideInputBar && showInputToggle ? "bottom-4" : "bottom-20",
             isInverted ? "left-24 right-4" : "left-4 right-4"
           )}
           onClick={(e) => e.stopPropagation()}
@@ -1085,7 +1087,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           // Viewer view: original positioning
           cn(
             isInverted ? "left-24 right-4" : "left-4 right-20",
-            (isInputVisible || !hideInputBar) ? "bottom-20" : "bottom-24"
+            (isInputVisible || !hideInputBar) ? "bottom-36" : "bottom-24"
           )
         )
       )}>
