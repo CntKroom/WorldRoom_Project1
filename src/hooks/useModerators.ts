@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
 import { toast } from "@/hooks/use-toast";
@@ -261,13 +261,20 @@ export const useLiveMutes = (liveId?: string) => {
     setIsLoading(false);
   }, [liveId]);
 
+  // Generate unique channel name per hook instance to avoid conflicts
+  const channelIdRef = useRef<string>(
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+  );
+
   useEffect(() => {
     fetchMutedUsers();
 
     if (!liveId) return;
 
     const channel = supabase
-      .channel(`muted-users-${liveId}`)
+      .channel(`muted-users-${liveId}-${channelIdRef.current}`)
       .on(
         "postgres_changes",
         {
