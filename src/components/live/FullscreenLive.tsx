@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { CameraOff, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +32,9 @@ const FullscreenLive = ({
   const [isChatEnabled, setIsChatEnabled] = useState(live.chatEnabled ?? true);
   const [isSlowChatEnabled, setIsSlowChatEnabled] = useState(live.slowChatEnabled ?? false);
   const [isCameraOff, setIsCameraOff] = useState(false);
+  const [isMirrored, setIsMirrored] = useState(live.mirrorEnabled ?? true);
+  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+  const [availableCameras, setAvailableCameras] = useState<MediaDeviceInfo[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -95,38 +98,57 @@ const FullscreenLive = ({
     };
   }, [live.id, live.status]);
 
-  // Initialize camera/mic for creator
+  // Check available cameras
   useEffect(() => {
-    if (!isCreator || live.status !== "live") return;
-
-    const initStream = async () => {
+    const checkCameras = async () => {
       try {
-        const constraints: MediaStreamConstraints = {
-          audio: live.audioEnabled,
-          video: live.videoEnabled
-            ? {
-                facingMode: "user",
-              }
-            : false,
-        };
-
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        streamRef.current = stream;
-
-        if (videoRef.current && live.videoEnabled) {
-          videoRef.current.srcObject = stream;
-        }
-
-        // Apply initial mute state
-        if (isMuted) {
-          stream.getAudioTracks().forEach((track) => {
-            track.enabled = false;
-          });
-        }
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cameras = devices.filter((d) => d.kind === "videoinput");
+        setAvailableCameras(cameras);
       } catch (error) {
-        console.error("Error accessing media devices:", error);
+        console.error("Error checking cameras:", error);
       }
     };
+    checkCameras();
+  }, []);
+
+  // Initialize camera/mic for creator
+  const initStream = useCallback(async (facing: "user" | "environment" = facingMode) => {
+    // Stop existing stream
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+    }
+
+    try {
+      const constraints: MediaStreamConstraints = {
+        audio: live.audioEnabled,
+        video: live.videoEnabled
+          ? {
+              facingMode: facing,
+            }
+          : false,
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = stream;
+
+      if (videoRef.current && live.videoEnabled) {
+        videoRef.current.srcObject = stream;
+      }
+
+      // Apply current mute state
+      if (isMuted) {
+        stream.getAudioTracks().forEach((track) => {
+          track.enabled = false;
+        });
+      }
+    } catch (error) {
+      console.error("Error accessing media devices:", error);
+    }
+  }, [facingMode, live.audioEnabled, live.videoEnabled, isMuted]);
+
+  useEffect(() => {
+    if (!isCreator || live.status !== "live") return;
 
     initStream();
 
@@ -149,6 +171,22 @@ const FullscreenLive = ({
 
   const toggleAudioReturn = () => {
     setIsAudioReturnMuted(!isAudioReturnMuted);
+  };
+
+  const toggleMirror = () => {
+    setIsMirrored(!isMirrored);
+  };
+
+  const switchCamera = async () => {
+    const newFacing = facingMode === "user" ? "environment" : "user";
+    setFacingMode(newFacing);
+    // Auto-disable mirror for rear camera
+    if (newFacing === "environment") {
+      setIsMirrored(false);
+    } else {
+      setIsMirrored(true);
+    }
+    await initStream(newFacing);
   };
 
   const toggleChat = async () => {
@@ -244,7 +282,7 @@ const FullscreenLive = ({
                 "w-full h-full object-cover",
                 isCameraOff && "hidden"
               )}
-              style={{ transform: live.mirrorEnabled ? "scaleX(-1)" : "none" }}
+              style={{ transform: isMirrored ? "scaleX(-1)" : "none" }}
             />
             {isCameraOff && (
               <div className="absolute inset-0 flex items-center justify-center bg-muted">
@@ -307,11 +345,15 @@ const FullscreenLive = ({
             onToggleAudioReturn={toggleAudioReturn}
             onToggleChat={toggleChat}
             onToggleSlowChat={toggleSlowChat}
+            onToggleMirror={toggleMirror}
+            onSwitchCamera={switchCamera}
             onUpdateLive={handleUpdateLive}
             isMuted={isMuted}
             isAudioReturnMuted={isAudioReturnMuted}
             isChatEnabled={isChatEnabled}
             isSlowChatEnabled={isSlowChatEnabled}
+            isMirrored={isMirrored}
+            hasMultipleCameras={availableCameras.length > 1}
             isLoading={isLoading}
             isUpdating={isUpdating}
           />
