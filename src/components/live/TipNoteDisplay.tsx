@@ -44,23 +44,27 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     };
   };
 
-  // Process queue - show one note at a time (7.5s each)
+  // Process queue - show one note at a time
   useEffect(() => {
     if (noteQueue.length > 0 && !currentNote) {
       const [next, ...rest] = noteQueue;
       setCurrentNote(next);
       setNoteQueue(rest);
       setIsVisible(true);
-
-      // Hide after 7.5 seconds
-      const timer = setTimeout(() => {
-        setIsVisible(false);
-        setTimeout(() => setCurrentNote(null), 300);
-      }, 7500);
-
-      return () => clearTimeout(timer);
     }
   }, [noteQueue, currentNote]);
+
+  // Separate timer effect for auto-hide after 7.5s
+  useEffect(() => {
+    if (!currentNote) return;
+
+    const timer = setTimeout(() => {
+      setIsVisible(false);
+      setTimeout(() => setCurrentNote(null), 300);
+    }, 7500);
+
+    return () => clearTimeout(timer);
+  }, [currentNote]);
 
   // Subscribe to new tip notes
   useEffect(() => {
