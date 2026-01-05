@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { MessageSquareHeart, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -133,10 +133,10 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     >
       <div
         className={cn(
-          "flex items-start gap-3 p-4 rounded-xl backdrop-blur-md border max-w-xs sm:max-w-md animate-fade-in-up",
+          "flex items-start gap-2 px-3 py-2 rounded-lg backdrop-blur-sm border max-w-xs sm:max-w-md animate-fade-in-up",
           currentNote.is_private
-            ? "bg-plum/80 border-plum-light/50"
-            : "bg-gold/20 border-gold/50"
+            ? "bg-plum/40 border-plum-light/30"
+            : "bg-background/30 border-foreground/20"
         )}
       >
         {/* Avatar */}
@@ -145,18 +145,18 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
             <img
               src={currentNote.sender_avatar}
               alt={currentNote.sender_username}
-              className="w-10 h-10 rounded-full border border-foreground/20"
+              className="w-8 h-8 rounded-full border border-foreground/20"
             />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-              <MessageSquareHeart className="w-5 h-5 text-muted-foreground" />
+            <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center text-xs font-medium text-muted-foreground">
+              {currentNote.sender_username?.charAt(0).toUpperCase()}
             </div>
           )}
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center gap-1.5 mb-0.5">
             <span className="font-medium text-foreground text-sm">
               {currentNote.sender_username}
             </span>
