@@ -3,6 +3,7 @@ import { X, Ban, UserCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useBlocking } from "@/hooks/useBlocking";
+import { formatLocalDate } from "@/lib/timezone";
 
 interface BlockedUsersListProps {
   isOpen: boolean;
@@ -80,10 +81,7 @@ const BlockedUsersList = ({ isOpen, onClose }: BlockedUsersListProps) => {
                         {blockedUser.username}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Bloqué depuis {new Date(blockedUser.created_at).toLocaleDateString("fr-FR", {
-                          day: "numeric",
-                          month: "short",
-                        })}
+                        Bloqué depuis {formatLocalDate(blockedUser.created_at, "d MMM")}
                       </p>
                     </div>
                   </div>

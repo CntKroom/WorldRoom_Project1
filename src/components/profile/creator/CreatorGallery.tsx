@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/hooks/useAuth";
+import { formatLocalDate } from "@/lib/timezone";
 
 interface GalleryPhoto {
   id: string;
@@ -517,7 +518,7 @@ const LockedGalleryPreview = ({ creatorId, count }: LockedGalleryPreviewProps) =
       toast({
         title: "Abonnement activé !",
         description: result.expiresAt 
-          ? `Accès jusqu'au ${new Date(result.expiresAt).toLocaleDateString("fr-FR")}`
+          ? `Accès jusqu'au ${formatLocalDate(result.expiresAt, "d MMMM yyyy")}`
           : "Vous avez maintenant accès au contenu exclusif"
       });
     } else {

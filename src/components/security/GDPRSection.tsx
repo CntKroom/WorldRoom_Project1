@@ -4,8 +4,7 @@ import { FileText, Download, Trash2, Check, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
-import { format } from "date-fns";
-import { fr } from "date-fns/locale";
+import { formatLocalDate } from "@/lib/timezone";
 
 interface Consent {
   consent_type: string;
@@ -149,7 +148,7 @@ const GDPRSection = () => {
                     <p className="text-sm font-medium">{consentLabels[consent.consent_type] || consent.consent_type}</p>
                     {consent.accepted_at && (
                       <p className="text-xs text-muted-foreground">
-                        Accepté le {format(new Date(consent.accepted_at), "d MMMM yyyy", { locale: fr })}
+                        Accepté le {formatLocalDate(consent.accepted_at, "d MMMM yyyy")}
                       </p>
                     )}
                   </div>

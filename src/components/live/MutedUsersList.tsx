@@ -3,6 +3,7 @@ import { X, VolumeX, Volume2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLiveMutes } from "@/hooks/useModerators";
+import { formatLocalTime } from "@/lib/timezone";
 
 interface MutedUsersListProps {
   liveId: string;
@@ -81,10 +82,7 @@ const MutedUsersList = ({ liveId, isOpen, onClose }: MutedUsersListProps) => {
                         {mutedUser.username}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Muet depuis {new Date(mutedUser.muted_at).toLocaleTimeString("fr-FR", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        Muet depuis {formatLocalTime(mutedUser.muted_at)}
                       </p>
                     </div>
                   </div>

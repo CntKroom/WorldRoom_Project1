@@ -17,6 +17,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "@/hooks/use-toast";
+import { formatLocalDate, isExpired } from "@/lib/timezone";
 
 interface Subscription {
   id: string;
@@ -148,7 +149,7 @@ const UserSubscriptions = () => {
         </Badge>
       );
     }
-    if (subscription.expires_at && new Date(subscription.expires_at) < new Date()) {
+    if (subscription.expires_at && isExpired(subscription.expires_at)) {
       return (
         <Badge variant="outline" className="text-destructive border-destructive/50 text-xs">
           Expiré
@@ -212,24 +213,12 @@ const UserSubscriptions = () => {
                         <Calendar className="w-3 h-3" />
                         {subscription.expires_at ? (
                           subscription.status === "cancelled" ? (
-                            <span>Accès jusqu'au {new Date(subscription.expires_at).toLocaleDateString("fr-FR", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric"
-                            })}</span>
+                            <span>Accès jusqu'au {formatLocalDate(subscription.expires_at, "d MMM yyyy")}</span>
                           ) : (
-                            <span>Renouvellement le {new Date(subscription.expires_at).toLocaleDateString("fr-FR", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric"
-                            })}</span>
+                            <span>Renouvellement le {formatLocalDate(subscription.expires_at, "d MMM yyyy")}</span>
                           )
                         ) : (
-                          <span>Depuis le {new Date(subscription.started_at).toLocaleDateString("fr-FR", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric"
-                          })}</span>
+                          <span>Depuis le {formatLocalDate(subscription.started_at, "d MMM yyyy")}</span>
                         )}
                       </div>
                     </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Video, Clock, Users, Coins, ChevronRight, X, Calendar } from "lucide-react";
+import { formatLocalDateTime, formatDuration as formatDurationUtil } from "@/lib/timezone";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -67,13 +68,7 @@ const formatDuration = (seconds: number | null): string => {
 
 const formatDate = (dateStr: string | null): string => {
   if (!dateStr) return "Date inconnue";
-  return new Date(dateStr).toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatLocalDateTime(dateStr, "d MMM yyyy 'à' HH:mm");
 };
 
 const LivesHistory = ({ isOpen, onClose }: LivesHistoryProps) => {

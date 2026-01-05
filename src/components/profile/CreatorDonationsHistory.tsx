@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { formatLocalDateTime } from "@/lib/timezone";
 
 interface Donation {
   id: string;
@@ -83,13 +84,7 @@ const CreatorDonationsHistory = ({ isOpen, onClose }: CreatorDonationsHistoryPro
   if (!isOpen) return null;
 
   const formatDateTime = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("fr-FR", { 
-      day: "numeric", 
-      month: "short",
-      hour: "2-digit", 
-      minute: "2-digit" 
-    });
+    return formatLocalDateTime(dateStr, "d MMM 'à' HH:mm");
   };
 
   return (

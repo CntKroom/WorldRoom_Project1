@@ -4,8 +4,7 @@ import { Monitor, Smartphone, Tablet, MapPin, Clock, LogOut, Loader2 } from "luc
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
-import { format } from "date-fns";
-import { fr } from "date-fns/locale";
+import { formatLocalDateTime } from "@/lib/timezone";
 
 interface LoginEntry {
   id: string;
@@ -148,7 +147,7 @@ const LoginHistorySection = () => {
                   <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                     <Clock className="w-3 h-3" />
                     <span>
-                      {format(new Date(entry.logged_in_at), "d MMM yyyy 'à' HH:mm", { locale: fr })}
+                      {formatLocalDateTime(entry.logged_in_at, "d MMM yyyy 'à' HH:mm")}
                     </span>
                     {(entry.location_city || entry.location_country) && (
                       <>

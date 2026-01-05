@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
+import { parseUTC, formatRemainingTime as formatTimeRemaining } from "@/lib/timezone";
 
 interface NoAdsStatus {
   isActive: boolean;
@@ -19,45 +20,6 @@ const PACK_DURATIONS: Record<string, number | "lifetime"> = {
   large: 24 * 180, // 6 months
   xl: 24 * 365, // 1 year
   xxl: "lifetime", // À vie
-};
-
-const formatRemainingTime = (expiresAt: Date): string => {
-  const now = new Date();
-  const diffMs = expiresAt.getTime() - now.getTime();
-
-  if (diffMs <= 0) return "";
-
-  const totalMinutes = Math.floor(diffMs / (1000 * 60));
-  const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  const totalMonths = Math.floor(totalDays / 30);
-
-  // Format: months, days, hours, minutes (no seconds)
-  if (totalMonths >= 1) {
-    const remainingDays = totalDays % 30;
-    if (remainingDays > 0) {
-      return `${totalMonths} mois ${remainingDays} j`;
-    }
-    return `${totalMonths} mois`;
-  }
-
-  if (totalDays >= 1) {
-    const remainingHours = totalHours % 24;
-    if (remainingHours > 0) {
-      return `${totalDays} j ${remainingHours} h`;
-    }
-    return `${totalDays} jour${totalDays > 1 ? "s" : ""}`;
-  }
-
-  if (totalHours >= 1) {
-    const remainingMinutes = totalMinutes % 60;
-    if (remainingMinutes > 0) {
-      return `${totalHours} h ${remainingMinutes} min`;
-    }
-    return `${totalHours} h`;
-  }
-
-  return `${totalMinutes} min`;
 };
 
 export const useNoAds = () => {
@@ -95,9 +57,7 @@ export const useNoAds = () => {
     }
 
     const isLifetime = data?.no_ads_lifetime ?? false;
-    const expiresAt = data?.no_ads_expires_at
-      ? new Date(data.no_ads_expires_at)
-      : null;
+    const expiresAt = parseUTC(data?.no_ads_expires_at);
 
     const now = new Date();
     const isActive = isLifetime || (expiresAt !== null && expiresAt > now);
@@ -106,7 +66,7 @@ export const useNoAds = () => {
     if (isLifetime) {
       remainingText = "∞";
     } else if (expiresAt && expiresAt > now) {
-      remainingText = formatRemainingTime(expiresAt);
+      remainingText = formatTimeRemaining(expiresAt.toISOString());
     }
 
     setStatus({
@@ -180,7 +140,7 @@ export const useNoAds = () => {
       if (status.expiresAt && status.expiresAt > now) {
         setStatus((prev) => ({
           ...prev,
-          remainingText: formatRemainingTime(status.expiresAt!),
+          remainingText: formatTimeRemaining(status.expiresAt!.toISOString()),
         }));
       } else {
         // Expired
