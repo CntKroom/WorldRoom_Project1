@@ -294,7 +294,7 @@ export const useLiveMutes = (liveId?: string) => {
     };
   }, [liveId, fetchMutedUsers]);
 
-  const muteUser = async (userId: string): Promise<boolean> => {
+  const muteUser = async (userId: string, username?: string): Promise<boolean> => {
     if (!user || !liveId) return false;
 
     const { error } = await supabase.from("live_muted_users").insert({
@@ -320,6 +320,14 @@ export const useLiveMutes = (liveId?: string) => {
       return false;
     }
 
+    // Broadcast system message to all viewers
+    const displayName = username || "Un utilisateur";
+    await supabase.channel(`live-system-${liveId}`).send({
+      type: "broadcast",
+      event: "system-message",
+      payload: { message: `${displayName} a été rendu muet.` },
+    });
+
     toast({
       title: "Utilisateur muet",
       description: "L'utilisateur ne peut plus envoyer de messages dans ce live",
@@ -328,8 +336,15 @@ export const useLiveMutes = (liveId?: string) => {
     return true;
   };
 
-  const unmuteUser = async (userId: string): Promise<boolean> => {
+  const unmuteUser = async (userId: string, username?: string): Promise<boolean> => {
     if (!liveId) return false;
+
+    // Get username before deleting if not provided
+    let displayName = username;
+    if (!displayName) {
+      const mutedUser = mutedUsers.find((m) => m.user_id === userId);
+      displayName = mutedUser?.username || "Un utilisateur";
+    }
 
     const { error } = await supabase
       .from("live_muted_users")
@@ -349,6 +364,13 @@ export const useLiveMutes = (liveId?: string) => {
 
     // Force immediate local state update
     setMutedUsers((prev) => prev.filter((m) => m.user_id !== userId));
+
+    // Broadcast system message to all viewers
+    await supabase.channel(`live-system-${liveId}`).send({
+      type: "broadcast",
+      event: "system-message",
+      payload: { message: `${displayName} a été démuté.` },
+    });
 
     toast({
       title: "Utilisateur démuté",
