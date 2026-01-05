@@ -347,9 +347,26 @@ const CreatorLiveOverlay = ({
               )}
             </Button>
 
-            {/* Camera controls group */}
+            {/* Mirror toggle */}
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMirror();
+                resetHideTimer();
+              }}
+              className={cn(
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                isMirrored && "border-primary bg-primary/20"
+              )}
+            >
+              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
+            </Button>
+
+            {/* Camera switch with dropdown */}
             <div className="relative flex flex-col items-center gap-1">
-              {/* Camera selector dropdown - above the mirror button */}
+              {/* Camera selector dropdown - above the switch button */}
               {availableCameras.length > 1 && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -357,9 +374,8 @@ const CreatorLiveOverlay = ({
                       variant="outline"
                       size="sm"
                       onClick={(e) => e.stopPropagation()}
-                      className="h-8 px-2 rounded-full bg-background/60 backdrop-blur-sm border-border/50 text-xs"
+                      className="h-6 px-1.5 rounded-full bg-background/60 backdrop-blur-sm border-border/50 text-xs"
                     >
-                      <Camera className="w-3.5 h-3.5 mr-1" />
                       <ChevronDown className="w-3 h-3" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -384,21 +400,18 @@ const CreatorLiveOverlay = ({
                 </DropdownMenu>
               )}
 
-              {/* Mirror toggle */}
+              {/* Switch camera button - toggles front/back on click */}
               <Button
                 variant="outline"
                 size="lg"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onToggleMirror();
+                  onSwitchCamera();
                   resetHideTimer();
                 }}
-                className={cn(
-                  "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                  isMirrored && "border-primary bg-primary/20"
-                )}
+                className="w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50"
               >
-                <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
+                <Camera className="w-5 h-5" />
               </Button>
             </div>
 
