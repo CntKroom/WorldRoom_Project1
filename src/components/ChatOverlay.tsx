@@ -131,6 +131,9 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
     fetchSettings();
 
+    // Fallback: poll settings (in case realtime is blocked by the network)
+    const pollId = setInterval(fetchSettings, 2000);
+
     // Subscribe to changes
     const channel = supabase
       .channel(`live-settings-${liveId}`)
@@ -173,6 +176,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       });
 
     return () => {
+      clearInterval(pollId);
       supabase.removeChannel(channel);
     };
   }, [isActive, liveId, isSettingsControlled]);

@@ -37,7 +37,11 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
   const [showOverlay, setShowOverlay] = useState(true);
   const [internalLayoutInverted, setInternalLayoutInverted] = useState(false);
   const [showDonationPopover, setShowDonationPopover] = useState(false);
-  
+
+  // Live settings (viewer-side) — polled + realtime so it updates without leaving the live
+  const [chatEnabled, setChatEnabled] = useState(true);
+  const [slowChatEnabled, setSlowChatEnabled] = useState(false);
+
   const chatOverlayRef = useRef<ChatOverlayRef>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -84,6 +88,54 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, [isActive]);
+
+  // Keep live moderation settings updated while watching this live
+  useEffect(() => {
+    if (!isActive) return;
+    if (!live?.id) return;
+
+    let cancelled = false;
+
+    const fetchSettings = async () => {
+      const { data, error } = await supabase
+        .from("lives")
+        .select("chat_enabled, slow_chat_enabled")
+        .eq("id", live.id)
+        .maybeSingle();
+
+      if (error) {
+        console.warn("[LiveCard] fetchSettings error", error);
+        return;
+      }
+
+      if (!cancelled && data) {
+        setChatEnabled(data.chat_enabled);
+        setSlowChatEnabled(data.slow_chat_enabled);
+      }
+    };
+
+    fetchSettings();
+    const pollId = setInterval(fetchSettings, 2000);
+
+    const channel = supabase
+      .channel(`livecard-settings-${live.id}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "lives", filter: `id=eq.${live.id}` },
+        (payload) => {
+          const row = payload.new as any;
+          if (row.chat_enabled !== undefined) setChatEnabled(row.chat_enabled);
+          if (row.slow_chat_enabled !== undefined) setSlowChatEnabled(row.slow_chat_enabled);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      clearInterval(pollId);
+      supabase.removeChannel(channel);
+    };
+  }, [isActive, live?.id]);
 
   const handleDoubleTap = () => {
     setIsLiked(true);
@@ -294,6 +346,8 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
             liveId={live.id} 
             isInverted={isLayoutInverted}
             hideSendButton={isLayoutInverted}
+            chatEnabled={chatEnabled}
+            slowChatEnabled={slowChatEnabled}
           />
         )}
 
@@ -354,7 +408,14 @@ const LiveCard = ({ live, isActive, isFocusMode, isLayoutInverted: externalLayou
       {/* Desktop Chat Panel - Left side, extends to bottom */}
       {!isFocusMode && !isEnded && (
         <div className="hidden lg:flex absolute left-0 top-0 bottom-0 w-80 xl:w-96">
-          <ChatOverlay isActive={isActive} variant="desktop" liveId={live.id} viewers={live.viewers} />
+          <ChatOverlay
+            isActive={isActive}
+            variant="desktop"
+            liveId={live.id}
+            viewers={live.viewers}
+            chatEnabled={chatEnabled}
+            slowChatEnabled={slowChatEnabled}
+          />
         </div>
       )}
 
