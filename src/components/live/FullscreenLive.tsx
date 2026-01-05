@@ -43,6 +43,51 @@ const FullscreenLive = ({
     setIsSlowChatEnabled(live.slowChatEnabled ?? false);
   }, [live.slowChatEnabled]);
 
+  // Viewer-side realtime sync for moderation settings (works even if parent doesn't refresh live prop)
+  useEffect(() => {
+    if (live.status !== "live") return;
+
+    const fetchSettings = async () => {
+      const { data, error } = await supabase
+        .from("lives")
+        .select("chat_enabled, slow_chat_enabled")
+        .eq("id", live.id)
+        .maybeSingle();
+
+      if (error) {
+        console.warn("[FullscreenLive] fetchSettings error", error);
+        return;
+      }
+
+      if (data) {
+        setIsChatEnabled(data.chat_enabled);
+        setIsSlowChatEnabled(data.slow_chat_enabled);
+      }
+    };
+
+    fetchSettings();
+
+    const channel = supabase
+      .channel(`fullscreen-live-settings-${live.id}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "lives", filter: `id=eq.${live.id}` },
+        (payload) => {
+          console.log("[FullscreenLive] lives UPDATE", payload);
+          const row = payload.new as any;
+          if (row.chat_enabled !== undefined) setIsChatEnabled(row.chat_enabled);
+          if (row.slow_chat_enabled !== undefined) setIsSlowChatEnabled(row.slow_chat_enabled);
+        }
+      )
+      .subscribe((status) => {
+        console.log("[FullscreenLive] settings channel status", status, live.id);
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [live.id, live.status]);
+
   // Initialize camera/mic for creator
   useEffect(() => {
     if (!isCreator || live.status !== "live") return;
@@ -195,8 +240,8 @@ const FullscreenLive = ({
           <DonationPopup liveId={live.id} />
         )}
 
-        {/* Chat overlay - always visible for creator, toggle for viewers */}
-        {live.status === "live" && (isCreator || isChatEnabled) && (
+        {/* Chat overlay - keep mounted so viewers see moderation changes instantly */}
+        {live.status === "live" && (
           <ChatOverlay
             isActive={true}
             variant="mobile"
@@ -204,6 +249,8 @@ const FullscreenLive = ({
             viewers={live.viewerCount}
             hideInputBar={isCreator}
             showInputToggle={isCreator}
+            chatEnabled={isChatEnabled}
+            slowChatEnabled={isSlowChatEnabled}
           />
         )}
 
