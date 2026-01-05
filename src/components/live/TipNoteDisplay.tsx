@@ -133,13 +133,13 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     >
       <div
         className={cn(
-          "px-3 py-2 rounded-lg backdrop-blur-sm border max-w-xs sm:max-w-md animate-fade-in-up",
+          "px-3 py-2 rounded-lg border max-w-xs sm:max-w-md animate-fade-in-up text-center",
           currentNote.is_private
-            ? "bg-plum/20 border-plum-light/20"
-            : "bg-background/20 border-foreground/10"
+            ? "bg-plum/10 border-plum-light/10"
+            : "bg-background/10 border-foreground/5"
         )}
       >
-        <div className="flex items-center gap-1.5 mb-0.5">
+        <div className="flex items-center justify-center gap-1.5 mb-0.5">
           <span className="font-medium text-foreground text-sm">
             {currentNote.sender_username}
           </span>
