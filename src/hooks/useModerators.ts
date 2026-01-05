@@ -347,6 +347,9 @@ export const useLiveMutes = (liveId?: string) => {
       return false;
     }
 
+    // Force immediate local state update
+    setMutedUsers((prev) => prev.filter((m) => m.user_id !== userId));
+
     toast({
       title: "Utilisateur démuté",
       description: "L'utilisateur peut à nouveau envoyer des messages",
