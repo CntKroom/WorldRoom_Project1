@@ -278,8 +278,8 @@ const CreatorLiveOverlay = ({
             </button>
           </div>
           
-          {/* Row 2: Commenter */}
-          <div className="flex justify-end mt-2">
+          {/* Row 2: Commenter (sous Modifier) */}
+          <div className="flex justify-start mt-2">
             <button
               onClick={(e) => {
                 e.stopPropagation();
