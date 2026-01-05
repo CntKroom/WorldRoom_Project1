@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Image, Plus, Trash2, Loader2, X } from "lucide-react";
+import { Image, Plus, Trash2, Loader2, X, Lock, Globe, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -13,13 +13,22 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useSubscription } from "@/hooks/useSubscription";
+import { useAuth } from "@/hooks/useAuth";
 
 interface GalleryPhoto {
   id: string;
   photo_url: string;
   caption: string | null;
   display_order: number;
+  visibility: "public" | "subscribers";
 }
 
 interface CreatorGalleryProps {
@@ -29,9 +38,13 @@ interface CreatorGalleryProps {
 }
 
 const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps) => {
+  const { user } = useAuth();
+  const { isSubscribed, isLoading: subscriptionLoading } = useSubscription(creatorId);
   const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
+  const [lockedPhotosCount, setLockedPhotosCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadVisibility, setUploadVisibility] = useState<"public" | "subscribers">("public");
   const [deletingPhotoId, setDeletingPhotoId] = useState<string | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<GalleryPhoto | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -59,9 +72,10 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [creatorId]);
+  }, [creatorId, isSubscribed]);
 
   const fetchPhotos = async () => {
+    // Fetch all photos the user can see (RLS handles access)
     const { data, error } = await supabase
       .from("creator_gallery_photos")
       .select("*")
@@ -69,8 +83,25 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
       .order("display_order", { ascending: true });
 
     if (!error && data) {
-      setPhotos(data);
+      setPhotos(data as GalleryPhoto[]);
     }
+
+    // If not subscribed and not owner, count locked photos separately
+    if (!isOwner && !isSubscribed) {
+      // We need to get count of subscriber-only photos the user can't see
+      // Since RLS blocks them, we use a different approach - count from owner perspective
+      // For now, we'll show a placeholder count (this will be improved with a DB function)
+      const { count } = await supabase
+        .from("creator_gallery_photos")
+        .select("*", { count: "exact", head: true })
+        .eq("creator_id", creatorId)
+        .eq("visibility", "subscribers");
+      
+      // Since the user can't see these (RLS), we only get count if owner
+      // For non-subscribers, we show locked placeholders
+      setLockedPhotosCount(0); // Will be updated via a public function
+    }
+
     setIsLoading(false);
   };
 
@@ -103,12 +134,18 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
             creator_id: creatorId,
             photo_url: publicUrl,
             display_order: photos.length + i,
+            visibility: uploadVisibility,
           });
 
         if (insertError) throw insertError;
       }
 
-      toast({ title: "Photos ajoutées avec succès" });
+      toast({ 
+        title: "Photos ajoutées avec succès",
+        description: uploadVisibility === "subscribers" 
+          ? "Visibles uniquement par vos abonnés" 
+          : "Visibles par tout le monde"
+      });
     } catch (error: any) {
       toast({
         title: "Erreur",
@@ -120,6 +157,30 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
+    }
+  };
+
+  const handleToggleVisibility = async (photo: GalleryPhoto) => {
+    const newVisibility = photo.visibility === "public" ? "subscribers" : "public";
+    
+    const { error } = await supabase
+      .from("creator_gallery_photos")
+      .update({ visibility: newVisibility })
+      .eq("id", photo.id);
+
+    if (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de modifier la visibilité",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Visibilité modifiée",
+        description: newVisibility === "subscribers" 
+          ? "Photo réservée aux abonnés" 
+          : "Photo publique"
+      });
     }
   };
 
@@ -157,7 +218,7 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
     }
   };
 
-  if (isLoading) {
+  if (isLoading || subscriptionLoading) {
     return (
       <section className="px-6 py-6">
         <div className="flex items-center justify-center py-12">
@@ -167,7 +228,9 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
     );
   }
 
-  // Always show gallery section (even if empty for visitors to see the section exists)
+  const publicPhotos = photos.filter(p => p.visibility === "public");
+  const subscriberPhotos = photos.filter(p => p.visibility === "subscribers");
+  const hasLockedContent = !isSubscribed && !isOwner && subscriberPhotos.length === 0;
 
   return (
     <section className="px-6 py-6">
@@ -178,7 +241,39 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
             Galerie
           </h2>
           {isOwner && isEditMode && (
-            <>
+            <div className="flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    {uploadVisibility === "public" ? (
+                      <>
+                        <Globe className="w-4 h-4 mr-1" />
+                        Public
+                      </>
+                    ) : (
+                      <>
+                        <Users className="w-4 h-4 mr-1" />
+                        Abonnés
+                      </>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="bg-card border-border">
+                  <DropdownMenuItem onClick={() => setUploadVisibility("public")}>
+                    <Globe className="w-4 h-4 mr-2" />
+                    Public
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setUploadVisibility("subscribers")}>
+                    <Users className="w-4 h-4 mr-2" />
+                    Abonnés uniquement
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
               <input
                 ref={fileInputRef}
                 type="file"
@@ -203,11 +298,11 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
                   </>
                 )}
               </Button>
-            </>
+            </div>
           )}
         </div>
 
-        {photos.length === 0 ? (
+        {photos.length === 0 && !hasLockedContent ? (
           <div className="text-center py-8">
             <Image className="w-12 h-12 mx-auto mb-3 text-muted-foreground/50" />
             <p className="text-sm text-muted-foreground">
@@ -215,31 +310,65 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-2">
-            {photos.map((photo) => (
-              <div
-                key={photo.id}
-                className="relative aspect-square rounded-lg overflow-hidden cursor-pointer group"
-                onClick={() => !isEditMode && setSelectedPhoto(photo)}
-              >
-                <img
-                  src={photo.photo_url}
-                  alt=""
-                  className="w-full h-full object-cover transition-transform group-hover:scale-105"
-                />
-                {isOwner && isEditMode && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDeletingPhotoId(photo.id);
-                    }}
-                    className="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+          <div className="space-y-6">
+            {/* Public Photos Section */}
+            {(publicPhotos.length > 0 || isOwner) && (
+              <div>
+                {isOwner && (
+                  <div className="flex items-center gap-2 mb-3">
+                    <Globe className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground uppercase tracking-wider">
+                      Photos publiques ({publicPhotos.length})
+                    </span>
+                  </div>
+                )}
+                {publicPhotos.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2">
+                    {publicPhotos.map((photo) => (
+                      <PhotoCard
+                        key={photo.id}
+                        photo={photo}
+                        isOwner={isOwner}
+                        isEditMode={isEditMode}
+                        onSelect={() => !isEditMode && setSelectedPhoto(photo)}
+                        onDelete={() => setDeletingPhotoId(photo.id)}
+                        onToggleVisibility={() => handleToggleVisibility(photo)}
+                      />
+                    ))}
+                  </div>
                 )}
               </div>
-            ))}
+            )}
+
+            {/* Subscriber Photos Section */}
+            {(subscriberPhotos.length > 0 || (!isSubscribed && !isOwner)) && (
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <Lock className="w-4 h-4 text-primary" />
+                  <span className="text-xs text-muted-foreground uppercase tracking-wider">
+                    Réservé aux abonnés {isOwner && `(${subscriberPhotos.length})`}
+                  </span>
+                </div>
+                
+                {isSubscribed || isOwner ? (
+                  <div className="grid grid-cols-3 gap-2">
+                    {subscriberPhotos.map((photo) => (
+                      <PhotoCard
+                        key={photo.id}
+                        photo={photo}
+                        isOwner={isOwner}
+                        isEditMode={isEditMode}
+                        onSelect={() => !isEditMode && setSelectedPhoto(photo)}
+                        onDelete={() => setDeletingPhotoId(photo.id)}
+                        onToggleVisibility={() => handleToggleVisibility(photo)}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <LockedGalleryPreview creatorId={creatorId} />
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -286,6 +415,140 @@ const CreatorGallery = ({ creatorId, isOwner, isEditMode }: CreatorGalleryProps)
         </AlertDialogContent>
       </AlertDialog>
     </section>
+  );
+};
+
+interface PhotoCardProps {
+  photo: GalleryPhoto;
+  isOwner: boolean;
+  isEditMode: boolean;
+  onSelect: () => void;
+  onDelete: () => void;
+  onToggleVisibility: () => void;
+}
+
+const PhotoCard = ({ photo, isOwner, isEditMode, onSelect, onDelete, onToggleVisibility }: PhotoCardProps) => {
+  return (
+    <div
+      className="relative aspect-square rounded-lg overflow-hidden cursor-pointer group"
+      onClick={onSelect}
+    >
+      <img
+        src={photo.photo_url}
+        alt=""
+        className="w-full h-full object-cover transition-transform group-hover:scale-105"
+      />
+      
+      {/* Visibility badge */}
+      {isOwner && (
+        <div className={cn(
+          "absolute top-2 left-2 p-1.5 rounded-full",
+          photo.visibility === "subscribers" 
+            ? "bg-primary/80 text-primary-foreground" 
+            : "bg-black/60 text-white"
+        )}>
+          {photo.visibility === "subscribers" ? (
+            <Lock className="w-3 h-3" />
+          ) : (
+            <Globe className="w-3 h-3" />
+          )}
+        </div>
+      )}
+      
+      {isOwner && isEditMode && (
+        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleVisibility();
+            }}
+            className="p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80"
+            title={photo.visibility === "public" ? "Rendre privé" : "Rendre public"}
+          >
+            {photo.visibility === "public" ? (
+              <Lock className="w-4 h-4" />
+            ) : (
+              <Globe className="w-4 h-4" />
+            )}
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
+            className="p-1.5 rounded-full bg-black/60 text-white hover:bg-destructive"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+interface LockedGalleryPreviewProps {
+  creatorId: string;
+}
+
+const LockedGalleryPreview = ({ creatorId }: LockedGalleryPreviewProps) => {
+  const { subscribe, isLoading } = useSubscription(creatorId);
+  const { user } = useAuth();
+
+  const handleSubscribe = async () => {
+    if (!user) {
+      toast({
+        title: "Connexion requise",
+        description: "Connectez-vous pour vous abonner",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const success = await subscribe();
+    if (success) {
+      toast({
+        title: "Abonnement activé",
+        description: "Vous avez maintenant accès au contenu exclusif"
+      });
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Blurred placeholder thumbnails */}
+      <div className="grid grid-cols-3 gap-2">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="relative aspect-square rounded-lg overflow-hidden bg-muted/30"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/5 backdrop-blur-xl" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Lock className="w-6 h-6 text-muted-foreground/50" />
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      {/* CTA */}
+      <div className="text-center py-4">
+        <p className="text-sm text-muted-foreground mb-3">
+          Contenu réservé aux abonnés
+        </p>
+        <Button
+          onClick={handleSubscribe}
+          disabled={isLoading}
+          className="bg-primary hover:bg-primary/90"
+        >
+          {isLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin mr-2" />
+          ) : (
+            <Users className="w-4 h-4 mr-2" />
+          )}
+          S'abonner pour accéder
+        </Button>
+      </div>
+    </div>
   );
 };
 

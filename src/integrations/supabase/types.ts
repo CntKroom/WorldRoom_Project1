@@ -22,6 +22,7 @@ export type Database = {
           display_order: number
           id: string
           photo_url: string
+          visibility: string
         }
         Insert: {
           caption?: string | null
@@ -30,6 +31,7 @@ export type Database = {
           display_order?: number
           id?: string
           photo_url: string
+          visibility?: string
         }
         Update: {
           caption?: string | null
@@ -38,6 +40,7 @@ export type Database = {
           display_order?: number
           id?: string
           photo_url?: string
+          visibility?: string
         }
         Relationships: [
           {
@@ -125,6 +128,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      creator_subscriptions: {
+        Row: {
+          created_at: string
+          creator_id: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          started_at: string
+          subscriber_id: string
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          started_at?: string
+          subscriber_id: string
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          started_at?: string
+          subscriber_id?: string
+        }
+        Relationships: []
       }
       data_requests: {
         Row: {
@@ -999,6 +1032,7 @@ export type Database = {
         Args: { p_live_id: string; p_user_id: string }
         Returns: boolean
       }
+      is_subscribed_to: { Args: { creator: string }; Returns: boolean }
       spend_koi_coins: {
         Args: {
           p_amount: number
