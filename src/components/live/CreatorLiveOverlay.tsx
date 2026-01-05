@@ -11,6 +11,7 @@ import {
   PhoneOff,
   Loader2,
   List,
+  Ban,
   Settings2,
   Timer,
   TimerOff,
@@ -42,6 +43,7 @@ import DonationsHistory from "./DonationsHistory";
 import EditLiveModal from "./EditLiveModal";
 import ViewersList from "./ViewersList";
 import MutedUsersList from "./MutedUsersList";
+import BlockedUsersList from "./BlockedUsersList";
 
 interface CreatorLiveOverlayProps {
   live: LiveSession;
@@ -91,6 +93,7 @@ const CreatorLiveOverlay = ({
   const [showDonationsHistory, setShowDonationsHistory] = useState(false);
   const [showViewersList, setShowViewersList] = useState(false);
   const [showMutedUsers, setShowMutedUsers] = useState(false);
+  const [showBlockedUsers, setShowBlockedUsers] = useState(false);
   const [duration, setDuration] = useState(0);
   const [isOverlayVisible, setIsOverlayVisible] = useState(true);
   const [hideTimeout, setHideTimeout] = useState<NodeJS.Timeout | null>(null);
@@ -298,6 +301,18 @@ const CreatorLiveOverlay = ({
             >
               <VolumeX className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Muets</span>
+            </button>
+            
+            {/* Blocked users button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowBlockedUsers(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <Ban className="w-4 h-4 text-crimson" />
+              <span className="text-sm text-foreground">Bloqués</span>
             </button>
           </div>
         </div>
@@ -509,6 +524,12 @@ const CreatorLiveOverlay = ({
         liveId={live.id}
         isOpen={showMutedUsers}
         onClose={() => setShowMutedUsers(false)}
+      />
+
+      {/* Blocked Users Panel */}
+      <BlockedUsersList
+        isOpen={showBlockedUsers}
+        onClose={() => setShowBlockedUsers(false)}
       />
     </>
   );
