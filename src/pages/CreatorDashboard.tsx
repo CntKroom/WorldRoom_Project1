@@ -47,6 +47,7 @@ import {
   FullscreenLive,
   ScheduledLivesManager,
 } from "@/components/live";
+import LivesHistory from "@/components/profile/LivesHistory";
 
 interface CreatorProfile {
   username: string;
@@ -70,6 +71,7 @@ const CreatorDashboard = () => {
   const { user, loading: authLoading, signOut } = useAuth();
   const [isRulesOpen, setIsRulesOpen] = useState(false);
   const [showDonationsHistory, setShowDonationsHistory] = useState(false);
+  const [showLivesHistory, setShowLivesHistory] = useState(false);
 
   // Profile state
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
@@ -641,6 +643,17 @@ const CreatorDashboard = () => {
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
 
+                  <button 
+                    onClick={() => setShowLivesHistory(true)}
+                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Video className="w-5 h-5 text-crimson" />
+                      <span className="text-sm">Historique des lives</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
                   <Separator className="my-2" />
 
                   <button
@@ -690,6 +703,12 @@ const CreatorDashboard = () => {
         <CreatorDonationsHistory
           isOpen={showDonationsHistory}
           onClose={() => setShowDonationsHistory(false)}
+        />
+
+        {/* Lives History Modal */}
+        <LivesHistory
+          isOpen={showLivesHistory}
+          onClose={() => setShowLivesHistory(false)}
         />
       </div>
     </>
