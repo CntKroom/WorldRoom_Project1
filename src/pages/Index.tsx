@@ -13,9 +13,13 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { useActiveLives } from "@/hooks/useActiveLives";
 import { useContentPreference } from "@/hooks/useContentPreference";
+import { useViewerTracking } from "@/hooks/useViewerTracking";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
 import AgeVerificationModal from "@/components/AgeVerificationModal";
+
+const isUuid = (value: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
 const Index = () => {
   const { user } = useAuth();
@@ -102,6 +106,17 @@ const Index = () => {
   const mappedLivesRef = useRef<Live[]>(mappedLivesFromActive);
   const currentLiveIndexRef = useRef(0);
   const displayLivesRef = useRef<Live[]>(mappedLivesFromActive);
+
+  const trackedLiveId = useMemo(() => {
+    const current = displayLives[currentLiveIndex];
+    if (!current) return undefined;
+    if (endedLiveInfo) return undefined;
+    if (!isUuid(current.id)) return undefined; // ignore mock lives
+    if (user?.id && current.creatorId === user.id) return undefined; // don't count creator as viewer
+    return current.id;
+  }, [displayLives, currentLiveIndex, endedLiveInfo, user?.id]);
+
+  useViewerTracking(trackedLiveId, Boolean(trackedLiveId));
 
   useEffect(() => {
     mappedLivesRef.current = mappedLivesFromActive;
