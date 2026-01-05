@@ -101,6 +101,13 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const cooldownIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const prevSettingsRef = useRef<{ chat?: boolean; slow?: boolean }>({});
 
+  // Ensure each ChatOverlay instance has its own realtime channel name (prevents collisions between mobile/desktop overlays)
+  const instanceIdRef = useRef<string>(
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+  );
+
   // Moderator & mute hooks
   const { muteUser, unmuteUser, isUserMuted, mutedUsers } = useLiveMutes(liveId !== "default" ? liveId : undefined);
   const [currentUserIsModerator, setCurrentUserIsModerator] = useState(false);
@@ -237,7 +244,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
     // Subscribe to changes
     const channel = supabase
-      .channel(`live-settings-${liveId}`)
+      .channel(`live-settings-${liveId}-${instanceIdRef.current}`)
       .on(
         "postgres_changes",
         {
@@ -471,7 +478,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     // Subscribe to new messages and deletions
     // Note: Using unfiltered subscription and filtering client-side for reliability
     const channel = supabase
-      .channel(`live-messages-${liveId}`)
+      .channel(`live-messages-${liveId}-${instanceIdRef.current}`)
       .on(
         "postgres_changes",
         {
@@ -480,22 +487,24 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           table: "live_messages",
         },
         async (payload) => {
+          console.log("[ChatOverlay] live_messages INSERT payload", payload);
+
           // Filter client-side - use String() to ensure consistent comparison
-          if (String(payload.new.live_id) !== String(liveId)) return;
+          if (String((payload as any).new?.live_id) !== String(liveId)) return;
 
           const { data: profile } = await supabase
             .from("public_profiles")
             .select("id, username, avatar_url, total_xp")
-            .eq("id", payload.new.user_id)
+            .eq("id", (payload as any).new.user_id)
             .maybeSingle();
 
           const newMsg: ChatMessage = {
-            id: payload.new.id,
-            userId: payload.new.user_id,
+            id: (payload as any).new.id,
+            userId: (payload as any).new.user_id,
             username: profile?.username || "Anonyme",
             avatarUrl: profile?.avatar_url,
-            message: payload.new.message,
-            timestamp: new Date(payload.new.created_at).getTime(),
+            message: (payload as any).new.message,
+            timestamp: new Date((payload as any).new.created_at).getTime(),
             totalXp: profile?.total_xp || 0,
           };
 
@@ -513,16 +522,20 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           table: "live_messages",
         },
         (payload) => {
+          console.log("[ChatOverlay] live_messages DELETE payload", payload);
+
           // Filter client-side - use String() for consistent comparison
-          if (String(payload.old?.live_id) !== String(liveId)) return;
-          
-          const deletedId = payload.old?.id;
+          if (String((payload as any).old?.live_id) !== String(liveId)) return;
+
+          const deletedId = (payload as any).old?.id;
           if (deletedId) {
             setMessages((prev) => prev.filter((m) => m.id !== deletedId));
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log("[ChatOverlay] live messages channel status", status, liveId);
+      });
 
     return () => {
       supabase.removeChannel(channel);
