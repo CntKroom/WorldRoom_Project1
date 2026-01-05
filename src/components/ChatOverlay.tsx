@@ -1081,9 +1081,10 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
               >
                 <div 
                   className={cn(
-                    "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] relative",
+                    "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] relative pointer-events-auto",
                     hideInputBar && showInputToggle && "mx-auto",
-                    longPressMessageId === msg.id && "ring-2 ring-crimson"
+                    longPressMessageId === msg.id && "ring-2 ring-crimson",
+                    canModerate && !isOwnMessage && !isCreatorMessage && "cursor-pointer"
                   )}
                   onTouchStart={() => {
                     if (canModerate && !isOwnMessage && !isCreatorMessage) {
@@ -1092,6 +1093,11 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                   }}
                   onTouchEnd={handleLongPressEnd}
                   onTouchCancel={handleLongPressEnd}
+                  onClick={() => {
+                    if (canModerate && !isOwnMessage && !isCreatorMessage) {
+                      setLongPressMessageId(longPressMessageId === msg.id ? null : msg.id);
+                    }
+                  }}
                   onContextMenu={(e) => {
                     if (canModerate && !isOwnMessage && !isCreatorMessage) {
                       e.preventDefault();
