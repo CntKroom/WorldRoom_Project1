@@ -264,18 +264,18 @@ const CreatorLiveOverlay = ({
             </div>
           </div>
 
-          {/* Comment & Moderation buttons - under the timer */}
+          {/* Row 1: Muets & Bloqués */}
           <div className="flex justify-end gap-2 mt-2">
-            {/* Comment button */}
+            {/* Muted users button */}
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                window.dispatchEvent(new CustomEvent('toggle-creator-chat-input'));
+                setShowMutedUsers(true);
               }}
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
             >
-              <MessageSquare className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm text-foreground">Commenter</span>
+              <VolumeX className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Muets</span>
             </button>
             
             {/* Blocked users button */}
@@ -289,21 +289,9 @@ const CreatorLiveOverlay = ({
               <Ban className="w-4 h-4 text-crimson" />
               <span className="text-sm text-foreground">Bloqués</span>
             </button>
-            
-            {/* Muted users button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowMutedUsers(true);
-              }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
-            >
-              <VolumeX className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm text-foreground">Muets</span>
-            </button>
           </div>
           
-          {/* Modify button - below */}
+          {/* Row 2: Modifier */}
           <div className="flex justify-end mt-2">
             <button
               onClick={(e) => {
@@ -314,6 +302,20 @@ const CreatorLiveOverlay = ({
             >
               <Settings2 className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Modifier</span>
+            </button>
+          </div>
+          
+          {/* Row 3: Commenter */}
+          <div className="flex justify-end mt-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                window.dispatchEvent(new CustomEvent('toggle-creator-chat-input'));
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <MessageSquare className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Commenter</span>
             </button>
           </div>
         </div>
