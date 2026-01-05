@@ -12,3 +12,5 @@ export { default as EndOfLiveOverlay } from "./EndOfLiveOverlay";
 export { default as TechnicalFeedbackSection } from "./TechnicalFeedbackSection";
 export { default as MutedUsersList } from "./MutedUsersList";
 export { default as BlockedUsersList } from "./BlockedUsersList";
+export { default as TipNoteModal } from "./TipNoteModal";
+export { default as TipNoteDisplay } from "./TipNoteDisplay";

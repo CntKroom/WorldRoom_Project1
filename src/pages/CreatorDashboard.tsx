@@ -41,6 +41,7 @@ import ModeratorsSection from "@/components/profile/ModeratorsSection";
 import ContentPreference from "@/components/profile/ContentPreference";
 import CreatorDonationsHistory from "@/components/profile/CreatorDonationsHistory";
 import SubscriptionSettings from "@/components/profile/creator/SubscriptionSettings";
+import TipNoteSettings from "@/components/profile/creator/TipNoteSettings";
 import {
   PreLiveSetup,
   TechnicalCheck,
@@ -550,8 +551,9 @@ const CreatorDashboard = () => {
                 </CardContent>
               </Card>
 
-              {/* 5. Subscription Settings */}
+              {/* 5. Subscription & Tip Note Settings */}
               <SubscriptionSettings />
+              <TipNoteSettings />
 
               {/* 6. Moderation Section */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
