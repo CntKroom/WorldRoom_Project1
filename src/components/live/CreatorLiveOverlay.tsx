@@ -264,34 +264,7 @@ const CreatorLiveOverlay = ({
             </div>
           </div>
 
-          {/* Row 1: Muets & Bloqués */}
-          <div className="flex justify-end gap-2 mt-2">
-            {/* Muted users button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowMutedUsers(true);
-              }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
-            >
-              <VolumeX className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm text-foreground">Muets</span>
-            </button>
-            
-            {/* Blocked users button */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowBlockedUsers(true);
-              }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
-            >
-              <Ban className="w-4 h-4 text-crimson" />
-              <span className="text-sm text-foreground">Bloqués</span>
-            </button>
-          </div>
-          
-          {/* Row 2: Modifier */}
+          {/* Row 1: Modifier (sous Dons) */}
           <div className="flex justify-end mt-2">
             <button
               onClick={(e) => {
@@ -305,7 +278,7 @@ const CreatorLiveOverlay = ({
             </button>
           </div>
           
-          {/* Row 3: Commenter */}
+          {/* Row 2: Commenter */}
           <div className="flex justify-end mt-2">
             <button
               onClick={(e) => {
@@ -316,6 +289,34 @@ const CreatorLiveOverlay = ({
             >
               <MessageSquare className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Commenter</span>
+            </button>
+          </div>
+          
+          {/* Row 3: Bloqués */}
+          <div className="flex justify-end mt-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowBlockedUsers(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <Ban className="w-4 h-4 text-crimson" />
+              <span className="text-sm text-foreground">Bloqués</span>
+            </button>
+          </div>
+          
+          {/* Row 4: Muets */}
+          <div className="flex justify-end mt-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowMutedUsers(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+            >
+              <VolumeX className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm text-foreground">Muets</span>
             </button>
           </div>
         </div>
