@@ -271,7 +271,7 @@ const CreatorLiveOverlay = ({
                 e.stopPropagation();
                 setShowEditModal(true);
               }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm transition-colors"
             >
               <Settings2 className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Modifier</span>
@@ -281,7 +281,7 @@ const CreatorLiveOverlay = ({
                 e.stopPropagation();
                 setShowBlockedUsers(true);
               }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm transition-colors"
             >
               <Ban className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Bloqués</span>
@@ -295,7 +295,7 @@ const CreatorLiveOverlay = ({
                 e.stopPropagation();
                 window.dispatchEvent(new CustomEvent('toggle-creator-chat-input'));
               }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm transition-colors"
             >
               <MessageSquare className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Commenter</span>
@@ -305,7 +305,7 @@ const CreatorLiveOverlay = ({
                 e.stopPropagation();
                 setShowMutedUsers(true);
               }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm hover:bg-background/80 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-sm transition-colors"
             >
               <VolumeX className="w-4 h-4 text-muted-foreground" />
               <span className="text-sm text-foreground">Muets</span>
@@ -323,15 +323,11 @@ const CreatorLiveOverlay = ({
               className={cn(
                 "flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-sm transition-colors",
                 isChatEnabled 
-                  ? "bg-background/60 hover:bg-background/80" 
+                  ? "bg-background/60" 
                   : "bg-destructive/20 border border-destructive"
               )}
             >
-              {isChatEnabled ? (
-                <MessageSquare className="w-4 h-4 text-muted-foreground" />
-              ) : (
-                <MessageSquareOff className="w-4 h-4 text-destructive" />
-              )}
+              <MessageSquareOff className={cn("w-4 h-4", isChatEnabled ? "text-muted-foreground" : "text-destructive")} />
               <span className="text-sm text-foreground">
                 {isChatEnabled ? "Désactiver chat" : "Activer chat"}
               </span>
@@ -350,7 +346,7 @@ const CreatorLiveOverlay = ({
                 "flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-sm transition-colors",
                 isSlowChatEnabled 
                   ? "bg-gold/20 border border-gold" 
-                  : "bg-background/60 hover:bg-background/80"
+                  : "bg-background/60"
               )}
             >
               {isSlowChatEnabled ? (
