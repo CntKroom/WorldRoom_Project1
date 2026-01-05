@@ -88,6 +88,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [hasNewMessages, setHasNewMessages] = useState(false);
   const [mobileCommentsVisible, setMobileCommentsVisible] = useState(true);
+  const [longPressMessageId, setLongPressMessageId] = useState<string | null>(null);
+  const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
   const { user } = useAuth();
   const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -704,6 +706,24 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     }
   };
 
+  // Long press handlers for mobile moderation
+  const handleLongPressStart = useCallback((messageId: string) => {
+    longPressTimerRef.current = setTimeout(() => {
+      setLongPressMessageId(messageId);
+    }, 500); // 500ms long press
+  }, []);
+
+  const handleLongPressEnd = useCallback(() => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  }, []);
+
+  const handleCloseMobileActions = useCallback(() => {
+    setLongPressMessageId(null);
+  }, []);
+
   // Message component for reuse
   const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => {
     // System message styling
@@ -1022,38 +1042,70 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             return (
               <div
                 key={msg.id}
-                className="animate-fade-in-up group"
+                className="animate-fade-in-up"
                 style={{ animationDelay: `${index * 80}ms` }}
               >
-                <div className={cn(
-                  "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] relative",
-                  hideInputBar && showInputToggle && "mx-auto"
-                )}>
-                  {/* Mobile moderator actions - long press behavior via tap */}
-                  {canModerate && !isOwnMessage && !isCreatorMessage && (
-                    <div className="absolute -right-2 -top-2 opacity-0 group-active:opacity-100 transition-opacity flex gap-1">
+                <div 
+                  className={cn(
+                    "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] relative",
+                    hideInputBar && showInputToggle && "mx-auto",
+                    longPressMessageId === msg.id && "ring-2 ring-crimson"
+                  )}
+                  onTouchStart={() => {
+                    if (canModerate && !isOwnMessage && !isCreatorMessage) {
+                      handleLongPressStart(msg.id);
+                    }
+                  }}
+                  onTouchEnd={handleLongPressEnd}
+                  onTouchCancel={handleLongPressEnd}
+                  onContextMenu={(e) => {
+                    if (canModerate && !isOwnMessage && !isCreatorMessage) {
+                      e.preventDefault();
+                      setLongPressMessageId(msg.id);
+                    }
+                  }}
+                >
+                  {/* Mobile moderator action menu - shown on long press */}
+                  {longPressMessageId === msg.id && canModerate && !isOwnMessage && !isCreatorMessage && (
+                    <div 
+                      className="absolute -top-12 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-background/95 backdrop-blur-md rounded-full px-3 py-2 shadow-lg border border-border/50 z-50"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDeleteMessage(msg.id);
+                          handleCloseMobileActions();
                         }}
-                        className="p-1.5 rounded-full bg-destructive/80 text-white shadow-lg"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-destructive/20 hover:bg-destructive/40 text-destructive transition-colors text-xs font-medium"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Supprimer
                       </button>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           handleToggleMute(msg.userId, msg.username);
+                          handleCloseMobileActions();
                         }}
                         className={cn(
-                          "p-1.5 rounded-full shadow-lg",
+                          "flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors text-xs font-medium",
                           isMutedUser 
-                            ? "bg-gold/80 text-background" 
-                            : "bg-muted/80 text-foreground"
+                            ? "bg-gold/20 hover:bg-gold/40 text-gold" 
+                            : "bg-muted/20 hover:bg-muted/40 text-muted-foreground"
                         )}
                       >
-                        {isMutedUser ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+                        {isMutedUser ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                        {isMutedUser ? "Démuter" : "Mute"}
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCloseMobileActions();
+                        }}
+                        className="p-1.5 rounded-full bg-muted/20 hover:bg-muted/40 text-muted-foreground transition-colors"
+                      >
+                        <ChevronDown className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   )}
@@ -1078,6 +1130,15 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           })}
           <div ref={messagesEndRef} />
         </div>
+
+        {/* Backdrop to close mobile actions */}
+        {longPressMessageId && (
+          <div 
+            className="fixed inset-0 z-40"
+            onClick={handleCloseMobileActions}
+            onTouchStart={handleCloseMobileActions}
+          />
+        )}
       </div>
     </>
   );
