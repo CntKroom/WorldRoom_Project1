@@ -367,44 +367,6 @@ const CreatorLiveOverlay = ({
         {/* Right side vertical control bar */}
         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
           <div className="flex flex-col items-center gap-3">
-            {/* Mic toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleMute();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                isMuted && "border-destructive bg-destructive/20"
-              )}
-            >
-              {isMuted ? (
-                <MicOff className="w-5 h-5 text-destructive" />
-              ) : (
-                <Mic className="w-5 h-5" />
-              )}
-            </Button>
-
-            {/* Mirror toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleMirror();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                isMirrored && "border-primary bg-primary/20"
-              )}
-            >
-              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
-            </Button>
-
             {/* Camera switch with dropdown overlay */}
             <div className="relative">
               <Button
@@ -455,6 +417,44 @@ const CreatorLiveOverlay = ({
                 </DropdownMenu>
               )}
             </div>
+
+            {/* Mic toggle */}
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMute();
+                resetHideTimer();
+              }}
+              className={cn(
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                isMuted && "bg-destructive border-destructive"
+              )}
+            >
+              {isMuted ? (
+                <MicOff className="w-5 h-5 text-destructive-foreground" />
+              ) : (
+                <Mic className="w-5 h-5" />
+              )}
+            </Button>
+
+            {/* Mirror toggle */}
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMirror();
+                resetHideTimer();
+              }}
+              className={cn(
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                isMirrored && "border-primary bg-primary/20"
+              )}
+            >
+              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
+            </Button>
 
             {/* End live button */}
             <Button
