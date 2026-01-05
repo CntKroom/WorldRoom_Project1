@@ -134,20 +134,6 @@ const CreatorDescription = ({
               </p>
             )}
 
-            {/* Tags */}
-            {tags && tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-2">
-                {tags.map((tag, index) => (
-                  <span
-                    key={index}
-                    className="px-3 py-1.5 text-sm bg-crimson/10 text-crimson border border-crimson/20 rounded-full"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-
             {/* Message si vide */}
             {!description && !bio && (
               <p className="text-muted-foreground text-sm italic">
