@@ -61,6 +61,12 @@ const PublicProfile = () => {
           return;
         }
         
+        // If the profile is a creator, redirect to /creator/:id
+        if (data.is_creator) {
+          navigate(`/creator/${id}`, { replace: true });
+          return;
+        }
+        
         setProfileData({
           ...data,
           bio: data.bio || null

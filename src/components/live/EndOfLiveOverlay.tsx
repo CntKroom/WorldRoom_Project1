@@ -52,7 +52,7 @@ const EndOfLiveOverlay = ({
       <div className="relative z-10 text-center px-8 pointer-events-auto">
         {/* Clickable avatar */}
         <Link 
-          to={`/profile/${creatorId}`}
+          to={`/creator/${creatorId}`}
           className="block mx-auto mb-6 group"
         >
           <Avatar className={cn(
