@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { Send, Eye, ChevronDown, Trophy, Crown, MessageSquare, Timer, Shield, Trash2, VolumeX, Volume2 } from "lucide-react";
+import { Send, Eye, ChevronDown, Trophy, Crown, Timer, Shield, Trash2, VolumeX, Volume2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -22,7 +22,6 @@ interface ChatMessage {
   timestamp: number;
   totalXp?: number;
   isSystem?: boolean;
-  isModerator?: boolean;
 }
 
 interface ChatOverlayProps {
@@ -110,7 +109,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   );
 
   // Moderator & mute hooks
-  const { muteUser, unmuteUser, isUserMuted, mutedUsers } = useLiveMutes(liveId !== "default" ? liveId : undefined);
+  const { muteUser, unmuteUser, isUserMuted } = useLiveMutes(liveId !== "default" ? liveId : undefined);
   const [currentUserIsModerator, setCurrentUserIsModerator] = useState(false);
   const [moderatorIds, setModeratorIds] = useState<Set<string>>(new Set());
 

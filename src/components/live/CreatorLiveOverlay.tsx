@@ -13,7 +13,6 @@ import {
   Loader2,
   List,
   Settings2,
-  MessageSquare as MessageSquareIcon,
   Timer,
   TimerOff,
   FlipHorizontal2,

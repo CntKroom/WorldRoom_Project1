@@ -6,8 +6,6 @@ import {
   Calendar,
   Settings,
   Eye,
-  Mic,
-  Camera,
   Users,
   Coins,
   Heart,

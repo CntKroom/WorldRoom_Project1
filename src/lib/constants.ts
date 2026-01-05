@@ -7,20 +7,7 @@
 export const DONATION_PRESET_AMOUNTS = [5, 10, 20, 50, 100, 500] as const;
 export const MAX_DONATION_AMOUNT = 99999;
 
-// ============ Creator Tags ============
-export const AVAILABLE_CREATOR_TAGS = [
-  "Charme",
-  "Conversation",
-  "Détente",
-  "ASMR",
-  "Musique",
-  "Gaming",
-  "Lifestyle",
-  "Fitness",
-  "Cuisine",
-  "Art",
-] as const;
-
+// ============ Creator Tags (Ambiance) ============
 // Activités
 export const ACTIVITY_TAGS = [
   "Discussion",
