@@ -1007,17 +1007,16 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
       {/* Messages container - different positioning for creator vs viewer */}
       <div className={cn(
-        "fixed z-10 lg:hidden transition-all duration-300",
-        // Creator view: centered at bottom, higher to allow scrolling
+        "fixed z-10 lg:hidden pointer-events-none transition-all duration-300",
+        // Creator view: centered at bottom
         hideInputBar && showInputToggle ? (
           cn(
-            "left-4 right-4 flex flex-col items-center pointer-events-auto",
+            "left-4 right-4 flex flex-col items-center",
             isInputVisible ? "bottom-36" : "bottom-6"
           )
         ) : (
           // Viewer view: original positioning
           cn(
-            "pointer-events-none",
             isInverted ? "left-24 right-4" : "left-4 right-20",
             (isInputVisible || !hideInputBar) ? "bottom-36" : "bottom-24"
           )
@@ -1026,10 +1025,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         <div 
           ref={messagesContainerRef}
           className={cn(
-            "space-y-2 overflow-y-auto pointer-events-auto scrollbar-styled",
-            hideInputBar && showInputToggle 
-              ? "max-h-[50vh] w-full max-w-md overscroll-contain touch-pan-y" 
-              : "max-h-72 hide-scrollbar"
+            "space-y-2 overflow-y-auto pointer-events-auto hide-scrollbar",
+            hideInputBar && showInputToggle ? "max-h-64 w-full max-w-md" : "max-h-72"
           )}
           onScroll={handleMobileScroll}
           onTouchStart={handleMobileScroll}
@@ -1041,7 +1038,6 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
             const isMutedUser = isUserMuted(msg.userId);
             const isOwnMessage = user?.id === msg.userId;
             const isCreatorMessage = creatorId === msg.userId;
-            const showModerationMenu = longPressMessageId === msg.id && canModerate && !isOwnMessage && !isCreatorMessage;
             
             return (
               <div
@@ -1052,35 +1048,16 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                 <div 
                   className={cn(
                     "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] relative",
-                    hideInputBar && showInputToggle && "mx-auto cursor-pointer",
+                    hideInputBar && showInputToggle && "mx-auto",
                     longPressMessageId === msg.id && "ring-2 ring-crimson"
                   )}
-                  onClick={() => {
-                    // Creator single tap to toggle moderation menu
-                    if (hideInputBar && showInputToggle && canModerate && !isOwnMessage && !isCreatorMessage) {
-                      if (longPressMessageId === msg.id) {
-                        handleCloseMobileActions();
-                      } else {
-                        setLongPressMessageId(msg.id);
-                      }
-                    }
-                  }}
                   onTouchStart={() => {
-                    // Long press for viewers/moderators (non-creator)
-                    if (!hideInputBar && canModerate && !isOwnMessage && !isCreatorMessage) {
+                    if (canModerate && !isOwnMessage && !isCreatorMessage) {
                       handleLongPressStart(msg.id);
                     }
                   }}
-                  onTouchEnd={() => {
-                    if (!hideInputBar) {
-                      handleLongPressEnd();
-                    }
-                  }}
-                  onTouchCancel={() => {
-                    if (!hideInputBar) {
-                      handleLongPressEnd();
-                    }
-                  }}
+                  onTouchEnd={handleLongPressEnd}
+                  onTouchCancel={handleLongPressEnd}
                   onContextMenu={(e) => {
                     if (canModerate && !isOwnMessage && !isCreatorMessage) {
                       e.preventDefault();
@@ -1088,8 +1065,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                     }
                   }}
                 >
-                  {/* Mobile moderator action menu - shown on long press or click for creator */}
-                  {showModerationMenu && (
+                  {/* Mobile moderator action menu - shown on long press */}
+                  {longPressMessageId === msg.id && canModerate && !isOwnMessage && !isCreatorMessage && (
                     <div 
                       className="absolute -top-12 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-background/95 backdrop-blur-md rounded-full px-3 py-2 shadow-lg border border-border/50 z-50"
                       onClick={(e) => e.stopPropagation()}
@@ -1134,10 +1111,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
                   )}
 
                   <button 
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/profile/${msg.userId}`);
-                    }}
+                    onClick={() => navigate(`/profile/${msg.userId}`)}
                     className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color, rank.textGlow)}
                   >
                     {msg.username}
@@ -1157,8 +1131,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Backdrop to close mobile actions - only for non-creator (creator uses tap to toggle) */}
-        {longPressMessageId && !(hideInputBar && showInputToggle) && (
+        {/* Backdrop to close mobile actions */}
+        {longPressMessageId && (
           <div 
             className="fixed inset-0 z-40"
             onClick={handleCloseMobileActions}
