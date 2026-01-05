@@ -33,6 +33,7 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import type { LiveSummaryData, TopDonor } from "@/hooks/useLiveSummary";
 import { useCreatorLevel } from "@/hooks/useCreatorLevel";
+import TechnicalFeedbackSection from "./TechnicalFeedbackSection";
 
 interface LiveSummaryProps {
   summary: LiveSummaryData;
@@ -564,6 +565,9 @@ const LiveSummary = ({ summary, onClose, creatorTotalCoins }: LiveSummaryProps) 
             )}
           </CardContent>
         </Card>
+
+        {/* Technical Feedback Section */}
+        <TechnicalFeedbackSection liveId={summary.liveId} />
 
         {/* Close Button */}
         <div className="pb-safe">

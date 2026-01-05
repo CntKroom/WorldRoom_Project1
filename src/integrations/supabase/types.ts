@@ -301,6 +301,44 @@ export type Database = {
           },
         ]
       }
+      live_technical_feedback: {
+        Row: {
+          created_at: string
+          creator_id: string
+          description: string | null
+          id: string
+          live_id: string
+          problem_type: string
+          timing: string | null
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          description?: string | null
+          id?: string
+          live_id: string
+          problem_type: string
+          timing?: string | null
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          description?: string | null
+          id?: string
+          live_id?: string
+          problem_type?: string
+          timing?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_technical_feedback_live_id_fkey"
+            columns: ["live_id"]
+            isOneToOne: true
+            referencedRelation: "lives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       live_viewers: {
         Row: {
           created_at: string

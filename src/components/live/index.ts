@@ -9,3 +9,4 @@ export { default as CreatorLiveOverlay } from "./CreatorLiveOverlay";
 export { default as DonationPopup } from "./DonationPopup";
 export { default as DonationsHistory } from "./DonationsHistory";
 export { default as EndOfLiveOverlay } from "./EndOfLiveOverlay";
+export { default as TechnicalFeedbackSection } from "./TechnicalFeedbackSection";
