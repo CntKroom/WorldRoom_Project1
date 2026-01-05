@@ -1088,9 +1088,10 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           <div 
             ref={messagesContainerRef}
             className={cn(
-              "space-y-2 overflow-y-auto pointer-events-auto hide-scrollbar",
+              "space-y-2 overflow-y-auto pointer-events-auto hide-scrollbar touch-pan-y overscroll-contain",
               hideInputBar && showInputToggle ? "max-h-64 w-full max-w-md" : "max-h-72"
             )}
+            style={{ WebkitOverflowScrolling: "touch" }}
             onScroll={(e) => {
               handleMobileScroll();
               // Mark as scrolling when container scrolls
@@ -1120,7 +1121,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
               >
                 <div 
                   className={cn(
-                    "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] relative pointer-events-auto",
+                    "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] relative pointer-events-auto touch-pan-y",
                     hideInputBar && showInputToggle && "mx-auto",
                     longPressMessageId === msg.id && "ring-2 ring-crimson",
                     canModerate && !isOwnMessage && !isCreatorMessage && "cursor-pointer"
@@ -1202,12 +1203,17 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
 
                   <button 
                     onClick={() => navigate(`/profile/${msg.userId}`)}
-                    className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color, rank.textGlow)}
+                    className={cn(
+                      "text-[11px] font-medium cursor-pointer flex items-center gap-1 touch-pan-y",
+                      rank.color,
+                      rank.textGlow
+                    )}
                   >
                     {msg.username}
                     {isMod && <Shield className="w-2.5 h-2.5 text-gold" />}
                     {level >= 60 && getRankIcon(level, "w-2.5 h-2.5")}
                   </button>
+
                   <p className={cn(
                     "text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed",
                     isMutedUser && "opacity-50 line-through"
