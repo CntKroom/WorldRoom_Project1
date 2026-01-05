@@ -101,7 +101,7 @@ const PreLiveSetup = ({ onStartLive, onOpenRules, isLoading }: PreLiveSetupProps
           <div className="flex items-center justify-between p-3 rounded-lg bg-background/30">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm">Slow chat (5s)</span>
+              <span className="text-sm">Slow chat (30s)</span>
             </div>
             <Switch checked={slowChatEnabled} onCheckedChange={setSlowChatEnabled} />
           </div>
