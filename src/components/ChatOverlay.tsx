@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { Send, Eye, ChevronDown, Trophy, Crown, MessageSquare, Timer } from "lucide-react";
+import { Send, Eye, ChevronDown, Trophy, Crown, MessageSquare, Timer, Shield, Trash2, VolumeX, Volume2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
@@ -7,6 +7,7 @@ import AuthPromptDialog from "./AuthPromptDialog";
 import { cn } from "@/lib/utils";
 import { getRankFromLevel, getLevelFromXp } from "@/hooks/useUserProgression";
 import { toast } from "@/components/ui/sonner";
+import { useLiveMutes } from "@/hooks/useModerators";
 
 export interface ChatOverlayRef {
   handleSend: () => void;
@@ -21,6 +22,7 @@ interface ChatMessage {
   timestamp: number;
   totalXp?: number;
   isSystem?: boolean;
+  isModerator?: boolean;
 }
 
 interface ChatOverlayProps {
@@ -39,6 +41,10 @@ interface ChatOverlayProps {
   chatEnabled?: boolean;
   /** Optional: when provided, the parent controls slow chat enabled state (no local realtime subscription). */
   slowChatEnabled?: boolean;
+  /** Creator ID for checking moderator status */
+  creatorId?: string;
+  /** Whether the current user is the creator */
+  isCreator?: boolean;
 }
 
 const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
@@ -55,6 +61,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   showInputToggle = false,
   chatEnabled: controlledChatEnabled,
   slowChatEnabled: controlledSlowChatEnabled,
+  creatorId,
+  isCreator = false,
 }, ref) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [internalInputValue, setInternalInputValue] = useState("");
@@ -90,6 +98,94 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   const handleSendRef = useRef<() => void>(() => {});
   const cooldownIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const prevSettingsRef = useRef<{ chat?: boolean; slow?: boolean }>({});
+
+  // Moderator & mute hooks
+  const { muteUser, unmuteUser, isUserMuted, mutedUsers } = useLiveMutes(liveId !== "default" ? liveId : undefined);
+  const [currentUserIsModerator, setCurrentUserIsModerator] = useState(false);
+  const [moderatorIds, setModeratorIds] = useState<Set<string>>(new Set());
+
+  // Check if current user is a moderator for this live's creator
+  useEffect(() => {
+    if (!user || !creatorId || isCreator) {
+      setCurrentUserIsModerator(false);
+      return;
+    }
+
+    const checkModeratorStatus = async () => {
+      const { data } = await supabase
+        .from("creator_moderators")
+        .select("id")
+        .eq("creator_id", creatorId)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      setCurrentUserIsModerator(!!data);
+    };
+
+    checkModeratorStatus();
+
+    // Subscribe to changes
+    const channel = supabase
+      .channel(`mod-status-${creatorId}-${user.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "creator_moderators",
+          filter: `creator_id=eq.${creatorId}`,
+        },
+        () => {
+          checkModeratorStatus();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user, creatorId, isCreator]);
+
+  // Fetch all moderator IDs for this creator to show badges
+  useEffect(() => {
+    if (!creatorId) return;
+
+    const fetchModerators = async () => {
+      const { data } = await supabase
+        .from("creator_moderators")
+        .select("user_id")
+        .eq("creator_id", creatorId);
+
+      if (data) {
+        setModeratorIds(new Set(data.map((m) => m.user_id)));
+      }
+    };
+
+    fetchModerators();
+
+    const channel = supabase
+      .channel(`moderators-list-${creatorId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "creator_moderators",
+          filter: `creator_id=eq.${creatorId}`,
+        },
+        () => {
+          fetchModerators();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [creatorId]);
+
+  // Check if user can moderate (is creator or moderator)
+  const canModerate = isCreator || currentUserIsModerator;
 
   // Listen for custom event to toggle chat input (from CreatorLiveOverlay)
   useEffect(() => {
@@ -576,6 +672,38 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     return null; // No icon for Star and Sparkles ranks (level < 60)
   };
 
+  // Delete message handler
+  const handleDeleteMessage = async (messageId: string) => {
+    const { error } = await supabase
+      .from("live_messages")
+      .delete()
+      .eq("id", messageId);
+
+    if (error) {
+      console.error("Error deleting message:", error);
+      toast.error("Impossible de supprimer le message");
+      return;
+    }
+
+    setMessages((prev) => prev.filter((m) => m.id !== messageId));
+    toast("Message supprimé");
+  };
+
+  // Mute/unmute handler
+  const handleToggleMute = async (userId: string, username: string) => {
+    if (isUserMuted(userId)) {
+      const success = await unmuteUser(userId);
+      if (success) {
+        addSystemMessage(`${username} peut à nouveau envoyer des messages.`);
+      }
+    } else {
+      const success = await muteUser(userId);
+      if (success) {
+        addSystemMessage(`${username} a été rendu muet.`);
+      }
+    }
+  };
+
   // Message component for reuse
   const MessageItem = ({ msg, isDesktop = false }: { msg: ChatMessage; isDesktop?: boolean }) => {
     // System message styling
@@ -600,12 +728,41 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
     const level = getLevelFromXp(msg.totalXp || 0);
     const rank = getRankFromLevel(level);
     const icon = getRankIcon(level, isDesktop ? "w-3 h-3" : "w-2.5 h-2.5");
+    const isMod = moderatorIds.has(msg.userId);
+    const isMutedUser = isUserMuted(msg.userId);
+    const isOwnMessage = user?.id === msg.userId;
+    const isCreatorMessage = creatorId === msg.userId;
     
     return (
-      <div className="animate-fade-in">
+      <div className="animate-fade-in group">
         <div className={cn(
-          isDesktop ? "bg-background/50 rounded-lg px-3 py-2 border border-border/20" : ""
+          isDesktop ? "bg-background/50 rounded-lg px-3 py-2 border border-border/20 relative" : "relative"
         )}>
+          {/* Moderator actions (visible on hover) */}
+          {canModerate && !isOwnMessage && !isCreatorMessage && isDesktop && (
+            <div className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+              <button
+                onClick={() => handleDeleteMessage(msg.id)}
+                className="p-1 rounded bg-destructive/20 hover:bg-destructive/40 text-destructive transition-colors"
+                title="Supprimer le message"
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+              <button
+                onClick={() => handleToggleMute(msg.userId, msg.username)}
+                className={cn(
+                  "p-1 rounded transition-colors",
+                  isMutedUser 
+                    ? "bg-gold/20 hover:bg-gold/40 text-gold" 
+                    : "bg-muted/20 hover:bg-muted/40 text-muted-foreground"
+                )}
+                title={isMutedUser ? "Démuter" : "Mute"}
+              >
+                {isMutedUser ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+              </button>
+            </div>
+          )}
+
           <div className="flex items-baseline gap-2 flex-wrap">
             <button 
               onClick={() => navigate(`/profile/${msg.userId}`)}
@@ -617,6 +774,7 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
               )}
             >
               {msg.username}
+              {isMod && <Shield className={cn(isDesktop ? "w-3 h-3" : "w-2.5 h-2.5", "text-gold")} />}
               {icon}
             </button>
             {isDesktop && (
@@ -627,7 +785,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           </div>
           <p className={cn(
             "text-foreground/90 break-words whitespace-pre-wrap",
-            isDesktop ? "text-sm mt-0.5" : "text-xs"
+            isDesktop ? "text-sm mt-0.5" : "text-xs",
+            isMutedUser && "opacity-50 line-through"
           )}>
             {msg.message}
           </p>
@@ -855,25 +1014,62 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           {messages.map((msg, index) => {
             const level = getLevelFromXp(msg.totalXp || 0);
             const rank = getRankFromLevel(level);
+            const isMod = moderatorIds.has(msg.userId);
+            const isMutedUser = isUserMuted(msg.userId);
+            const isOwnMessage = user?.id === msg.userId;
+            const isCreatorMessage = creatorId === msg.userId;
             
             return (
               <div
                 key={msg.id}
-                className="animate-fade-in-up"
+                className="animate-fade-in-up group"
                 style={{ animationDelay: `${index * 80}ms` }}
               >
                 <div className={cn(
-                  "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%]",
+                  "bg-background/20 backdrop-blur-sm rounded-xl px-3 py-2 max-w-[95%] relative",
                   hideInputBar && showInputToggle && "mx-auto"
                 )}>
+                  {/* Mobile moderator actions - long press behavior via tap */}
+                  {canModerate && !isOwnMessage && !isCreatorMessage && (
+                    <div className="absolute -right-2 -top-2 opacity-0 group-active:opacity-100 transition-opacity flex gap-1">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteMessage(msg.id);
+                        }}
+                        className="p-1.5 rounded-full bg-destructive/80 text-white shadow-lg"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleMute(msg.userId, msg.username);
+                        }}
+                        className={cn(
+                          "p-1.5 rounded-full shadow-lg",
+                          isMutedUser 
+                            ? "bg-gold/80 text-background" 
+                            : "bg-muted/80 text-foreground"
+                        )}
+                      >
+                        {isMutedUser ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+                      </button>
+                    </div>
+                  )}
+
                   <button 
                     onClick={() => navigate(`/profile/${msg.userId}`)}
                     className={cn("text-[11px] font-medium cursor-pointer flex items-center gap-1", rank.color, rank.textGlow)}
                   >
                     {msg.username}
+                    {isMod && <Shield className="w-2.5 h-2.5 text-gold" />}
                     {level >= 60 && getRankIcon(level, "w-2.5 h-2.5")}
                   </button>
-                  <p className="text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed">
+                  <p className={cn(
+                    "text-xs text-foreground/90 break-words whitespace-pre-wrap leading-relaxed",
+                    isMutedUser && "opacity-50 line-through"
+                  )}>
                     {msg.message}
                   </p>
                 </div>

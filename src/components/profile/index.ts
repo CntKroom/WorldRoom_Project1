@@ -1,5 +1,7 @@
 export { default as BecomeCreatorCTA } from "./BecomeCreatorCTA";
 export { default as ContentPreference } from "./ContentPreference";
+export { default as ModeratorOption } from "./ModeratorOption";
+export { default as ModeratorsSection } from "./ModeratorsSection";
 export { default as PublicCreatorProfile } from "./PublicCreatorProfile";
 export { default as UserBadges } from "./UserBadges";
 export { default as UserFavorites } from "./UserFavorites";
