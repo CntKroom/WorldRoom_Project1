@@ -44,7 +44,7 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     };
   };
 
-  // Process queue - show one note at a time
+  // Process queue - show one note at a time (7.5s each)
   useEffect(() => {
     if (noteQueue.length > 0 && !currentNote) {
       const [next, ...rest] = noteQueue;
@@ -52,11 +52,11 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
       setNoteQueue(rest);
       setIsVisible(true);
 
-      // Hide after 5 seconds
+      // Hide after 7.5 seconds
       const timer = setTimeout(() => {
         setIsVisible(false);
         setTimeout(() => setCurrentNote(null), 300);
-      }, 5000);
+      }, 7500);
 
       return () => clearTimeout(timer);
     }
@@ -163,9 +163,6 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
             {currentNote.is_private && (
               <Lock className="w-3 h-3 text-plum-light" />
             )}
-            <span className="text-xs text-gold font-medium">
-              {currentNote.amount} KoiCoins
-            </span>
           </div>
           <p className="text-sm text-foreground/90 break-words">
             {currentNote.message}
