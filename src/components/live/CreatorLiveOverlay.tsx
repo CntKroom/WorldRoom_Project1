@@ -363,6 +363,23 @@ const CreatorLiveOverlay = ({
         {/* Right side vertical control bar */}
         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-auto">
           <div className="flex flex-col items-center gap-3">
+            {/* Mirror toggle */}
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMirror();
+                resetHideTimer();
+              }}
+              className={cn(
+                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
+                isMirrored && "border-primary bg-primary/20"
+              )}
+            >
+              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
+            </Button>
+
             {/* Camera switch with dropdown overlay */}
             <div className="relative">
               <Button
@@ -386,7 +403,7 @@ const CreatorLiveOverlay = ({
                       variant="ghost"
                       size="icon"
                       onClick={(e) => e.stopPropagation()}
-                      className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-background/80 backdrop-blur-sm border border-border/50 p-0 hover:bg-background"
+                      className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-background/80 backdrop-blur-sm border border-border/50 p-0"
                     >
                       <ChevronDown className="w-3 h-3" />
                     </Button>
@@ -413,23 +430,6 @@ const CreatorLiveOverlay = ({
                 </DropdownMenu>
               )}
             </div>
-
-            {/* Mirror toggle */}
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleMirror();
-                resetHideTimer();
-              }}
-              className={cn(
-                "w-12 h-12 rounded-full p-0 bg-background/60 backdrop-blur-sm border-border/50",
-                isMirrored && "border-primary bg-primary/20"
-              )}
-            >
-              <FlipHorizontal2 className={cn("w-5 h-5", isMirrored && "text-primary")} />
-            </Button>
 
             {/* Mic toggle */}
             <Button
