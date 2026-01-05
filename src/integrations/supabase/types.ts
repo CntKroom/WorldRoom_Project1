@@ -717,6 +717,8 @@ export type Database = {
           koi_coins: number
           koi_credits: number
           last_profile_edit_at: string | null
+          no_ads_expires_at: string | null
+          no_ads_lifetime: boolean | null
           total_coins_received: number
           total_xp: number
           username: string
@@ -738,6 +740,8 @@ export type Database = {
           koi_coins?: number
           koi_credits?: number
           last_profile_edit_at?: string | null
+          no_ads_expires_at?: string | null
+          no_ads_lifetime?: boolean | null
           total_coins_received?: number
           total_xp?: number
           username: string
@@ -759,6 +763,8 @@ export type Database = {
           koi_coins?: number
           koi_credits?: number
           last_profile_edit_at?: string | null
+          no_ads_expires_at?: string | null
+          no_ads_lifetime?: boolean | null
           total_coins_received?: number
           total_xp?: number
           username?: string

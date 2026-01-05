@@ -6,11 +6,11 @@ import { useNavigate } from "react-router-dom";
 import UserNotifications from "@/components/profile/UserNotifications";
 import PurchaseHistory from "@/components/profile/PurchaseHistory";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Switch } from "@/components/ui/switch";
+import { useNoAds } from "@/hooks/useNoAds";
 
 const Settings = () => {
   const navigate = useNavigate();
-  const [noAdsEnabled, setNoAdsEnabled] = useState(false);
+  const { isActive, isLifetime, remainingText, isLoading } = useNoAds();
   const [isPurchaseHistoryOpen, setIsPurchaseHistoryOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -21,6 +21,18 @@ const Settings = () => {
 
   const handleSecurityClick = () => {
     navigate("/security");
+  };
+
+  const handleNoAdsClick = () => {
+    navigate("/shop");
+  };
+
+  // Determine the display text for No Ads button
+  const getNoAdsDisplayText = () => {
+    if (isLoading) return "Chargement...";
+    if (isLifetime) return "∞";
+    if (isActive && remainingText) return remainingText;
+    return "Inactif";
   };
 
   return (
@@ -146,22 +158,29 @@ const Settings = () => {
               </CollapsibleContent>
             </Collapsible>
 
-            {/* No Ads */}
-            <div className="flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl">
+            {/* No Ads - Button with countdown */}
+            <button
+              onClick={handleNoAdsClick}
+              className="w-full flex items-center justify-between py-4 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors"
+            >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
                   <Ban className="w-5 h-5 text-destructive" />
                 </div>
                 <div className="text-left">
                   <p className="text-sm font-medium text-foreground">No Ads</p>
-                  <p className="text-xs text-muted-foreground">Désactiver les publicités</p>
+                  <p className="text-xs text-muted-foreground">
+                    {isActive ? "Sans publicités" : "Désactiver les publicités"}
+                  </p>
                 </div>
               </div>
-              <Switch
-                checked={noAdsEnabled}
-                onCheckedChange={setNoAdsEnabled}
-              />
-            </div>
+              <div className="flex items-center gap-2">
+                <span className={`text-sm font-medium ${isActive ? (isLifetime ? "text-gold" : "text-primary") : "text-muted-foreground"}`}>
+                  {getNoAdsDisplayText()}
+                </span>
+                <ChevronRight className="w-5 h-5 text-muted-foreground" />
+              </div>
+            </button>
           </div>
         </div>
       </main>
