@@ -79,7 +79,7 @@ const UserFavorites = () => {
 
   return (
     <section className="px-6 mb-6">
-      <div className="bg-card/30 backdrop-blur-sm border border-crimson/40 rounded-2xl p-3">
+      <div className="bg-card/30 backdrop-blur-sm border border-rose/40 rounded-2xl p-3">
         {isLoading ? (
           <div className="flex items-center justify-center py-4">
             <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
