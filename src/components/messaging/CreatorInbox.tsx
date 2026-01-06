@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MessageCircle, Sparkles, Loader2, MessagesSquare } from "lucide-react";
+import { MessageCircle, Sparkles, Loader2, Inbox, MessagesSquare } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "@/hooks/use-toast";
@@ -143,7 +143,20 @@ export const CreatorInbox = () => {
   const isEmpty = !isLoading && conversations.length === 0;
 
   return (
-    <div className="flex flex-col px-4 pb-4">
+    <div className="flex flex-col border-t border-border/50">
+      {/* Header */}
+      <div className="flex items-center justify-between py-4">
+        <div className="flex items-center gap-2">
+          <Inbox className="h-5 w-5" />
+          <span className="font-medium">Boîte de réception</span>
+        </div>
+        {totalUnread > 0 && (
+          <Badge variant="destructive" className="text-xs">
+            {totalUnread} non lu{totalUnread > 1 ? "s" : ""}
+          </Badge>
+        )}
+      </div>
+
       {isLoading ? (
         <div className="flex items-center justify-center py-6">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -219,6 +232,9 @@ export const CreatorInbox = () => {
           </TabsContent>
         </Tabs>
       )}
+
+      {/* Bottom separator */}
+      <div className="border-b border-border/50 mt-4" />
     </div>
   );
 };
