@@ -19,9 +19,6 @@ const UserProgression = ({ totalXp }: UserProgressionProps) => {
 
   return (
     <section className="px-6 mb-6">
-      <h3 className="text-sm font-medium text-muted-foreground mb-3 uppercase tracking-wider">
-        Progression
-      </h3>
       <div className="bg-gradient-to-br from-card/80 via-card/60 to-velvet/30 backdrop-blur-sm border border-border/20 rounded-2xl p-5">
         {/* Rank Badge & Level */}
         <div className="flex items-center justify-between mb-4">

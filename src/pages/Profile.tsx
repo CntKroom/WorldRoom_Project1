@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
 import { ArrowLeft, Edit3, Loader2, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router-dom";
 import {
   BecomeCreatorCTA,
@@ -152,28 +151,20 @@ const Profile = () => {
             />
           </section>
 
-          <Separator className="mx-6 my-4 bg-border/30" />
-
           {/* ====== SECTION 2: Badges ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "100ms" }}>
             <UserBadges />
           </section>
-
-          <Separator className="mx-6 my-4 bg-border/30" />
 
           {/* ====== SECTION 3: Progression ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "150ms" }}>
             <UserProgression totalXp={totalXp} />
           </section>
 
-          <Separator className="mx-6 my-4 bg-border/30" />
-
           {/* ====== SECTION 3: Koi Coins ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "150ms" }}>
             <UserKoiCoins />
           </section>
-
-          <Separator className="mx-6 my-4 bg-border/30" />
 
           {/* ====== SECTION 3: Favoris ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "150ms" }}>
@@ -186,14 +177,10 @@ const Profile = () => {
             <UserConversations />
           </section>
 
-          <Separator className="mx-6 my-4 bg-border/30" />
-
           {/* ====== SECTION 5: Gestion du compte ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "250ms" }}>
             <UserSettings />
           </section>
-
-          <Separator className="mx-6 my-4 bg-border/30" />
 
           {/* ====== SECTION 7: Devenir Créateur CTA ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "350ms" }}>
