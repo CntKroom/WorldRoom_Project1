@@ -1,4 +1,4 @@
-import { ArrowLeft, Mail, Receipt, Ban, CreditCard, ChevronRight } from "lucide-react";
+import { ArrowLeft, Mail, Receipt, Ban, CreditCard, ChevronRight, Crown } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useNoAds } from "@/hooks/useNoAds";
 import { toast } from "@/hooks/use-toast";
 import PurchaseHistory from "@/components/profile/PurchaseHistory";
+import UserSubscriptions from "@/components/profile/UserSubscriptions";
 import { ChangeEmailDialog } from "@/components/security";
 
 const SettingItem = ({ 
@@ -90,6 +91,7 @@ const AccountSettings = () => {
   
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPurchaseHistoryOpen, setIsPurchaseHistoryOpen] = useState(false);
+  const [isSubscriptionsOpen, setIsSubscriptionsOpen] = useState(false);
 
   const getNoAdsDisplayText = () => {
     if (isLoading) return "...";
@@ -153,6 +155,18 @@ const AccountSettings = () => {
           }
           onClick={() => navigate("/shop")}
         />
+
+        <CollapsibleSettingItem
+          icon={Crown}
+          iconColor="text-amber-400"
+          iconBg="bg-amber-500/10"
+          label="Mes abonnements"
+          sublabel="Gérer vos abonnements créateurs"
+          isOpen={isSubscriptionsOpen}
+          onOpenChange={setIsSubscriptionsOpen}
+        >
+          <UserSubscriptions embedded />
+        </CollapsibleSettingItem>
 
         <SettingItem 
           icon={CreditCard}
