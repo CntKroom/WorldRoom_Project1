@@ -182,12 +182,12 @@ const Profile = () => {
             <UserSettings />
           </section>
 
-          {/* ====== SECTION 7: Devenir Créateur CTA ====== */}
-          <section className="animate-fade-in-up" style={{ animationDelay: "350ms" }}>
-            <BecomeCreatorCTA 
-              onBecomeCreator={handleBecomeCreator} 
-            />
-          </section>
+        {/* ====== SECTION 7: Devenir Créateur CTA ====== */}
+        <section className="mt-4 animate-fade-in-up" style={{ animationDelay: "350ms" }}>
+          <BecomeCreatorCTA 
+            onBecomeCreator={handleBecomeCreator} 
+          />
+        </section>
 
           {/* Footer spacing */}
           <div className="h-8" />
