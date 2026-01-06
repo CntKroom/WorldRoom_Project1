@@ -85,19 +85,19 @@ const UserFavorites = () => {
             <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
           </div>
         ) : favorites.length === 0 ? (
-          <div className="flex items-center gap-3 overflow-x-auto hide-scrollbar py-1">
-            <div className="flex flex-col items-center">
-              <div className="w-12 h-12 rounded-full border-2 border-dashed border-rose/30 flex items-center justify-center">
-                <Heart className="w-5 h-5 text-rose/50" />
-              </div>
-              <span className="text-[10px] text-muted-foreground mt-1">Aucun favori</span>
-            </div>
-            <button
+          <div className="flex items-center justify-center gap-3 py-1 h-[68px]">
+            <Heart className="w-5 h-5 text-rose" />
+            <p className="text-xs text-muted-foreground">
+              Aucun créateur favori
+            </p>
+            <Button
+              size="sm"
+              variant="outline"
               onClick={() => navigate("/")}
-              className="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-border/50 flex items-center justify-center hover:border-primary/50 hover:bg-primary/5 transition-colors"
+              className="border-primary/30 text-primary hover:bg-primary/10 h-7 text-xs"
             >
-              <Plus className="w-5 h-5 text-muted-foreground" />
-            </button>
+              Découvrir
+            </Button>
           </div>
         ) : (
           <div className="flex items-center gap-3 overflow-x-auto hide-scrollbar py-1">
