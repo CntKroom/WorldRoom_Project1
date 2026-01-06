@@ -144,6 +144,14 @@ export const CreatorInbox = () => {
 
   return (
     <div className="flex flex-col">
+      {/* Separator and header */}
+      <div className="border-t border-border/50 pt-4 mb-4">
+        <div className="flex items-center gap-2">
+          <Inbox className="h-5 w-5" />
+          <span className="font-serif text-lg font-semibold">Boîte de réception</span>
+        </div>
+      </div>
+
       {isLoading ? (
         <div className="flex items-center justify-center py-6">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
