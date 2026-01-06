@@ -33,7 +33,7 @@ interface Subscription {
   };
 }
 
-const UserSubscriptions = () => {
+const UserSubscriptions = ({ embedded = false }: { embedded?: boolean }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
@@ -162,6 +162,91 @@ const UserSubscriptions = () => {
       </Badge>
     );
   };
+
+  if (embedded) {
+    return (
+      <>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-4">
+            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : subscriptions.length === 0 ? (
+          <div className="py-4 text-center">
+            <div className="w-10 h-10 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-2">
+              <Crown className="w-5 h-5 text-muted-foreground" />
+            </div>
+            <p className="text-sm text-muted-foreground">Aucun abonnement actif</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-border/30">
+            {subscriptions.map((subscription) => (
+              <div key={subscription.id} className="py-3 first:pt-0 last:pb-0">
+                <div className="flex items-center justify-between">
+                  <button
+                    onClick={() => handleCreatorClick(subscription.creator_id)}
+                    className="flex items-center gap-3 flex-1 text-left hover:opacity-80 transition-opacity"
+                  >
+                    <Avatar className="w-8 h-8 border border-primary/20">
+                      <AvatarImage src={subscription.creator?.avatar_url || undefined} />
+                      <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                        {subscription.creator?.username?.charAt(0).toUpperCase() || "?"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium text-foreground">
+                          {subscription.creator?.username || "Créateur"}
+                        </p>
+                        {getStatusBadge(subscription)}
+                      </div>
+                    </div>
+                  </button>
+                  <div className="flex items-center gap-2">
+                    {subscription.status !== "cancelled" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setCancellingId(subscription.id)}
+                        className="text-muted-foreground hover:text-destructive h-8 w-8 p-0"
+                      >
+                        <XCircle className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Cancel Confirmation Dialog */}
+        <AlertDialog open={!!cancellingId} onOpenChange={() => setCancellingId(null)}>
+          <AlertDialogContent className="bg-card border-border">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 text-amber-500" />
+                Résilier l'abonnement ?
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                Votre abonnement restera actif jusqu'à la fin de la période en cours.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isCancelling}>Annuler</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleCancelSubscription}
+                disabled={isCancelling}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {isCancelling ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                Résilier
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </>
+    );
+  }
 
   return (
     <section className="px-6 mb-6">
