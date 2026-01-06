@@ -140,12 +140,15 @@ const UserFavorites = () => {
                 </button>
               </div>
             ))}
-            <button
-              onClick={() => navigate("/search")}
-              className="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-border/50 flex items-center justify-center hover:border-primary/50 hover:bg-primary/5 transition-colors"
-            >
-              <Plus className="w-5 h-5 text-muted-foreground" />
-            </button>
+            <div className="flex-shrink-0 flex flex-col items-center">
+              <button
+                onClick={() => navigate("/search")}
+                className="w-12 h-12 rounded-full border-2 border-dashed border-border/50 flex items-center justify-center hover:border-primary/50 hover:bg-primary/5 transition-colors"
+              >
+                <Plus className="w-5 h-5 text-muted-foreground" />
+              </button>
+              <span className="text-[10px] text-transparent mt-1">.</span>
+            </div>
           </div>
         )}
       </div>
