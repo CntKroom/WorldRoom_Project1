@@ -13,6 +13,7 @@ import {
   Heart,
   Radio,
   ChevronRight,
+  ChevronDown,
   AlertCircle,
   ArrowLeft,
   LogOut,
@@ -37,6 +38,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
@@ -584,43 +590,52 @@ const CreatorDashboard = () => {
                     Modération
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-2 p-0">
                   {/* Moderators subsection */}
-                  <div className="py-2">
-                    <div className="flex items-center gap-3 px-4 mb-3">
-                      <Shield className="w-5 h-5 text-gold" />
-                      <span className="text-sm font-medium">Modérateurs</span>
-                    </div>
-                    <div className="px-2">
+                  <Collapsible>
+                    <CollapsibleTrigger className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors group">
+                      <div className="flex items-center gap-3">
+                        <Shield className="w-5 h-5 text-gold" />
+                        <span className="text-sm font-medium">Modérateurs</span>
+                      </div>
+                      <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="px-4 pb-4">
                       <ModeratorsSection compact />
-                    </div>
-                  </div>
+                    </CollapsibleContent>
+                  </Collapsible>
 
-                  <Separator className="my-2" />
+                  <Separator className="mx-4" />
 
                   {/* Blocked users subsection */}
-                  <div className="py-2">
-                    <div className="flex items-center gap-3 px-4 mb-3">
-                      <Ban className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-sm font-medium">Utilisateurs bloqués</span>
-                    </div>
-                    <div className="px-2">
+                  <Collapsible>
+                    <CollapsibleTrigger className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors group">
+                      <div className="flex items-center gap-3">
+                        <Ban className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-sm font-medium">Utilisateurs bloqués</span>
+                      </div>
+                      <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="px-4 pb-4">
                       <BlockedUsersSection compact />
-                    </div>
-                  </div>
+                    </CollapsibleContent>
+                  </Collapsible>
 
-                  <Separator className="my-2" />
+                  <Separator className="mx-4" />
 
                   {/* Forbidden words subsection */}
-                  <div className="py-2">
-                    <div className="flex items-center gap-3 px-4 mb-3">
-                      <MessageSquareOff className="w-5 h-5 text-crimson" />
-                      <span className="text-sm font-medium">Mots interdits</span>
-                    </div>
-                    <div className="px-4">
+                  <Collapsible>
+                    <CollapsibleTrigger className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors group">
+                      <div className="flex items-center gap-3">
+                        <MessageSquareOff className="w-5 h-5 text-crimson" />
+                        <span className="text-sm font-medium">Mots interdits</span>
+                      </div>
+                      <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="px-4 pb-4">
                       <ForbiddenWordsSection compact />
-                    </div>
-                  </div>
+                    </CollapsibleContent>
+                  </Collapsible>
                 </CardContent>
               </Card>
 
