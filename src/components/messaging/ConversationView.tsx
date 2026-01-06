@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Send, Coins, Loader2, Crown } from "lucide-react";
+import { ArrowLeft, Send, Coins, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -113,9 +113,6 @@ export const ConversationView = ({
                   </p>
                 </div>
                 <div className="flex items-center gap-2 mt-1 px-1">
-                  {msg.is_creator_reply && (
-                    <Crown className="h-3 w-3 text-gold" />
-                  )}
                   {!msg.is_creator_reply && msg.amount_paid > 0 && (
                     <Badge
                       variant="secondary"
