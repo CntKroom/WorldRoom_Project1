@@ -11,6 +11,7 @@ import UserBadges from "@/components/profile/UserBadges";
 import UserProgression from "@/components/profile/UserProgression";
 import UserFavorites from "@/components/profile/UserFavorites";
 import UserSubscriptions from "@/components/profile/UserSubscriptions";
+import { UserConversations } from "@/components/messaging";
 
 import RulesModal from "@/components/RulesModal";
 
@@ -88,8 +89,9 @@ const PersonalSpace = () => {
           </div>
         </header>
 
-        <main className="max-w-5xl mx-auto py-6 space-y-2">
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
           <UserKoiCoins />
+          <UserConversations />
           <UserBadges />
           <UserProgression totalXp={totalXp} />
           <UserFavorites />
