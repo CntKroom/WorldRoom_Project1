@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
-interface PrivateMessage {
+export interface PrivateMessage {
   id: string;
   sender_id: string;
   creator_id: string;
@@ -10,11 +10,19 @@ interface PrivateMessage {
   amount_paid: number;
   is_first_message: boolean;
   is_read: boolean;
+  is_creator_reply: boolean;
   created_at: string;
-  sender?: {
-    username: string;
-    avatar_url: string | null;
-  };
+}
+
+export interface Conversation {
+  partnerId: string;
+  partnerUsername: string;
+  partnerAvatarUrl: string | null;
+  lastMessage: string;
+  lastMessageAt: string;
+  unreadCount: number;
+  hasCreatorReplied: boolean;
+  messages: PrivateMessage[];
 }
 
 interface MessagingSettings {
@@ -26,12 +34,11 @@ interface MessagingSettings {
 
 export const usePrivateMessages = () => {
   const { user } = useAuth();
-  const [messages, setMessages] = useState<PrivateMessage[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Fetch messages for creator
-  const fetchMessages = useCallback(async () => {
+  // Fetch all conversations for creator
+  const fetchConversations = useCallback(async () => {
     if (!user) return;
 
     setIsLoading(true);
@@ -40,49 +47,202 @@ export const usePrivateMessages = () => {
         .from("private_messages")
         .select("*")
         .eq("creator_id", user.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: true });
 
       if (error) throw error;
 
-      // Enrich with sender info
-      const enrichedMessages = await Promise.all(
-        (data || []).map(async (msg) => {
-          const { data: senderData } = await supabase
-            .from("profiles")
-            .select("username, avatar_url")
-            .eq("id", msg.sender_id)
-            .single();
+      // Group messages by sender_id
+      const grouped = new Map<string, PrivateMessage[]>();
+      (data || []).forEach((msg) => {
+        const key = msg.sender_id;
+        if (!grouped.has(key)) {
+          grouped.set(key, []);
+        }
+        grouped.get(key)!.push(msg as PrivateMessage);
+      });
 
-          return {
-            ...msg,
-            sender: senderData || { username: "Utilisateur", avatar_url: null },
-          };
-        })
+      // Build conversation objects
+      const convs: Conversation[] = [];
+      for (const [senderId, messages] of grouped) {
+        // Fetch sender info
+        const { data: senderData } = await supabase
+          .from("profiles")
+          .select("username, avatar_url")
+          .eq("id", senderId)
+          .single();
+
+        const hasCreatorReplied = messages.some((m) => m.is_creator_reply);
+        const unreadCount = messages.filter(
+          (m) => !m.is_read && !m.is_creator_reply
+        ).length;
+        const lastMsg = messages[messages.length - 1];
+
+        convs.push({
+          partnerId: senderId,
+          partnerUsername: senderData?.username || "Utilisateur",
+          partnerAvatarUrl: senderData?.avatar_url || null,
+          lastMessage: lastMsg.message,
+          lastMessageAt: lastMsg.created_at,
+          unreadCount,
+          hasCreatorReplied,
+          messages,
+        });
+      }
+
+      // Sort by last message date (most recent first)
+      convs.sort(
+        (a, b) =>
+          new Date(b.lastMessageAt).getTime() -
+          new Date(a.lastMessageAt).getTime()
       );
 
-      setMessages(enrichedMessages);
-      setUnreadCount(enrichedMessages.filter((m) => !m.is_read).length);
+      setConversations(convs);
     } catch (error) {
-      console.error("Error fetching messages:", error);
+      console.error("Error fetching conversations:", error);
     } finally {
       setIsLoading(false);
     }
   }, [user]);
 
-  // Mark message as read
-  const markAsRead = useCallback(async (messageId: string) => {
-    const { error } = await supabase
-      .from("private_messages")
-      .update({ is_read: true })
-      .eq("id", messageId);
+  // Fetch conversations for user (as sender)
+  const fetchUserConversations = useCallback(async () => {
+    if (!user) return;
 
-    if (!error) {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, is_read: true } : m))
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("private_messages")
+        .select("*")
+        .eq("sender_id", user.id)
+        .order("created_at", { ascending: true });
+
+      if (error) throw error;
+
+      // Group messages by creator_id
+      const grouped = new Map<string, PrivateMessage[]>();
+      (data || []).forEach((msg) => {
+        const key = msg.creator_id;
+        if (!grouped.has(key)) {
+          grouped.set(key, []);
+        }
+        grouped.get(key)!.push(msg as PrivateMessage);
+      });
+
+      // Build conversation objects
+      const convs: Conversation[] = [];
+      for (const [creatorId, messages] of grouped) {
+        // Fetch creator info
+        const { data: creatorData } = await supabase
+          .from("profiles")
+          .select("username, avatar_url")
+          .eq("id", creatorId)
+          .single();
+
+        const unreadCount = messages.filter(
+          (m) => !m.is_read && m.is_creator_reply
+        ).length;
+        const lastMsg = messages[messages.length - 1];
+
+        convs.push({
+          partnerId: creatorId,
+          partnerUsername: creatorData?.username || "Créateur",
+          partnerAvatarUrl: creatorData?.avatar_url || null,
+          lastMessage: lastMsg.message,
+          lastMessageAt: lastMsg.created_at,
+          unreadCount,
+          hasCreatorReplied: messages.some((m) => m.is_creator_reply),
+          messages,
+        });
+      }
+
+      // Sort by last message date (most recent first)
+      convs.sort(
+        (a, b) =>
+          new Date(b.lastMessageAt).getTime() -
+          new Date(a.lastMessageAt).getTime()
       );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
+
+      setConversations(convs);
+    } catch (error) {
+      console.error("Error fetching user conversations:", error);
+    } finally {
+      setIsLoading(false);
     }
-  }, []);
+  }, [user]);
+
+  // Get new messages (first contact, creator hasn't replied yet)
+  const getNewMessages = useCallback(() => {
+    return conversations.filter((c) => !c.hasCreatorReplied);
+  }, [conversations]);
+
+  // Get ongoing conversations (creator has replied at least once)
+  const getOngoingConversations = useCallback(() => {
+    return conversations.filter((c) => c.hasCreatorReplied);
+  }, [conversations]);
+
+  // Mark all user messages in a conversation as read
+  const markConversationAsRead = useCallback(
+    async (partnerId: string) => {
+      if (!user) return;
+
+      const { error } = await supabase
+        .from("private_messages")
+        .update({ is_read: true })
+        .eq("creator_id", user.id)
+        .eq("sender_id", partnerId)
+        .eq("is_creator_reply", false)
+        .eq("is_read", false);
+
+      if (!error) {
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.partnerId === partnerId
+              ? {
+                  ...c,
+                  unreadCount: 0,
+                  messages: c.messages.map((m) =>
+                    !m.is_creator_reply ? { ...m, is_read: true } : m
+                  ),
+                }
+              : c
+          )
+        );
+      }
+    },
+    [user]
+  );
+
+  // Mark creator replies as read (for user view)
+  const markRepliesAsRead = useCallback(
+    async (creatorId: string) => {
+      if (!user) return;
+
+      const { error } = await supabase
+        .from("private_messages")
+        .update({ is_read: true })
+        .eq("sender_id", user.id)
+        .eq("creator_id", creatorId)
+        .eq("is_creator_reply", true)
+        .eq("is_read", false);
+
+      if (!error) {
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.partnerId === creatorId
+              ? {
+                  ...c,
+                  unreadCount: 0,
+                  messages: c.messages.map((m) =>
+                    m.is_creator_reply ? { ...m, is_read: true } : m
+                  ),
+                }
+              : c
+          )
+        );
+      }
+    },
+    [user]
+  );
 
   // Get price for sending message to a creator
   const getMessagePrice = useCallback(
@@ -122,7 +282,7 @@ export const usePrivateMessages = () => {
     []
   );
 
-  // Send a paid message
+  // Send a paid message (user to creator)
   const sendMessage = useCallback(
     async (
       creatorId: string,
@@ -170,37 +330,68 @@ export const usePrivateMessages = () => {
     [user]
   );
 
+  // Creator reply (free)
+  const sendCreatorReply = useCallback(
+    async (
+      senderId: string,
+      message: string
+    ): Promise<{ success: boolean; error?: string }> => {
+      if (!user) {
+        return { success: false, error: "Non connecté" };
+      }
+
+      try {
+        const { error } = await supabase.rpc("creator_reply_message", {
+          p_sender_id: senderId,
+          p_message: message,
+        });
+
+        if (error) {
+          return { success: false, error: error.message };
+        }
+
+        return { success: true };
+      } catch (err) {
+        console.error("Reply error:", err);
+        return { success: false, error: "Erreur inattendue" };
+      }
+    },
+    [user]
+  );
+
+  // Get total unread count
+  const getTotalUnreadCount = useCallback(() => {
+    return conversations.reduce((acc, c) => acc + c.unreadCount, 0);
+  }, [conversations]);
+
   // Subscribe to new messages in real-time
   useEffect(() => {
     if (!user) return;
 
     const channel = supabase
-      .channel("private-messages")
+      .channel("private-messages-realtime")
       .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
           table: "private_messages",
-          filter: `creator_id=eq.${user.id}`,
         },
-        async (payload) => {
+        (payload) => {
           const newMessage = payload.new as PrivateMessage;
 
-          // Enrich with sender info
-          const { data: senderData } = await supabase
-            .from("profiles")
-            .select("username, avatar_url")
-            .eq("id", newMessage.sender_id)
-            .single();
-
-          const enriched = {
-            ...newMessage,
-            sender: senderData || { username: "Utilisateur", avatar_url: null },
-          };
-
-          setMessages((prev) => [enriched, ...prev]);
-          setUnreadCount((prev) => prev + 1);
+          // Check if this message is relevant to current user
+          if (
+            newMessage.creator_id === user.id ||
+            newMessage.sender_id === user.id
+          ) {
+            // Refresh conversations
+            if (newMessage.creator_id === user.id) {
+              fetchConversations();
+            } else {
+              fetchUserConversations();
+            }
+          }
         }
       )
       .subscribe();
@@ -208,16 +399,21 @@ export const usePrivateMessages = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [user, fetchConversations, fetchUserConversations]);
 
   return {
-    messages,
-    unreadCount,
+    conversations,
     isLoading,
-    fetchMessages,
-    markAsRead,
+    fetchConversations,
+    fetchUserConversations,
+    getNewMessages,
+    getOngoingConversations,
+    markConversationAsRead,
+    markRepliesAsRead,
     getMessagePrice,
     getMessagingSettings,
     sendMessage,
+    sendCreatorReply,
+    getTotalUnreadCount,
   };
 };

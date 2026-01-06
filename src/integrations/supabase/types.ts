@@ -744,6 +744,7 @@ export type Database = {
           created_at: string
           creator_id: string
           id: string
+          is_creator_reply: boolean
           is_first_message: boolean
           is_read: boolean
           message: string
@@ -754,6 +755,7 @@ export type Database = {
           created_at?: string
           creator_id: string
           id?: string
+          is_creator_reply?: boolean
           is_first_message?: boolean
           is_read?: boolean
           message: string
@@ -764,6 +766,7 @@ export type Database = {
           created_at?: string
           creator_id?: string
           id?: string
+          is_creator_reply?: boolean
           is_first_message?: boolean
           is_read?: boolean
           message?: string
@@ -1119,6 +1122,12 @@ export type Database = {
       count_subscriber_photos: {
         Args: { p_creator_id: string }
         Returns: number
+      }
+      creator_reply_message: {
+        Args: { p_message: string; p_sender_id: string }
+        Returns: {
+          message_id: string
+        }[]
       }
       decrement_viewer_count: {
         Args: { p_live_id: string }
