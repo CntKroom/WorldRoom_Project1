@@ -85,20 +85,19 @@ const UserFavorites = () => {
             <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
           </div>
         ) : favorites.length === 0 ? (
-          <div className="flex items-center justify-center gap-3 py-2">
-            <Heart className="w-4 h-4 text-rose" />
-            <p className="text-xs text-muted-foreground">
-              Aucun créateur favori
-            </p>
-            <Button
-              size="sm"
-              variant="outline"
+          <div className="flex items-center gap-3 overflow-x-auto hide-scrollbar py-1">
+            <div className="flex flex-col items-center">
+              <div className="w-12 h-12 rounded-full border-2 border-dashed border-rose/30 flex items-center justify-center">
+                <Heart className="w-5 h-5 text-rose/50" />
+              </div>
+              <span className="text-[10px] text-muted-foreground mt-1">Aucun favori</span>
+            </div>
+            <button
               onClick={() => navigate("/")}
-              className="border-primary/30 text-primary hover:bg-primary/10 h-6 text-xs px-2"
+              className="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-border/50 flex items-center justify-center hover:border-primary/50 hover:bg-primary/5 transition-colors"
             >
-              <Plus className="w-3 h-3 mr-1" />
-              Découvrir
-            </Button>
+              <Plus className="w-5 h-5 text-muted-foreground" />
+            </button>
           </div>
         ) : (
           <div className="flex items-center gap-3 overflow-x-auto hide-scrollbar py-1">
@@ -131,12 +130,12 @@ const UserFavorites = () => {
                 <button
                   onClick={(e) => handleRemoveFavorite(e, fav.id, fav.creator?.username || "Créateur")}
                   disabled={removingId === fav.id}
-                  className="absolute -top-1 -right-1 w-5 h-5 bg-destructive rounded-full flex items-center justify-center shadow-sm"
+                  className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-muted-foreground/80 rounded-full flex items-center justify-center"
                 >
                   {removingId === fav.id ? (
-                    <Loader2 className="w-3 h-3 text-destructive-foreground animate-spin" />
+                    <Loader2 className="w-2.5 h-2.5 text-background animate-spin" />
                   ) : (
-                    <X className="w-3 h-3 text-destructive-foreground" />
+                    <X className="w-2.5 h-2.5 text-background" />
                   )}
                 </button>
               </div>
