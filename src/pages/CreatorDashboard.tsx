@@ -642,7 +642,8 @@ const CreatorDashboard = () => {
               {/* 6. Account Management */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
                 <CardHeader>
-                  <CardTitle className="font-serif text-lg">
+                  <CardTitle className="font-serif text-lg flex items-center gap-2">
+                    <Settings className="w-5 h-5" />
                     Gestion du compte
                   </CardTitle>
                 </CardHeader>
