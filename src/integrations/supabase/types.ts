@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      creator_forbidden_words: {
+        Row: {
+          created_at: string
+          creator_id: string
+          id: string
+          word: string
+        }
+        Insert: {
+          created_at?: string
+          creator_id: string
+          id?: string
+          word: string
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string
+          id?: string
+          word?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_forbidden_words_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_forbidden_words_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       creator_gallery_photos: {
         Row: {
           caption: string | null
@@ -1119,6 +1155,10 @@ export type Database = {
         }[]
       }
       cancel_subscription: { Args: { p_creator_id: string }; Returns: boolean }
+      check_forbidden_words: {
+        Args: { p_creator_id: string; p_message: string }
+        Returns: boolean
+      }
       count_subscriber_photos: {
         Args: { p_creator_id: string }
         Returns: number
@@ -1199,6 +1239,7 @@ export type Database = {
           subscription_id: string
         }[]
       }
+      unaccent: { Args: { "": string }; Returns: string }
     }
     Enums: {
       content_preference: "female" | "male" | "both"
