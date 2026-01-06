@@ -30,26 +30,11 @@ export const ConversationView = ({
   isSending = false,
 }: ConversationViewProps) => {
   const [newMessage, setNewMessage] = useState("");
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const firstUnreadRef = useRef<HTMLDivElement>(null);
-  const hasScrolledRef = useRef(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to first unread message on initial load, then to bottom for new messages
+  // Scroll to bottom when messages change
   useEffect(() => {
-    if (!hasScrolledRef.current) {
-      // First load: scroll to first unread message
-      if (firstUnreadRef.current) {
-        firstUnreadRef.current.scrollIntoView({ behavior: "auto", block: "center" });
-      } else if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-      hasScrolledRef.current = true;
-    } else {
-      // Subsequent updates: scroll to bottom
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
   }, [conversation.messages]);
 
   const handleSend = async () => {
@@ -99,22 +84,15 @@ export const ConversationView = ({
       </div>
 
       {/* Messages */}
-      <ScrollArea className="flex-1 p-4" ref={scrollRef}>
+      <ScrollArea className="flex-1 p-4">
         <div className="space-y-4">
-          {conversation.messages.map((msg, index) => {
+          {conversation.messages.map((msg) => {
             const isFromCreator = msg.is_creator_reply;
             const isMyMessage = isCreator ? isFromCreator : !isFromCreator;
-            
-            // Find first unread message (for user: creator's reply not read, for creator: user's message not read)
-            const isUnread = !msg.is_read && (isCreator ? !isFromCreator : isFromCreator);
-            const isFirstUnread = isUnread && !conversation.messages.slice(0, index).some(
-              (m) => !m.is_read && (isCreator ? !m.is_creator_reply : m.is_creator_reply)
-            );
 
             return (
               <div
                 key={msg.id}
-                ref={isFirstUnread ? firstUnreadRef : undefined}
                 className={cn(
                   "flex flex-col max-w-[80%]",
                   isMyMessage ? "ml-auto items-end" : "mr-auto items-start"
@@ -152,6 +130,7 @@ export const ConversationView = ({
               </div>
             );
           })}
+          <div ref={messagesEndRef} />
         </div>
       </ScrollArea>
 
