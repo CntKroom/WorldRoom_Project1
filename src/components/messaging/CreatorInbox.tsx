@@ -143,9 +143,9 @@ export const CreatorInbox = () => {
   const isEmpty = !isLoading && conversations.length === 0;
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col border-t border-border/50">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-border/50">
+      <div className="flex items-center justify-between py-4">
         <div className="flex items-center gap-2">
           <Inbox className="h-5 w-5" />
           <span className="font-medium">Boîte de réception</span>
@@ -232,6 +232,9 @@ export const CreatorInbox = () => {
           </TabsContent>
         </Tabs>
       )}
+
+      {/* Bottom separator */}
+      <div className="border-b border-border/50 mt-4" />
     </div>
   );
 };
