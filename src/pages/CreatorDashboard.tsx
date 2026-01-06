@@ -19,6 +19,7 @@ import {
   CalendarPlus,
   Ban,
   Crown,
+  Inbox,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -502,11 +503,11 @@ const CreatorDashboard = () => {
                 </Button>
                 <Button
                   variant="outline"
-                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-gold/50 hover:bg-gold/5"
-                  onClick={() => navigate("/shop")}
+                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-rose/50 hover:bg-rose/5"
+                  onClick={() => document.getElementById('creator-inbox')?.scrollIntoView({ behavior: 'smooth' })}
                 >
-                  <Coins className="w-5 h-5 text-gold" />
-                  <span className="text-xs">Boutique</span>
+                  <Inbox className="w-5 h-5 text-rose" />
+                  <span className="text-xs">Messages</span>
                 </Button>
               </div>
 
@@ -558,7 +559,9 @@ const CreatorDashboard = () => {
               <MessagingSettings />
 
               {/* 6. Creator Inbox */}
-              <CreatorInbox />
+              <div id="creator-inbox">
+                <CreatorInbox />
+              </div>
 
               {/* 6. Moderation Section */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
