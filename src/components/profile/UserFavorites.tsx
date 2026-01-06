@@ -110,7 +110,7 @@ const UserFavorites = () => {
                   onClick={() => navigate(`/creator/${fav.creator_id}`)}
                   className="flex flex-col items-center"
                 >
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-rose/30">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-rose-light/20">
                     {fav.creator?.avatar_url ? (
                       <img
                         src={fav.creator.avatar_url}
