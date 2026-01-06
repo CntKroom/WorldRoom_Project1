@@ -33,34 +33,56 @@ const UserSettings = () => {
 
   return (
     <section className="px-6">
-      <h3 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">
-        Gestion du compte
-      </h3>
-      
-      <div className="space-y-3">
-        <SectionLink
-          icon={User}
-          title="Compte"
-          onClick={() => navigate("/settings/account")}
-        />
+      <div className="bg-card/50 rounded-xl border border-border/20 overflow-hidden">
+        <h3 className="text-sm font-medium text-muted-foreground px-4 py-3 uppercase tracking-wider border-b border-border/10">
+          Paramètres
+        </h3>
+        
+        <div className="divide-y divide-border/10">
+          <button 
+            onClick={() => navigate("/settings/account")}
+            className="w-full flex items-center justify-between py-3 px-4 hover:bg-card/70 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <User className="w-5 h-5 text-primary" />
+              <span className="text-sm font-semibold text-foreground">Compte</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </button>
 
-        <SectionLink
-          icon={Settings2}
-          title="Préférences"
-          onClick={() => navigate("/settings/preferences")}
-        />
+          <button 
+            onClick={() => navigate("/settings/preferences")}
+            className="w-full flex items-center justify-between py-3 px-4 hover:bg-card/70 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Settings2 className="w-5 h-5 text-primary" />
+              <span className="text-sm font-semibold text-foreground">Préférences</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </button>
 
-        <SectionLink
-          icon={Lock}
-          title="Sécurité & confidentialité"
-          onClick={() => navigate("/settings/security")}
-        />
+          <button 
+            onClick={() => navigate("/settings/security")}
+            className="w-full flex items-center justify-between py-3 px-4 hover:bg-card/70 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Lock className="w-5 h-5 text-primary" />
+              <span className="text-sm font-semibold text-foreground">Sécurité & confidentialité</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </button>
 
-        <SectionLink
-          icon={HelpCircle}
-          title="Aide"
-          onClick={() => navigate("/settings/help")}
-        />
+          <button 
+            onClick={() => navigate("/settings/help")}
+            className="w-full flex items-center justify-between py-3 px-4 hover:bg-card/70 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <HelpCircle className="w-5 h-5 text-primary" />
+              <span className="text-sm font-semibold text-foreground">Aide</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </button>
+        </div>
       </div>
     </section>
   );
