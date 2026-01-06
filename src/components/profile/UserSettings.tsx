@@ -113,15 +113,15 @@ const UserSettings = () => {
         
         <SettingItem 
           icon={Mail} 
-          label="Email" 
-          sublabel="Gérer votre adresse email"
+          label="Modifier l'adresse email" 
+          sublabel="Changer votre email de connexion"
           onClick={() => navigate("/security")}
         />
         
         <SettingItem 
           icon={Receipt} 
           label="Historique d'achat" 
-          sublabel="Voir vos transactions"
+          sublabel="Consulter vos transactions"
           onClick={() => navigate("/settings")}
         />
         
@@ -209,36 +209,36 @@ const UserSettings = () => {
         
         <SettingItem 
           icon={Lock} 
-          label="Mot de passe" 
-          sublabel="Modifier votre mot de passe"
+          label="Modifier le mot de passe" 
+          sublabel="Changer votre mot de passe"
           onClick={() => navigate("/security")}
         />
         
         <SettingItem 
           icon={Shield} 
-          label="Authentification 2FA" 
-          sublabel="Sécurité renforcée"
+          label="Authentification à deux facteurs" 
+          sublabel="Activer la double authentification"
           onClick={() => navigate("/security")}
         />
         
         <SettingItem 
           icon={Database} 
-          label="Données personnelles" 
-          sublabel="Télécharger ou supprimer"
+          label="Mes données personnelles" 
+          sublabel="Télécharger ou supprimer vos données"
           onClick={() => navigate("/security")}
         />
         
         <SettingItem 
           icon={FileCheck} 
-          label="Consentements" 
-          sublabel="Gérer vos autorisations"
+          label="Gérer mes consentements" 
+          sublabel="Cookies, marketing, analytics"
           onClick={() => navigate("/security")}
         />
         
         <SettingItem 
           icon={Activity} 
-          label="Activité du compte" 
-          sublabel="Historique de connexion"
+          label="Historique de connexion" 
+          sublabel="Voir l'activité de votre compte"
           onClick={() => navigate("/security")}
         />
 
