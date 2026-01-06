@@ -62,6 +62,7 @@ import CreatorDonationsHistory from "@/components/profile/CreatorDonationsHistor
 import SubscriptionSettings from "@/components/profile/creator/SubscriptionSettings";
 import TipNoteSettings from "@/components/profile/creator/TipNoteSettings";
 import { MessagingSettings, CreatorInbox } from "@/components/messaging";
+import { usePrivateMessages } from "@/hooks/usePrivateMessages";
 import {
   PreLiveSetup,
   TechnicalCheck,
@@ -96,7 +97,14 @@ const CreatorDashboard = () => {
   const [showLivesHistory, setShowLivesHistory] = useState(false);
   const [showInbox, setShowInbox] = useState(false);
 
-  // Profile state
+  // Private messages for unread count
+  const { conversations, fetchConversations } = usePrivateMessages();
+  const totalUnreadMessages = conversations.reduce((acc, c) => acc + c.unreadCount, 0);
+
+  // Fetch conversations on mount
+  useEffect(() => {
+    fetchConversations();
+  }, [fetchConversations]);
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
 
   // Live flow state
@@ -522,9 +530,17 @@ const CreatorDashboard = () => {
                 </Button>
                 <Button
                   variant="outline"
-                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-rose/50 hover:bg-rose/5"
+                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-rose/50 hover:bg-rose/5 relative"
                   onClick={() => setShowInbox(true)}
                 >
+                  {totalUnreadMessages > 0 && (
+                    <Badge 
+                      variant="destructive" 
+                      className="absolute -top-1 -left-1 h-5 min-w-5 px-1.5 text-[10px] flex items-center justify-center"
+                    >
+                      {totalUnreadMessages > 99 ? "99+" : totalUnreadMessages}
+                    </Badge>
+                  )}
                   <Inbox className="w-5 h-5 text-rose" />
                   <span className="text-xs">Messages</span>
                 </Button>
