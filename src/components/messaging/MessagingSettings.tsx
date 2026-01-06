@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { MessageCircle, Coins, Sparkles, Loader2 } from "lucide-react";
+import { MessageCircle, Coins, Sparkles, Loader2, ChevronDown, Check } from "lucide-react";
 import { toast } from "sonner";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 interface MessagingSettingsProps {
   onSettingsChange?: () => void;
@@ -30,6 +30,7 @@ export const MessagingSettings = ({ onSettingsChange }: MessagingSettingsProps) 
     firstMessagePrice: 10,
     firstMessageDiscountEnabled: true,
   });
+  const [isOpen, setIsOpen] = useState(false);
 
   // Fetch current settings
   useEffect(() => {
@@ -116,39 +117,49 @@ export const MessagingSettings = ({ onSettingsChange }: MessagingSettingsProps) 
 
   if (isLoading) {
     return (
-      <Card>
-        <CardContent className="flex items-center justify-center py-8">
+      <div className="bg-card/50 border border-border/50 rounded-xl p-4">
+        <div className="flex items-center justify-center py-8">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Card>
-      <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <MessageCircle className="h-5 w-5" />
-          Messages privés
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Enable/disable messaging */}
-        <div className="flex items-center justify-between">
-          <div className="space-y-0.5">
-            <Label>Activer la messagerie</Label>
-            <p className="text-xs text-muted-foreground">
-              Permettre aux utilisateurs de vous envoyer des messages payants
-            </p>
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div className="bg-card/50 border border-border/50 rounded-xl p-4">
+        <CollapsibleTrigger className="w-full">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center">
+                <MessageCircle className="w-5 h-5 text-blue-500" />
+              </div>
+              <div className="text-left">
+                <h3 className="font-medium text-foreground">Messages privés</h3>
+                <p className="text-sm text-muted-foreground">
+                  {messagingEnabled 
+                    ? `${messagePrice} KoiCoins${firstMessageDiscountEnabled ? ` (1er: ${firstMessagePrice})` : ""}`
+                    : "Désactivés"
+                  }
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={messagingEnabled}
+                onCheckedChange={(checked) => {
+                  setMessagingEnabled(checked);
+                  if (checked) setIsOpen(true);
+                }}
+                onClick={(e) => e.stopPropagation()}
+              />
+              <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            </div>
           </div>
-          <Switch
-            checked={messagingEnabled}
-            onCheckedChange={setMessagingEnabled}
-          />
-        </div>
+        </CollapsibleTrigger>
 
-        {messagingEnabled && (
-          <>
+        <CollapsibleContent>
+          <div className="pt-4 mt-4 border-t border-border/50 space-y-5">
             {/* Standard price */}
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
@@ -164,14 +175,14 @@ export const MessagingSettings = ({ onSettingsChange }: MessagingSettingsProps) 
                   onChange={(e) =>
                     setMessagePrice(Math.max(1, parseInt(e.target.value) || 1))
                   }
-                  className="w-24"
+                  className="w-24 bg-background/50"
                 />
-                <span className="text-sm text-muted-foreground">Koi Coins</span>
+                <span className="text-sm text-muted-foreground">KoiCoins</span>
               </div>
             </div>
 
             {/* First message discount */}
-            <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
+            <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label className="flex items-center gap-2">
@@ -208,32 +219,30 @@ export const MessagingSettings = ({ onSettingsChange }: MessagingSettingsProps) 
                           )
                         )
                       }
-                      className="w-24"
+                      className="w-24 bg-background/50"
                     />
-                    <span className="text-sm text-muted-foreground">
-                      Koi Coins
-                    </span>
+                    <span className="text-sm text-muted-foreground">KoiCoins</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Économie de {messagePrice - firstMessagePrice} Koi Coins pour
-                    le premier message
+                    Économie de {messagePrice - firstMessagePrice} KoiCoins pour le premier message
                   </p>
                 </div>
               )}
             </div>
-          </>
-        )}
 
-        {/* Save button */}
-        {hasChanges && (
-          <Button onClick={handleSave} disabled={isSaving} className="w-full">
-            {isSaving ? (
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-            ) : null}
-            Sauvegarder
-          </Button>
-        )}
-      </CardContent>
-    </Card>
+            {hasChanges && (
+              <Button onClick={handleSave} disabled={isSaving} className="w-full bg-primary hover:bg-primary/90">
+                {isSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : (
+                  <Check className="h-4 w-4 mr-2" />
+                )}
+                Enregistrer
+              </Button>
+            )}
+          </div>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
   );
 };

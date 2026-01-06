@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Crown, Users, Loader2, Check } from "lucide-react";
+import { Crown, Users, Loader2, Check, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Switch } from "@/components/ui/switch";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 interface SubscriptionSettingsProps {
   onSettingsChange?: () => void;
@@ -21,6 +22,7 @@ const SubscriptionSettings = ({ onSettingsChange }: SubscriptionSettingsProps) =
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   const [originalValues, setOriginalValues] = useState({ enabled: false, price: 500 });
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -112,28 +114,37 @@ const SubscriptionSettings = ({ onSettingsChange }: SubscriptionSettingsProps) =
   }
 
   return (
-    <div className="bg-card/50 border border-border/50 rounded-xl p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <Crown className="w-5 h-5 text-primary" />
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div className="bg-card/50 border border-border/50 rounded-xl p-4">
+        <CollapsibleTrigger className="w-full">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Crown className="w-5 h-5 text-primary" />
+              </div>
+              <div className="text-left">
+                <h3 className="font-medium text-foreground">Abonnements</h3>
+                <p className="text-sm text-muted-foreground">
+                  {subscriptionsEnabled ? `${subscriptionPrice} KoiCoins/mois` : "Désactivés"}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={subscriptionsEnabled}
+                onCheckedChange={(checked) => {
+                  setSubscriptionsEnabled(checked);
+                  if (checked) setIsOpen(true);
+                }}
+                onClick={(e) => e.stopPropagation()}
+              />
+              <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            </div>
           </div>
-          <div>
-            <h3 className="font-medium text-foreground">Abonnements</h3>
-            <p className="text-sm text-muted-foreground">
-              Proposez du contenu exclusif
-            </p>
-          </div>
-        </div>
-        <Switch
-          checked={subscriptionsEnabled}
-          onCheckedChange={setSubscriptionsEnabled}
-        />
-      </div>
+        </CollapsibleTrigger>
 
-      {subscriptionsEnabled && (
-        <>
-          <div className="border-t border-border/50 pt-6 space-y-4">
+        <CollapsibleContent>
+          <div className="pt-4 mt-4 border-t border-border/50 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="subscription-price" className="text-sm text-muted-foreground">
                 Prix mensuel (KoiCoins)
@@ -160,27 +171,25 @@ const SubscriptionSettings = ({ onSettingsChange }: SubscriptionSettingsProps) =
               <Users className="w-4 h-4" />
               <span>{subscriberCount} abonné{subscriberCount !== 1 ? "s" : ""} actif{subscriberCount !== 1 ? "s" : ""}</span>
             </div>
-          </div>
-        </>
-      )}
 
-      {hasChanges && (
-        <div className="border-t border-border/50 pt-4">
-          <Button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="w-full bg-primary hover:bg-primary/90"
-          >
-            {isSaving ? (
-              <Loader2 className="w-4 h-4 animate-spin mr-2" />
-            ) : (
-              <Check className="w-4 h-4 mr-2" />
+            {hasChanges && (
+              <Button
+                onClick={handleSave}
+                disabled={isSaving}
+                className="w-full bg-primary hover:bg-primary/90"
+              >
+                {isSaving ? (
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                ) : (
+                  <Check className="w-4 h-4 mr-2" />
+                )}
+                Enregistrer
+              </Button>
             )}
-            Enregistrer les modifications
-          </Button>
-        </div>
-      )}
-    </div>
+          </div>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
   );
 };
 
