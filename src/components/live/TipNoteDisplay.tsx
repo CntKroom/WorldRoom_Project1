@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -21,11 +21,13 @@ interface TipNoteDisplayProps {
   variant?: "viewer" | "creator";
 }
 
+const DISPLAY_DURATION_MS = 7500;
+
 const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDisplayProps) => {
   const { user } = useAuth();
   const [currentNote, setCurrentNote] = useState<TipNote | null>(null);
-  const [noteQueue, setNoteQueue] = useState<TipNote[]>([]);
   const [isVisible, setIsVisible] = useState(false);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const isCreator = user?.id === creatorId;
 
@@ -44,29 +46,72 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     };
   };
 
-  // Process queue - show one note at a time
-  useEffect(() => {
-    if (noteQueue.length > 0 && !currentNote) {
-      const [next, ...rest] = noteQueue;
-      setCurrentNote(next);
-      setNoteQueue(rest);
-      setIsVisible(true);
+  // Calculate remaining display time for a note
+  const getRemainingTime = useCallback((createdAt: string): number => {
+    const createdTime = new Date(createdAt).getTime();
+    const now = Date.now();
+    const elapsed = now - createdTime;
+    return Math.max(0, DISPLAY_DURATION_MS - elapsed);
+  }, []);
+
+  // Show a note with its remaining display time
+  const showNote = useCallback((note: TipNote, remainingTime: number) => {
+    if (remainingTime <= 300) return; // Don't show if less than 300ms remaining
+
+    // Clear any existing timer
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
     }
-  }, [noteQueue, currentNote]);
 
-  // Separate timer effect for auto-hide after 7.5s
-  useEffect(() => {
-    if (!currentNote) return;
+    setCurrentNote(note);
+    setIsVisible(true);
 
-    const timer = setTimeout(() => {
+    // Hide after remaining time
+    timerRef.current = setTimeout(() => {
       setIsVisible(false);
       setTimeout(() => setCurrentNote(null), 300);
-    }, 7500);
+    }, remainingTime);
+  }, []);
 
-    return () => clearTimeout(timer);
-  }, [currentNote]);
+  // On mount: fetch the currently active tip note (if any is still displaying)
+  useEffect(() => {
+    if (!liveId) return;
 
-  // Subscribe to new tip notes (real-time only, no history fetch)
+    const fetchActiveTipNote = async () => {
+      const cutoffTime = new Date(Date.now() - DISPLAY_DURATION_MS).toISOString();
+      
+      const { data } = await supabase
+        .from("tip_notes")
+        .select("*")
+        .eq("live_id", liveId)
+        .gte("created_at", cutoffTime)
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (data && data.length > 0) {
+        const note = data[0] as TipNote;
+        
+        // Filter based on viewer/creator mode
+        if (!isCreator && note.is_private) return;
+
+        const remainingTime = getRemainingTime(note.created_at);
+        if (remainingTime > 300) {
+          const enriched = await enrichTipNote(note);
+          showNote(enriched, remainingTime);
+        }
+      }
+    };
+
+    fetchActiveTipNote();
+
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, [liveId, isCreator, getRemainingTime, showNote]);
+
+  // Subscribe to new tip notes in real-time
   useEffect(() => {
     if (!liveId) return;
 
@@ -87,7 +132,8 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
           if (!isCreator && note.is_private) return;
 
           const enriched = await enrichTipNote(note);
-          setNoteQueue(prev => [...prev, enriched]);
+          const remainingTime = getRemainingTime(enriched.created_at);
+          showNote(enriched, remainingTime);
         }
       )
       .subscribe();
@@ -95,7 +141,7 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [liveId, isCreator]);
+  }, [liveId, isCreator, getRemainingTime, showNote]);
 
   if (!currentNote) return null;
 
