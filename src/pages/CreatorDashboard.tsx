@@ -627,18 +627,91 @@ const CreatorDashboard = () => {
                 </CardContent>
               </Card>
 
-              {/* 6. Account Management Link */}
-              <Button
-                variant="outline"
-                className="w-full justify-between h-auto py-4 border-border/50 hover:border-primary/50 hover:bg-primary/5"
-                onClick={() => navigate("/creator/settings")}
-              >
-                <div className="flex items-center gap-3">
-                  <Settings className="w-5 h-5 text-primary" />
-                  <span className="text-sm font-semibold">Gestion du compte</span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground" />
-              </Button>
+              {/* 6. Account Management */}
+              <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="font-serif text-lg">
+                    Gestion du compte
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="divide-y divide-border/10 p-0">
+                  <button 
+                    onClick={() => navigate("/settings/account")}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <User className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Compte</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button 
+                    onClick={() => navigate("/settings/preferences")}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Settings2 className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Préférences</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button 
+                    onClick={() => navigate("/settings/security")}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Lock className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Sécurité & confidentialité</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button 
+                    onClick={() => navigate("/settings/help")}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <HelpCircle className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Aide</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button 
+                    onClick={() => setShowDonationsHistory(true)}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <History className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Historique des dons</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button 
+                    onClick={() => setShowLivesHistory(true)}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Video className="w-5 h-5 text-crimson" />
+                      <span className="text-sm font-semibold text-foreground">Historique des lives</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button
+                    onClick={handleSignOut}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-destructive/10 transition-colors text-destructive"
+                  >
+                    <div className="flex items-center gap-3">
+                      <LogOut className="w-5 h-5" />
+                      <span className="text-sm font-semibold">Se déconnecter</span>
+                    </div>
+                  </button>
+                </CardContent>
+              </Card>
             </>
           )}
         </main>
