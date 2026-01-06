@@ -636,6 +636,28 @@ const CreatorDashboard = () => {
                 </CardHeader>
                 <CardContent className="divide-y divide-border/10 p-0">
                   <button 
+                    onClick={() => setShowDonationsHistory(true)}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <History className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Historique des dons</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button 
+                    onClick={() => setShowLivesHistory(true)}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Video className="w-5 h-5 text-crimson" />
+                      <span className="text-sm font-semibold text-foreground">Historique des lives</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
+
+                  <button 
                     onClick={() => navigate("/settings/account")}
                     className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
                   >
@@ -677,38 +699,6 @@ const CreatorDashboard = () => {
                       <span className="text-sm font-semibold text-foreground">Aide</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>
-
-                  <button 
-                    onClick={() => setShowDonationsHistory(true)}
-                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <History className="w-5 h-5 text-primary" />
-                      <span className="text-sm font-semibold text-foreground">Historique des dons</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>
-
-                  <button 
-                    onClick={() => setShowLivesHistory(true)}
-                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Video className="w-5 h-5 text-crimson" />
-                      <span className="text-sm font-semibold text-foreground">Historique des lives</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>
-
-                  <button
-                    onClick={handleSignOut}
-                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-destructive/10 transition-colors text-destructive"
-                  >
-                    <div className="flex items-center gap-3">
-                      <LogOut className="w-5 h-5" />
-                      <span className="text-sm font-semibold">Se déconnecter</span>
-                    </div>
                   </button>
                 </CardContent>
               </Card>
