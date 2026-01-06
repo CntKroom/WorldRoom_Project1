@@ -26,8 +26,10 @@ const DISPLAY_DURATION_MS = 7500;
 const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDisplayProps) => {
   const { user } = useAuth();
   const [currentNote, setCurrentNote] = useState<TipNote | null>(null);
+  const [noteQueue, setNoteQueue] = useState<TipNote[]>([]);
   const [isVisible, setIsVisible] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const processedIdsRef = useRef<Set<string>>(new Set());
 
   const isCreator = user?.id === creatorId;
 
@@ -54,30 +56,49 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     return Math.max(0, DISPLAY_DURATION_MS - elapsed);
   }, []);
 
-  // Show a note with its remaining display time
-  const showNote = useCallback((note: TipNote, remainingTime: number) => {
-    if (remainingTime <= 300) return; // Don't show if less than 300ms remaining
+  // Process queue - show one note at a time with its remaining time
+  useEffect(() => {
+    if (noteQueue.length > 0 && !currentNote) {
+      const [next, ...rest] = noteQueue;
+      const remainingTime = getRemainingTime(next.created_at);
 
-    // Clear any existing timer
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
+      // Skip if expired
+      if (remainingTime <= 300) {
+        setNoteQueue(rest);
+        return;
+      }
+
+      setCurrentNote(next);
+      setNoteQueue(rest);
+      setIsVisible(true);
+
+      // Clear any existing timer
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+
+      // Hide after remaining time
+      timerRef.current = setTimeout(() => {
+        setIsVisible(false);
+        setTimeout(() => setCurrentNote(null), 300);
+      }, remainingTime);
     }
+  }, [noteQueue, currentNote, getRemainingTime]);
 
-    setCurrentNote(note);
-    setIsVisible(true);
-
-    // Hide after remaining time
-    timerRef.current = setTimeout(() => {
-      setIsVisible(false);
-      setTimeout(() => setCurrentNote(null), 300);
-    }, remainingTime);
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
   }, []);
 
-  // On mount: fetch the currently active tip note (if any is still displaying)
+  // On mount: fetch currently active tip notes (still within display window)
   useEffect(() => {
     if (!liveId) return;
 
-    const fetchActiveTipNote = async () => {
+    const fetchActiveTipNotes = async () => {
       const cutoffTime = new Date(Date.now() - DISPLAY_DURATION_MS).toISOString();
       
       const { data } = await supabase
@@ -85,31 +106,31 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
         .select("*")
         .eq("live_id", liveId)
         .gte("created_at", cutoffTime)
-        .order("created_at", { ascending: false })
-        .limit(1);
+        .order("created_at", { ascending: true });
 
       if (data && data.length > 0) {
-        const note = data[0] as TipNote;
+        const validNotes: TipNote[] = [];
         
-        // Filter based on viewer/creator mode
-        if (!isCreator && note.is_private) return;
-
-        const remainingTime = getRemainingTime(note.created_at);
-        if (remainingTime > 300) {
-          const enriched = await enrichTipNote(note);
-          showNote(enriched, remainingTime);
+        for (const note of data) {
+          // Filter based on viewer/creator mode
+          if (!isCreator && note.is_private) continue;
+          
+          const remainingTime = getRemainingTime(note.created_at);
+          if (remainingTime > 300) {
+            const enriched = await enrichTipNote(note as TipNote);
+            validNotes.push(enriched);
+            processedIdsRef.current.add(note.id);
+          }
+        }
+        
+        if (validNotes.length > 0) {
+          setNoteQueue(validNotes);
         }
       }
     };
 
-    fetchActiveTipNote();
-
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, [liveId, isCreator, getRemainingTime, showNote]);
+    fetchActiveTipNotes();
+  }, [liveId, isCreator, getRemainingTime]);
 
   // Subscribe to new tip notes in real-time
   useEffect(() => {
@@ -128,12 +149,18 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
         async (payload) => {
           const note = payload.new as TipNote;
           
+          // Skip if already processed (from initial fetch)
+          if (processedIdsRef.current.has(note.id)) return;
+          processedIdsRef.current.add(note.id);
+          
           // Filter based on viewer/creator mode
           if (!isCreator && note.is_private) return;
 
+          const remainingTime = getRemainingTime(note.created_at);
+          if (remainingTime <= 300) return;
+
           const enriched = await enrichTipNote(note);
-          const remainingTime = getRemainingTime(enriched.created_at);
-          showNote(enriched, remainingTime);
+          setNoteQueue(prev => [...prev, enriched]);
         }
       )
       .subscribe();
@@ -141,7 +168,7 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [liveId, isCreator, getRemainingTime, showNote]);
+  }, [liveId, isCreator, getRemainingTime]);
 
   if (!currentNote) return null;
 
