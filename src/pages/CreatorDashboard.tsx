@@ -5,8 +5,10 @@ import {
   Video,
   Calendar,
   Settings,
+  Settings2,
   Eye,
   Users,
+  User,
   Coins,
   Heart,
   Radio,
@@ -15,11 +17,13 @@ import {
   ArrowLeft,
   LogOut,
   Shield,
+  Lock,
   History,
   CalendarPlus,
   Ban,
   Crown,
   Inbox,
+  HelpCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -630,74 +634,80 @@ const CreatorDashboard = () => {
                     Gestion du compte
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-1">
-                  {/* Paramètres généraux */}
+                <CardContent className="divide-y divide-border/10">
                   <button 
-                    onClick={() => navigate("/settings")}
-                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors"
+                    onClick={() => navigate("/settings/account")}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Settings className="w-5 h-5 text-plum-light" />
-                      <div className="text-left">
-                        <span className="text-sm font-medium">Paramètres</span>
-                        <p className="text-xs text-muted-foreground">Notifications, préférences</p>
-                      </div>
+                      <User className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Compte</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
 
-                  <Separator className="my-2" />
-
-                  {/* Sécurité - Accès au module sécurité du compte */}
                   <button 
-                    onClick={() => navigate("/security")}
-                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors"
+                    onClick={() => navigate("/settings/preferences")}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Shield className="w-5 h-5 text-gold" />
-                      <div className="text-left">
-                        <span className="text-sm font-medium">Sécurité & Consentement</span>
-                        <p className="text-xs text-muted-foreground">Protection du compte</p>
-                      </div>
+                      <Settings2 className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Préférences</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
 
-                  <Separator className="my-2" />
+                  <button 
+                    onClick={() => navigate("/settings/security")}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Lock className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Sécurité & confidentialité</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
 
-                  <ContentPreference />
+                  <button 
+                    onClick={() => navigate("/settings/help")}
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <HelpCircle className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Aide</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </button>
 
                   <button 
                     onClick={() => setShowDonationsHistory(true)}
-                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors"
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <History className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-sm">Historique des dons</span>
+                      <History className="w-5 h-5 text-primary" />
+                      <span className="text-sm font-semibold text-foreground">Historique des dons</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
 
                   <button 
                     onClick={() => setShowLivesHistory(true)}
-                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors"
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-background/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <Video className="w-5 h-5 text-crimson" />
-                      <span className="text-sm">Historique des lives</span>
+                      <span className="text-sm font-semibold text-foreground">Historique des lives</span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
 
-                  <Separator className="my-2" />
-
                   <button
                     onClick={handleSignOut}
-                    className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-destructive/10 transition-colors text-destructive"
+                    className="w-full flex items-center justify-between py-3 px-4 hover:bg-destructive/10 transition-colors text-destructive"
                   >
                     <div className="flex items-center gap-3">
                       <LogOut className="w-5 h-5" />
-                      <span className="text-sm">Se déconnecter</span>
+                      <span className="text-sm font-semibold">Se déconnecter</span>
                     </div>
                   </button>
                 </CardContent>
