@@ -577,10 +577,14 @@ const CreatorDashboard = () => {
               <TipNoteSettings />
               <MessagingSettings />
 
-              {/* 6. Creator Inbox */}
-              <div id="creator-inbox">
-                <CreatorInbox />
-              </div>
+              {/* 6. Creator Inbox - Compact on dashboard */}
+              <Card 
+                id="creator-inbox"
+                className="border-border/50 bg-card/50 backdrop-blur-sm cursor-pointer hover:border-rose/50 transition-colors"
+                onClick={() => setShowInbox(true)}
+              >
+                <CreatorInbox compact />
+              </Card>
 
               {/* 6. Moderation Section */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
