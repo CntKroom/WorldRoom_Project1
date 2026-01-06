@@ -520,14 +520,6 @@ const CreatorDashboard = () => {
                   <Eye className="w-5 h-5 text-gold" />
                   <span className="text-xs">Profil public</span>
                 </Button>
-                <Button
-                  variant="outline"
-                  className="h-auto py-4 flex-col gap-2 border-border/50 hover:border-rose/50 hover:bg-rose/5"
-                  onClick={() => setShowInbox(true)}
-                >
-                  <Inbox className="w-5 h-5 text-rose" />
-                  <span className="text-xs">Messages</span>
-                </Button>
               </div>
 
               {/* 4. Creator Level Progression & Wallet */}
@@ -578,9 +570,17 @@ const CreatorDashboard = () => {
               <MessagingSettings />
 
               {/* 6. Creator Inbox */}
-              <div id="creator-inbox">
-                <CreatorInbox />
-              </div>
+              <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+                <CardHeader>
+                  <CardTitle className="font-serif text-lg flex items-center gap-2">
+                    <Inbox className="w-5 h-5" />
+                    Boîte de réception
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <CreatorInbox />
+                </CardContent>
+              </Card>
 
               {/* 6. Moderation Section */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
