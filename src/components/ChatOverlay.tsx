@@ -652,6 +652,13 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
           return;
         }
 
+        if (errorMessage.includes("FORBIDDEN_WORD")) {
+          toast("Votre message n'a pas été envoyé", {
+            description: "Merci de modérer vos propos.",
+          });
+          return;
+        }
+
         console.error("Error sending message:", error);
         toast.error("Impossible d'envoyer le message");
         return;
