@@ -147,8 +147,8 @@ export const CreatorInbox = () => {
       {/* Header */}
       <div className="flex items-center justify-between py-4">
         <div className="flex items-center gap-2">
-          <Inbox className="h-4 w-4" />
-          <span className="text-sm font-medium">Boîte de réception</span>
+          <Inbox className="h-5 w-5" />
+          <span className="font-serif text-lg">Boîte de réception</span>
         </div>
         {totalUnread > 0 && (
           <Badge variant="destructive" className="text-xs">
