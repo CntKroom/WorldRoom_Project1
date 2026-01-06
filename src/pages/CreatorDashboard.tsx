@@ -766,13 +766,7 @@ const CreatorDashboard = () => {
         {/* Inbox Modal */}
         <Dialog open={showInbox} onOpenChange={setShowInbox}>
           <DialogContent className="max-w-lg max-h-[80vh] overflow-hidden p-0">
-            <DialogHeader className="px-6 pt-6 pb-0">
-              <DialogTitle className="flex items-center gap-2">
-                <Inbox className="h-5 w-5" />
-                Boîte de réception
-              </DialogTitle>
-            </DialogHeader>
-            <div className="px-6 pb-6 overflow-y-auto max-h-[calc(80vh-80px)]">
+            <div className="px-6 py-6 overflow-y-auto max-h-[calc(80vh-20px)]">
               <CreatorInbox />
             </div>
           </DialogContent>
