@@ -125,10 +125,10 @@ export const UserConversations = () => {
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         ) : conversations.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <MessageCircle className="h-12 w-12 mx-auto mb-3 opacity-30" />
-            <p>Aucune conversation</p>
-            <p className="text-xs mt-1">
+          <div className="text-center py-4 text-muted-foreground">
+            <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-30" />
+            <p className="text-sm">Aucune conversation</p>
+            <p className="text-xs mt-0.5">
               Envoyez un message à un créateur pour démarrer
             </p>
           </div>
