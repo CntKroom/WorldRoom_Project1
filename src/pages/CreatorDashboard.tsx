@@ -382,7 +382,7 @@ const CreatorDashboard = () => {
           </div>
         </header>
 
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-28 sm:pb-6 space-y-6">
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-32 sm:pb-6 space-y-6">
           {/* Live Summary Screen */}
           {liveStep === "summary" && liveSummaryData && (
             <LiveSummary 
@@ -656,6 +656,8 @@ const CreatorDashboard = () => {
                     </div>
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
+
+                  <Separator className="my-2" />
 
                   <button 
                     onClick={() => navigate("/settings/account")}
