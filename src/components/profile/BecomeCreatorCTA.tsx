@@ -27,7 +27,7 @@ const BecomeCreatorCTA = ({ onBecomeCreator, isLoading = false }: BecomeCreatorC
           <Button 
             onClick={onBecomeCreator}
             disabled={isLoading}
-            className="w-full py-5 bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+            className="w-full py-5 bg-primary/80 hover:bg-primary/70 text-primary-foreground font-medium"
           >
             {isLoading ? (
               <>
