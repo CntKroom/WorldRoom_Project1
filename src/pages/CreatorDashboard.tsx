@@ -24,6 +24,7 @@ import {
   Crown,
   Inbox,
   HelpCircle,
+  MessageSquareOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +50,7 @@ import { useLiveSummary, LiveSummaryData } from "@/hooks/useLiveSummary";
 import { useScheduledLives } from "@/hooks/useScheduledLives";
 import BlockedUsersSection from "@/components/profile/BlockedUsersSection";
 import ModeratorsSection from "@/components/profile/ModeratorsSection";
+import ForbiddenWordsSection from "@/components/profile/ForbiddenWordsSection";
 import ContentPreference from "@/components/profile/ContentPreference";
 import CreatorDonationsHistory from "@/components/profile/CreatorDonationsHistory";
 import SubscriptionSettings from "@/components/profile/creator/SubscriptionSettings";
@@ -609,21 +611,16 @@ const CreatorDashboard = () => {
 
                   <Separator className="my-2" />
 
-                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <Settings className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-sm">Paramètres de modération</span>
+                  {/* Forbidden words subsection */}
+                  <div className="py-2">
+                    <div className="flex items-center gap-3 px-4 mb-3">
+                      <MessageSquareOff className="w-5 h-5 text-crimson" />
+                      <span className="text-sm font-medium">Mots interdits</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>
-
-                  <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <AlertCircle className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-sm">Règles personnelles & limites</span>
+                    <div className="px-4">
+                      <ForbiddenWordsSection compact />
                     </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </button>
+                  </div>
                 </CardContent>
               </Card>
 

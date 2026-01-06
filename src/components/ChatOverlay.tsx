@@ -9,6 +9,7 @@ import { getRankFromLevel, getLevelFromXp } from "@/hooks/useUserProgression";
 import { toast } from "@/components/ui/sonner";
 import { useLiveMutes } from "@/hooks/useModerators";
 import { useBlocking } from "@/hooks/useBlocking";
+import { useForbiddenWordsCheck } from "@/hooks/useForbiddenWords";
 
 export interface ChatOverlayRef {
   handleSend: () => void;
@@ -117,6 +118,9 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
   // Blocking hook (for creators only)
   const { blockUser, isBlocked: isBlockedUser } = useBlocking();
   const [blockingUserId, setBlockingUserId] = useState<string | null>(null);
+  
+  // Forbidden words check hook
+  const { checkMessage: checkForbiddenWords } = useForbiddenWordsCheck(creatorId);
   
   // Check if current user is muted in this live
   const isCurrentUserMuted = user ? isUserMuted(user.id) : false;
@@ -575,6 +579,14 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
         return;
       }
 
+      // Check forbidden words (client-side) - creators are exempt
+      if (!isCreator && checkForbiddenWords(trimmed)) {
+        toast("Votre message n'a pas été envoyé", {
+          description: "Merci de modérer vos propos.",
+        });
+        return;
+      }
+
       // Check if chat is disabled (creators can always send - hideInputBar means creator)
       if (!isChatEnabled && !hideInputBar) {
         toast("Commentaires désactivés", {
@@ -689,6 +701,8 @@ const ChatOverlay = forwardRef<ChatOverlayRef, ChatOverlayProps>(({
       liveId,
       scrollToBottom,
       setInputValue,
+      isCreator,
+      checkForbiddenWords,
     ]
   );
 
