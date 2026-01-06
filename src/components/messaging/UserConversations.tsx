@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Loader2, MessagesSquare, Crown } from "lucide-react";
+import { MessageCircle, Loader2, MessagesSquare } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "@/hooks/use-toast";
@@ -151,7 +151,6 @@ export const UserConversations = () => {
                         <span className="font-medium text-sm truncate">
                           {conv.partnerUsername}
                         </span>
-                        <Crown className="h-3.5 w-3.5 text-gold shrink-0" />
                         {conv.unreadCount > 0 && (
                           <Badge
                             variant="destructive"
