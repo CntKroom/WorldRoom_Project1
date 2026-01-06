@@ -126,18 +126,6 @@ const AccountSettings = () => {
           sublabel={user?.email || "Non défini"}
           onClick={() => setIsEmailDialogOpen(true)}
         />
-
-        <CollapsibleSettingItem
-          icon={Receipt}
-          iconColor="text-primary"
-          iconBg="bg-primary/10"
-          label="Historique d'achat"
-          sublabel="Consulter vos transactions"
-          isOpen={isPurchaseHistoryOpen}
-          onOpenChange={setIsPurchaseHistoryOpen}
-        >
-          <PurchaseHistory />
-        </CollapsibleSettingItem>
         
         <SettingItem 
           icon={Ban}
@@ -176,6 +164,18 @@ const AccountSettings = () => {
           sublabel="Gérer vos moyens de paiement"
           onClick={() => toast({ title: "Bientôt disponible", description: "Cette fonctionnalité arrive prochainement" })}
         />
+
+        <CollapsibleSettingItem
+          icon={Receipt}
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
+          label="Historique d'achat"
+          sublabel="Consulter vos transactions"
+          isOpen={isPurchaseHistoryOpen}
+          onOpenChange={setIsPurchaseHistoryOpen}
+        >
+          <PurchaseHistory />
+        </CollapsibleSettingItem>
       </main>
 
       <ChangeEmailDialog
