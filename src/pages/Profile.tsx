@@ -204,20 +204,6 @@ const Profile = () => {
 
           <Separator className="mx-6 my-4 bg-border/30" />
 
-          {/* ====== SECTION 7: Déconnexion ====== */}
-          <section className="px-6 animate-fade-in-up" style={{ animationDelay: "350ms" }}>
-            <Button
-              variant="outline"
-              onClick={handleSignOut}
-              className="w-full border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Se déconnecter
-            </Button>
-          </section>
-
-          <Separator className="mx-6 my-4 bg-border/30" />
-
           {/* ====== SECTION 7: Devenir Créateur CTA ====== */}
           <section className="animate-fade-in-up" style={{ animationDelay: "350ms" }}>
             <BecomeCreatorCTA 
