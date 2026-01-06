@@ -10,11 +10,7 @@ import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "@/hooks/use-toast";
 
-interface CreatorInboxProps {
-  compact?: boolean;
-}
-
-export const CreatorInbox = ({ compact = false }: CreatorInboxProps) => {
+export const CreatorInbox = () => {
   const {
     conversations,
     isLoading,
@@ -146,38 +142,8 @@ export const CreatorInbox = ({ compact = false }: CreatorInboxProps) => {
 
   const isEmpty = !isLoading && conversations.length === 0;
 
-  // Compact mode for dashboard - just show a summary line
-  if (compact) {
-    return (
-      <div className="flex items-center justify-between py-3 px-4">
-        <div className="flex items-center gap-3">
-          <Inbox className="h-5 w-5 text-rose" />
-          <span className="text-sm font-medium">Boîte de réception</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-          ) : isEmpty ? (
-            <span className="text-xs text-muted-foreground">Aucun message</span>
-          ) : (
-            <>
-              {totalUnread > 0 && (
-                <Badge variant="destructive" className="text-xs">
-                  {totalUnread} non lu{totalUnread > 1 ? "s" : ""}
-                </Badge>
-              )}
-              <span className="text-xs text-muted-foreground">
-                {conversations.length} conversation{conversations.length > 1 ? "s" : ""}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="h-[500px] flex flex-col">
+    <div className={isEmpty ? "" : "h-[500px] flex flex-col"}>
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-border/50">
         <div className="flex items-center gap-2">
@@ -192,16 +158,13 @@ export const CreatorInbox = ({ compact = false }: CreatorInboxProps) => {
       </div>
 
       {isLoading ? (
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex items-center justify-center py-6">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
-      ) : conversations.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-center py-8 text-muted-foreground">
-          <MessageCircle className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p>Aucun message reçu</p>
-          <p className="text-xs mt-1">
-            Les messages payants de vos fans apparaîtront ici
-          </p>
+      ) : isEmpty ? (
+        <div className="flex items-center justify-center gap-3 py-4 text-muted-foreground">
+          <MessageCircle className="h-5 w-5 opacity-50" />
+          <p className="text-sm">Aucun message reçu</p>
         </div>
       ) : (
         <Tabs defaultValue="new" className="flex-1 flex flex-col pt-4">
