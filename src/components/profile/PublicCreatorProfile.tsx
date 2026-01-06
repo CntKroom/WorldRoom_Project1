@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Edit3, Eye, Play } from "lucide-react";
+import { ArrowLeft, Edit3, Eye, Play, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,6 +17,7 @@ import {
   CreatorStats,
   CreatorLiveSection,
 } from "./creator";
+import { SendMessageModal } from "@/components/messaging";
 
 interface ProfileData {
   id: string;
@@ -41,6 +42,8 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
   const [profile, setProfile] = useState(initialProfile);
   const [isLive, setIsLive] = useState(false);
   const [activeLiveId, setActiveLiveId] = useState<string | null>(null);
+  const [messagingEnabled, setMessagingEnabled] = useState(false);
+  const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
 
   // Determine if current user is the owner
@@ -103,6 +106,22 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
+
+  // Check if messaging is enabled for this creator
+  useEffect(() => {
+    const checkMessaging = async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("messaging_enabled")
+        .eq("id", profile.id)
+        .eq("is_creator", true)
+        .single();
+
+      setMessagingEnabled(data?.messaging_enabled || false);
+    };
+
+    checkMessaging();
+  }, [profile.id]);
 
   // Check if creator is live
   useEffect(() => {
@@ -241,6 +260,20 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             </div>
           )}
 
+          {/* Send Message Button (Visitors only, if messaging enabled) */}
+          {!isOwner && user && messagingEnabled && (
+            <div className="px-6 pb-4">
+              <Button
+                variant="outline"
+                onClick={() => setIsMessageModalOpen(true)}
+                className="w-full py-4 border-primary/30 hover:border-primary hover:bg-primary/5"
+              >
+                <MessageCircle className="w-5 h-5 mr-2" />
+                Envoyer un message
+              </Button>
+            </div>
+          )}
+
           {/* Description Section */}
           <CreatorDescription
             creatorId={profile.id}
@@ -295,6 +328,15 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             </div>
           )}
         </div>
+
+        {/* Send Message Modal */}
+        <SendMessageModal
+          open={isMessageModalOpen}
+          onOpenChange={setIsMessageModalOpen}
+          creatorId={profile.id}
+          creatorName={profile.username}
+          creatorAvatar={profile.avatar_url}
+        />
       </main>
     </>
   );
