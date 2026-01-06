@@ -738,6 +738,39 @@ export type Database = {
           },
         ]
       }
+      private_messages: {
+        Row: {
+          amount_paid: number
+          created_at: string
+          creator_id: string
+          id: string
+          is_first_message: boolean
+          is_read: boolean
+          message: string
+          sender_id: string
+        }
+        Insert: {
+          amount_paid: number
+          created_at?: string
+          creator_id: string
+          id?: string
+          is_first_message?: boolean
+          is_read?: boolean
+          message: string
+          sender_id: string
+        }
+        Update: {
+          amount_paid?: number
+          created_at?: string
+          creator_id?: string
+          id?: string
+          is_first_message?: boolean
+          is_read?: boolean
+          message?: string
+          sender_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -751,11 +784,15 @@ export type Database = {
           creator_gender: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags: string[] | null
           date_of_birth: string | null
+          first_message_discount_enabled: boolean | null
+          first_message_price: number | null
           id: string
           is_creator: boolean
           koi_coins: number
           koi_credits: number
           last_profile_edit_at: string | null
+          message_price: number | null
+          messaging_enabled: boolean | null
           no_ads_expires_at: string | null
           no_ads_lifetime: boolean | null
           subscription_price: number | null
@@ -779,11 +816,15 @@ export type Database = {
           creator_gender?: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags?: string[] | null
           date_of_birth?: string | null
+          first_message_discount_enabled?: boolean | null
+          first_message_price?: number | null
           id: string
           is_creator?: boolean
           koi_coins?: number
           koi_credits?: number
           last_profile_edit_at?: string | null
+          message_price?: number | null
+          messaging_enabled?: boolean | null
           no_ads_expires_at?: string | null
           no_ads_lifetime?: boolean | null
           subscription_price?: number | null
@@ -807,11 +848,15 @@ export type Database = {
           creator_gender?: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags?: string[] | null
           date_of_birth?: string | null
+          first_message_discount_enabled?: boolean | null
+          first_message_price?: number | null
           id?: string
           is_creator?: boolean
           koi_coins?: number
           koi_credits?: number
           last_profile_edit_at?: string | null
+          message_price?: number | null
+          messaging_enabled?: boolean | null
           no_ads_expires_at?: string | null
           no_ads_lifetime?: boolean | null
           subscription_price?: number | null
@@ -1087,6 +1132,10 @@ export type Database = {
           viewers: number
         }[]
       }
+      get_message_price: {
+        Args: { p_creator_id: string; p_sender_id: string }
+        Returns: number
+      }
       has_active_live: { Args: { p_creator_id: string }; Returns: boolean }
       has_active_subscription: {
         Args: { p_creator_id: string; p_subscriber_id: string }
@@ -1101,6 +1150,10 @@ export type Database = {
         Returns: boolean
       }
       is_blocked_by: { Args: { target_id: string }; Returns: boolean }
+      is_first_message: {
+        Args: { p_creator_id: string; p_sender_id: string }
+        Returns: boolean
+      }
       is_moderator: {
         Args: { p_creator_id: string; p_user_id: string }
         Returns: boolean
@@ -1110,6 +1163,13 @@ export type Database = {
         Returns: boolean
       }
       is_subscribed_to: { Args: { creator: string }; Returns: boolean }
+      send_paid_message: {
+        Args: { p_creator_id: string; p_message: string }
+        Returns: {
+          amount_charged: number
+          message_id: string
+        }[]
+      }
       spend_koi_coins: {
         Args: {
           p_amount: number
