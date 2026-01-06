@@ -5,7 +5,6 @@ import {
   Receipt, 
   Ban,
   Settings2,
-  Eye,
   Bell,
   Globe,
   UserX,
@@ -29,9 +28,18 @@ import { useNavigate } from "react-router-dom";
 import BlockedUsersSection from "./BlockedUsersSection";
 import ContentPreference from "./ContentPreference";
 import UserNotifications from "./UserNotifications";
+import PurchaseHistory from "./PurchaseHistory";
 import { useNoAds } from "@/hooks/useNoAds";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import {
+  ChangeEmailDialog,
+  ChangePasswordDialog,
+  DeleteAccountDialog,
+  TwoFactorSection,
+  GDPRSection,
+  LoginHistorySection,
+} from "@/components/security";
 
 // Reusable setting item component
 const SettingItem = ({ 
@@ -41,7 +49,8 @@ const SettingItem = ({
   label, 
   sublabel,
   rightContent,
-  onClick 
+  onClick,
+  danger = false
 }: {
   icon: React.ElementType;
   iconColor?: string;
@@ -50,22 +59,68 @@ const SettingItem = ({
   sublabel?: string;
   rightContent?: React.ReactNode;
   onClick?: () => void;
+  danger?: boolean;
 }) => (
   <button 
     onClick={onClick}
-    className="w-full flex items-center justify-between py-3 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors"
+    className={`w-full flex items-center justify-between py-3 px-4 rounded-xl transition-colors ${
+      danger 
+        ? "bg-destructive/5 border border-destructive/20 hover:bg-destructive/10" 
+        : "bg-card/30 hover:bg-card/50"
+    }`}
   >
     <div className="flex items-center gap-3">
       <div className={`w-9 h-9 rounded-full ${iconBg} flex items-center justify-center`}>
         <Icon className={`w-4 h-4 ${iconColor}`} />
       </div>
       <div className="text-left">
-        <p className="text-sm font-medium text-foreground">{label}</p>
+        <p className={`text-sm font-medium ${danger ? "text-destructive" : "text-foreground"}`}>{label}</p>
         {sublabel && <p className="text-xs text-muted-foreground">{sublabel}</p>}
       </div>
     </div>
     {rightContent || <ChevronRight className="w-4 h-4 text-muted-foreground" />}
   </button>
+);
+
+// Collapsible setting item
+const CollapsibleSettingItem = ({
+  icon: Icon,
+  iconColor = "text-foreground",
+  iconBg = "bg-muted/30",
+  label,
+  sublabel,
+  isOpen,
+  onOpenChange,
+  children
+}: {
+  icon: React.ElementType;
+  iconColor?: string;
+  iconBg?: string;
+  label: string;
+  sublabel?: string;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: React.ReactNode;
+}) => (
+  <Collapsible open={isOpen} onOpenChange={onOpenChange}>
+    <CollapsibleTrigger className="w-full flex items-center justify-between py-3 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
+      <div className="flex items-center gap-3">
+        <div className={`w-9 h-9 rounded-full ${iconBg} flex items-center justify-center`}>
+          <Icon className={`w-4 h-4 ${iconColor}`} />
+        </div>
+        <div className="text-left">
+          <p className="text-sm font-medium text-foreground">{label}</p>
+          {sublabel && <p className="text-xs text-muted-foreground">{sublabel}</p>}
+        </div>
+      </div>
+      <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
+    </CollapsibleTrigger>
+    <CollapsibleContent className="mt-2">
+      <div className="bg-card/20 rounded-xl p-4">
+        {children}
+      </div>
+    </CollapsibleContent>
+  </Collapsible>
 );
 
 // Section header component
@@ -77,12 +132,30 @@ const SectionHeader = ({ icon: Icon, title }: { icon: React.ElementType; title: 
 );
 
 const UserSettings = () => {
-  const [isBlockedUsersOpen, setIsBlockedUsersOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const { isActive, isLifetime, remainingText, isLoading } = useNoAds();
+
+  // Dialog states
+  const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
+  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  // Collapsible states - Compte
+  const [isPurchaseHistoryOpen, setIsPurchaseHistoryOpen] = useState(false);
+
+  // Collapsible states - Préférences
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isBlockedUsersOpen, setIsBlockedUsersOpen] = useState(false);
+
+  // Collapsible states - Sécurité
+  const [is2FAOpen, setIs2FAOpen] = useState(false);
+  const [isGDPROpen, setIsGDPROpen] = useState(false);
+  const [isConsentsOpen, setIsConsentsOpen] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+  // Collapsible states - Aide
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const getNoAdsDisplayText = () => {
     if (isLoading) return "...";
@@ -112,18 +185,25 @@ const UserSettings = () => {
         <SectionHeader icon={User} title="Compte" />
         
         <SettingItem 
-          icon={Mail} 
+          icon={Mail}
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
           label="Modifier l'adresse email" 
-          sublabel="Changer votre email de connexion"
-          onClick={() => navigate("/security")}
+          sublabel={user?.email || "Non défini"}
+          onClick={() => setIsEmailDialogOpen(true)}
         />
-        
-        <SettingItem 
-          icon={Receipt} 
-          label="Historique d'achat" 
+
+        <CollapsibleSettingItem
+          icon={Receipt}
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
+          label="Historique d'achat"
           sublabel="Consulter vos transactions"
-          onClick={() => navigate("/settings")}
-        />
+          isOpen={isPurchaseHistoryOpen}
+          onOpenChange={setIsPurchaseHistoryOpen}
+        >
+          <PurchaseHistory />
+        </CollapsibleSettingItem>
         
         <SettingItem 
           icon={Ban}
@@ -147,100 +227,91 @@ const UserSettings = () => {
         
         <ContentPreference />
 
-        {/* Notifications - Collapsible */}
-        <Collapsible open={isNotificationsOpen} onOpenChange={setIsNotificationsOpen}>
-          <CollapsibleTrigger className="w-full flex items-center justify-between py-3 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-muted/30 flex items-center justify-center">
-                <Bell className="w-4 h-4 text-foreground" />
-              </div>
-              <div className="text-left">
-                <p className="text-sm font-medium text-foreground">Notifications</p>
-                <p className="text-xs text-muted-foreground">Gérer les alertes</p>
-              </div>
-            </div>
-            {isNotificationsOpen ? (
-              <ChevronDown className="w-4 h-4 text-muted-foreground" />
-            ) : (
-              <ChevronRight className="w-4 h-4 text-muted-foreground" />
-            )}
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2">
-            <div className="bg-card/20 rounded-xl p-4">
-              <UserNotifications />
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
+        <CollapsibleSettingItem
+          icon={Bell}
+          label="Notifications"
+          sublabel="Gérer les alertes"
+          isOpen={isNotificationsOpen}
+          onOpenChange={setIsNotificationsOpen}
+        >
+          <UserNotifications isEmbedded />
+        </CollapsibleSettingItem>
 
         <SettingItem 
           icon={Globe} 
           label="Langue & thème" 
           sublabel="Apparence de l'application"
-          onClick={() => navigate("/settings")}
+          onClick={() => toast({ title: "Bientôt disponible", description: "Cette fonctionnalité arrive prochainement" })}
         />
 
-        {/* Blocked Users - Collapsible */}
-        <Collapsible open={isBlockedUsersOpen} onOpenChange={setIsBlockedUsersOpen}>
-          <CollapsibleTrigger className="w-full flex items-center justify-between py-3 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-destructive/10 flex items-center justify-center">
-                <UserX className="w-4 h-4 text-destructive" />
-              </div>
-              <div className="text-left">
-                <p className="text-sm font-medium text-foreground">Utilisateurs bloqués</p>
-                <p className="text-xs text-muted-foreground">Gérer les blocages</p>
-              </div>
-            </div>
-            {isBlockedUsersOpen ? (
-              <ChevronDown className="w-4 h-4 text-muted-foreground" />
-            ) : (
-              <ChevronRight className="w-4 h-4 text-muted-foreground" />
-            )}
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2">
-            <div className="bg-card/20 rounded-xl p-4">
-              <BlockedUsersSection compact />
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
+        <CollapsibleSettingItem
+          icon={UserX}
+          iconColor="text-destructive"
+          iconBg="bg-destructive/10"
+          label="Utilisateurs bloqués"
+          sublabel="Gérer les blocages"
+          isOpen={isBlockedUsersOpen}
+          onOpenChange={setIsBlockedUsersOpen}
+        >
+          <BlockedUsersSection compact />
+        </CollapsibleSettingItem>
 
         {/* ========== 3. SÉCURITÉ & CONFIDENTIALITÉ ========== */}
         <SectionHeader icon={Lock} title="Sécurité & confidentialité" />
         
         <SettingItem 
-          icon={Lock} 
+          icon={Lock}
+          iconColor="text-gold"
+          iconBg="bg-gold/10"
           label="Modifier le mot de passe" 
           sublabel="Changer votre mot de passe"
-          onClick={() => navigate("/security")}
+          onClick={() => setIsPasswordDialogOpen(true)}
         />
         
-        <SettingItem 
-          icon={Shield} 
-          label="Authentification à deux facteurs" 
-          sublabel="Activer la double authentification"
-          onClick={() => navigate("/security")}
-        />
+        <CollapsibleSettingItem
+          icon={Shield}
+          iconColor="text-green-500"
+          iconBg="bg-green-500/10"
+          label="Authentification à deux facteurs"
+          sublabel="Sécurité renforcée"
+          isOpen={is2FAOpen}
+          onOpenChange={setIs2FAOpen}
+        >
+          <TwoFactorSection />
+        </CollapsibleSettingItem>
         
-        <SettingItem 
-          icon={Database} 
-          label="Mes données personnelles" 
+        <CollapsibleSettingItem
+          icon={Database}
+          iconColor="text-blue-400"
+          iconBg="bg-blue-500/10"
+          label="Mes données personnelles"
           sublabel="Télécharger ou supprimer vos données"
-          onClick={() => navigate("/security")}
-        />
+          isOpen={isGDPROpen}
+          onOpenChange={setIsGDPROpen}
+        >
+          <GDPRSection />
+        </CollapsibleSettingItem>
         
         <SettingItem 
-          icon={FileCheck} 
+          icon={FileCheck}
+          iconColor="text-purple-400"
+          iconBg="bg-purple-500/10"
           label="Gérer mes consentements" 
           sublabel="Cookies, marketing, analytics"
-          onClick={() => navigate("/security")}
+          onClick={() => navigate("/legal/privacy-policy")}
         />
         
-        <SettingItem 
-          icon={Activity} 
-          label="Historique de connexion" 
+        <CollapsibleSettingItem
+          icon={Activity}
+          iconColor="text-plum-light"
+          iconBg="bg-plum/30"
+          label="Historique de connexion"
           sublabel="Voir l'activité de votre compte"
-          onClick={() => navigate("/security")}
-        />
+          isOpen={isHistoryOpen}
+          onOpenChange={setIsHistoryOpen}
+        >
+          <LoginHistorySection />
+        </CollapsibleSettingItem>
 
         <div className="pt-2 space-y-1">
           <button 
@@ -253,50 +324,40 @@ const UserSettings = () => {
             <span className="text-sm font-medium text-orange-400">Se déconnecter</span>
           </button>
           
-          <button 
-            onClick={() => navigate("/security")}
-            className="w-full flex items-center gap-3 py-3 px-4 bg-card/30 rounded-xl hover:bg-destructive/10 transition-colors"
-          >
-            <div className="w-9 h-9 rounded-full bg-destructive/10 flex items-center justify-center">
-              <Trash2 className="w-4 h-4 text-destructive" />
-            </div>
-            <span className="text-sm font-medium text-destructive">Supprimer le compte</span>
-          </button>
+          <SettingItem
+            icon={Trash2}
+            iconColor="text-destructive"
+            iconBg="bg-destructive/10"
+            label="Supprimer le compte"
+            sublabel="Action irréversible"
+            danger
+            onClick={() => setIsDeleteDialogOpen(true)}
+          />
         </div>
 
         {/* ========== 4. AIDE ========== */}
         <SectionHeader icon={HelpCircle} title="Aide" />
         
-        <Collapsible open={isHelpOpen} onOpenChange={setIsHelpOpen}>
-          <CollapsibleTrigger className="w-full flex items-center justify-between py-3 px-4 bg-card/30 rounded-xl hover:bg-card/50 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-blue-500/10 flex items-center justify-center">
-                <HelpCircle className="w-4 h-4 text-blue-400" />
-              </div>
-              <div className="text-left">
-                <p className="text-sm font-medium text-foreground">Support & feedback</p>
-                <p className="text-xs text-muted-foreground">Contactez-nous</p>
-              </div>
-            </div>
-            {isHelpOpen ? (
-              <ChevronDown className="w-4 h-4 text-muted-foreground" />
-            ) : (
-              <ChevronRight className="w-4 h-4 text-muted-foreground" />
-            )}
-          </CollapsibleTrigger>
-          <CollapsibleContent className="mt-2">
-            <div className="bg-card/20 rounded-xl p-3 space-y-1">
-              <button className="w-full flex items-center gap-3 py-2.5 px-4 bg-card/20 rounded-lg hover:bg-card/40 transition-colors">
-                <AlertTriangle className="w-4 h-4 text-orange-400" />
-                <span className="text-sm text-foreground">Signaler un problème</span>
-              </button>
-              <button className="w-full flex items-center gap-3 py-2.5 px-4 bg-card/20 rounded-lg hover:bg-card/40 transition-colors">
-                <MessageSquare className="w-4 h-4 text-green-400" />
-                <span className="text-sm text-foreground">Donnez-nous votre avis</span>
-              </button>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
+        <CollapsibleSettingItem
+          icon={HelpCircle}
+          iconColor="text-blue-400"
+          iconBg="bg-blue-500/10"
+          label="Support & feedback"
+          sublabel="Contactez-nous"
+          isOpen={isHelpOpen}
+          onOpenChange={setIsHelpOpen}
+        >
+          <div className="space-y-1 -m-2">
+            <button className="w-full flex items-center gap-3 py-2.5 px-4 bg-card/20 rounded-lg hover:bg-card/40 transition-colors">
+              <AlertTriangle className="w-4 h-4 text-orange-400" />
+              <span className="text-sm text-foreground">Signaler un problème</span>
+            </button>
+            <button className="w-full flex items-center gap-3 py-2.5 px-4 bg-card/20 rounded-lg hover:bg-card/40 transition-colors">
+              <MessageSquare className="w-4 h-4 text-green-400" />
+              <span className="text-sm text-foreground">Donnez-nous votre avis</span>
+            </button>
+          </div>
+        </CollapsibleSettingItem>
 
         <SettingItem 
           icon={BookOpen} 
@@ -312,6 +373,21 @@ const UserSettings = () => {
           onClick={() => navigate("/legal/terms-of-use")}
         />
       </div>
+
+      {/* Dialogs */}
+      <ChangeEmailDialog
+        open={isEmailDialogOpen}
+        onOpenChange={setIsEmailDialogOpen}
+        currentEmail={user?.email || ""}
+      />
+      <ChangePasswordDialog
+        open={isPasswordDialogOpen}
+        onOpenChange={setIsPasswordDialogOpen}
+      />
+      <DeleteAccountDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+      />
     </section>
   );
 };
