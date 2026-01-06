@@ -143,20 +143,7 @@ export const CreatorInbox = () => {
   const isEmpty = !isLoading && conversations.length === 0;
 
   return (
-    <div className="flex flex-col border-t border-border/50">
-      {/* Header */}
-      <div className="flex items-center justify-between py-4">
-        <div className="flex items-center gap-2">
-          <Inbox className="h-5 w-5" />
-          <span className="font-serif text-lg">Boîte de réception</span>
-        </div>
-        {totalUnread > 0 && (
-          <Badge variant="destructive" className="text-xs">
-            {totalUnread} non lu{totalUnread > 1 ? "s" : ""}
-          </Badge>
-        )}
-      </div>
-
+    <div className="flex flex-col">
       {isLoading ? (
         <div className="flex items-center justify-center py-6">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
