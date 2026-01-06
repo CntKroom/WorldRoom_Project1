@@ -50,12 +50,6 @@ const UserFavorites = () => {
 
   return (
     <section className="px-6 mb-6">
-      <div className="mb-4">
-        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-          Mes Favoris
-        </h3>
-      </div>
-
       <div className="bg-card/30 backdrop-blur-sm border border-border/30 rounded-2xl p-4">
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
