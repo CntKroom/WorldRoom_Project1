@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { LevelUpNotification } from "@/components/LevelUpNotification";
 import { EmailVerificationRequired } from "@/components/EmailVerificationRequired";
@@ -15,8 +15,6 @@ import Auth from "./pages/Auth";
 import Shop from "./pages/Shop";
 import CreatorDashboard from "./pages/CreatorDashboard";
 import BecomeCreator from "./pages/BecomeCreator";
-import Settings from "./pages/Settings";
-import SecuritySettings from "./pages/SecuritySettings";
 import NotFound from "./pages/NotFound";
 import ResetPassword from "./pages/ResetPassword";
 import PersonalSpace from "./pages/PersonalSpace";
@@ -55,14 +53,18 @@ const AppContent = () => {
           <Route path="/shop" element={<Shop />} />
           <Route path="/creator" element={<CreatorDashboard />} />
           <Route path="/become-creator" element={<BecomeCreator />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/security" element={<SecuritySettings />} />
+          {/* Redirect old settings routes to profile */}
+          <Route path="/settings" element={<Navigate to="/profile" replace />} />
+          <Route path="/security" element={<Navigate to="/profile" replace />} />
           <Route path="/personal-space" element={<PersonalSpace />} />
           <Route path="/legal/terms" element={<TermsOfUse />} />
+          <Route path="/legal/terms-of-use" element={<TermsOfUse />} />
           <Route path="/legal/sales" element={<TermsOfSale />} />
           <Route path="/legal/privacy" element={<PrivacyPolicy />} />
+          <Route path="/legal/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/legal/cookies" element={<CookiesPolicy />} />
           <Route path="/legal/community" element={<CommunityGuidelines />} />
+          <Route path="/legal/community-guidelines" element={<CommunityGuidelines />} />
           <Route path="/legal/notice" element={<LegalNotice />} />
           <Route path="/legal/adult-only" element={<AdultOnly />} />
           <Route path="/legal/contact" element={<Contact />} />
