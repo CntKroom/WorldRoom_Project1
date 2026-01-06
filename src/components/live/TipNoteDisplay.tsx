@@ -66,38 +66,10 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     return () => clearTimeout(timer);
   }, [currentNote]);
 
-  // Subscribe to new tip notes
+  // Subscribe to new tip notes (real-time only, no history fetch)
   useEffect(() => {
     if (!liveId) return;
 
-    // Initial fetch of recent tip notes
-    const fetchRecent = async () => {
-      const { data } = await supabase
-        .from("tip_notes")
-        .select("*")
-        .eq("live_id", liveId)
-        .order("created_at", { ascending: false })
-        .limit(5);
-
-      if (data && data.length > 0) {
-        // Filter based on viewer/creator mode
-        const filtered = data.filter(note => {
-          if (isCreator) return true; // Creator sees all
-          if (note.is_private) return false; // Non-creators don't see private
-          return true;
-        });
-
-        // Enrich and add to queue (reversed to show oldest first)
-        const enriched = await Promise.all(
-          filtered.reverse().map(note => enrichTipNote(note as TipNote))
-        );
-        setNoteQueue(enriched);
-      }
-    };
-
-    fetchRecent();
-
-    // Subscribe to new notes
     const channel = supabase
       .channel(`tip-notes-${liveId}`)
       .on(
