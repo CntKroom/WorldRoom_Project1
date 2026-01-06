@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { MessageSquareHeart, Loader2, Check, Lock, Globe } from "lucide-react";
+import { MessageSquareHeart, Loader2, Check, Lock, Globe, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Switch } from "@/components/ui/switch";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 interface TipNoteSettingsProps {
   onSettingsChange?: () => void;
@@ -25,6 +26,7 @@ const TipNoteSettings = ({ onSettingsChange }: TipNoteSettingsProps) => {
     publicPrice: 50, 
     privatePrice: 100 
   });
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -110,28 +112,37 @@ const TipNoteSettings = ({ onSettingsChange }: TipNoteSettingsProps) => {
   }
 
   return (
-    <div className="bg-card/50 border border-border/50 rounded-xl p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-crimson/10 flex items-center justify-center">
-            <MessageSquareHeart className="w-5 h-5 text-crimson" />
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div className="bg-card/50 border border-border/50 rounded-xl p-4">
+        <CollapsibleTrigger className="w-full">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-crimson/10 flex items-center justify-center">
+                <MessageSquareHeart className="w-5 h-5 text-crimson" />
+              </div>
+              <div className="text-left">
+                <h3 className="font-medium text-foreground">Tip Notes</h3>
+                <p className="text-sm text-muted-foreground">
+                  {tipNotesEnabled ? `Public: ${publicPrice} • Privé: ${privatePrice}` : "Désactivées"}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={tipNotesEnabled}
+                onCheckedChange={(checked) => {
+                  setTipNotesEnabled(checked);
+                  if (checked) setIsOpen(true);
+                }}
+                onClick={(e) => e.stopPropagation()}
+              />
+              <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            </div>
           </div>
-          <div>
-            <h3 className="font-medium text-foreground">Tip Notes</h3>
-            <p className="text-sm text-muted-foreground">
-              Messages payants de vos viewers
-            </p>
-          </div>
-        </div>
-        <Switch
-          checked={tipNotesEnabled}
-          onCheckedChange={setTipNotesEnabled}
-        />
-      </div>
+        </CollapsibleTrigger>
 
-      {tipNotesEnabled && (
-        <>
-          <div className="border-t border-border/50 pt-6 space-y-5">
+        <CollapsibleContent>
+          <div className="pt-4 mt-4 border-t border-border/50 space-y-5">
             {/* Public price */}
             <div className="space-y-2">
               <div className="flex items-center gap-2">
@@ -183,27 +194,25 @@ const TipNoteSettings = ({ onSettingsChange }: TipNoteSettingsProps) => {
                 Visible uniquement par vous sur le live
               </p>
             </div>
-          </div>
-        </>
-      )}
 
-      {hasChanges && (
-        <div className="border-t border-border/50 pt-4">
-          <Button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="w-full bg-primary hover:bg-primary/90"
-          >
-            {isSaving ? (
-              <Loader2 className="w-4 h-4 animate-spin mr-2" />
-            ) : (
-              <Check className="w-4 h-4 mr-2" />
+            {hasChanges && (
+              <Button
+                onClick={handleSave}
+                disabled={isSaving}
+                className="w-full bg-primary hover:bg-primary/90"
+              >
+                {isSaving ? (
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                ) : (
+                  <Check className="w-4 h-4 mr-2" />
+                )}
+                Enregistrer
+              </Button>
             )}
-            Enregistrer les modifications
-          </Button>
-        </div>
-      )}
-    </div>
+          </div>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
   );
 };
 
