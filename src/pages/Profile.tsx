@@ -12,7 +12,6 @@ import {
   UserFavorites,
   UserSettings,
 } from "@/components/profile";
-import UserSubscriptions from "@/components/profile/UserSubscriptions";
 import UserProgression from "@/components/profile/UserProgression";
 import { UserConversations } from "@/components/messaging";
 import { useAuth } from "@/hooks/useAuth";
@@ -181,14 +180,6 @@ const Profile = () => {
             <UserFavorites />
           </section>
 
-          <Separator className="mx-6 my-4 bg-border/30" />
-
-          {/* ====== SECTION: Abonnements ====== */}
-          <section className="animate-fade-in-up" style={{ animationDelay: "200ms" }}>
-            <UserSubscriptions />
-          </section>
-
-          <Separator className="mx-6 my-4 bg-border/30" />
 
           {/* ====== SECTION: Messages ====== */}
           <section className="px-6 animate-fade-in-up" style={{ animationDelay: "225ms" }}>
