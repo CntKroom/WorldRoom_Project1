@@ -32,9 +32,9 @@ export const ConversationView = ({
   const [newMessage, setNewMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to bottom when messages change
+  // Display at bottom immediately
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
+    messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
   }, [conversation.messages]);
 
   const handleSend = async () => {
