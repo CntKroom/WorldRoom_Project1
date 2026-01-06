@@ -65,7 +65,10 @@ export default {
           soft: "hsl(var(--gold-soft))",
           bright: "hsl(var(--gold-bright))",
         },
-        rose: "hsl(var(--rose))",
+        rose: {
+          DEFAULT: "hsl(var(--rose))",
+          light: "hsl(var(--rose-light))",
+        },
         velvet: "hsl(var(--velvet))",
       },
       borderRadius: {
