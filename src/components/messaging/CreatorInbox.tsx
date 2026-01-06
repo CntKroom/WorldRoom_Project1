@@ -140,8 +140,11 @@ export const CreatorInbox = () => {
     </div>
   );
 
+  // Compact view when empty
+  const isEmpty = !isLoading && conversations.length === 0;
+
   return (
-    <div className="h-[500px] flex flex-col">
+    <div className={isEmpty ? "" : "h-[500px] flex flex-col"}>
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-border/50">
         <div className="flex items-center gap-2">
@@ -156,16 +159,13 @@ export const CreatorInbox = () => {
       </div>
 
       {isLoading ? (
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex-1 flex items-center justify-center py-8">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
-      ) : conversations.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-center py-8 text-muted-foreground">
-          <MessageCircle className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p>Aucun message reçu</p>
-          <p className="text-xs mt-1">
-            Les messages payants de vos fans apparaîtront ici
-          </p>
+      ) : isEmpty ? (
+        <div className="flex items-center justify-center gap-3 py-6 text-muted-foreground">
+          <MessageCircle className="h-5 w-5 opacity-50" />
+          <p className="text-sm">Aucun message reçu</p>
         </div>
       ) : (
         <Tabs defaultValue="new" className="flex-1 flex flex-col pt-4">
