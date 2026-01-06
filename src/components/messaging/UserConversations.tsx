@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Loader2, MessagesSquare } from "lucide-react";
+import { MessageCircle, Loader2, MessagesSquare, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "@/hooks/use-toast";
@@ -24,6 +25,7 @@ export const UserConversations = () => {
     useState<Conversation | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [messagePrice, setMessagePrice] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     fetchUserConversations();
@@ -131,9 +133,9 @@ export const UserConversations = () => {
             </p>
           </div>
         ) : (
-          <ScrollArea className="h-[400px] pr-4">
+          <>
             <div className="space-y-2">
-              {conversations.map((conv) => (
+              {(showAll ? conversations : conversations.slice(0, 3)).map((conv) => (
                 <div
                   key={conv.partnerId}
                   className="flex items-start gap-3 p-3 rounded-lg border border-border/50 hover:bg-muted/50 cursor-pointer transition-colors"
@@ -182,7 +184,18 @@ export const UserConversations = () => {
                 </div>
               ))}
             </div>
-          </ScrollArea>
+            {!showAll && conversations.length > 3 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full mt-3 text-xs text-muted-foreground"
+                onClick={() => setShowAll(true)}
+              >
+                <ChevronDown className="h-4 w-4 mr-1" />
+                Voir plus ({conversations.length - 3})
+              </Button>
+            )}
+          </>
         )}
       </CardContent>
     </Card>
