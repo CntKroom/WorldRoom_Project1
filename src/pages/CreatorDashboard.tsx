@@ -101,9 +101,42 @@ const CreatorDashboard = () => {
   const { conversations, fetchConversations } = usePrivateMessages();
   const totalUnreadMessages = conversations.reduce((acc, c) => acc + c.unreadCount, 0);
 
-  // Fetch conversations on mount
+  // Fetch conversations on mount and listen for new messages in realtime
   useEffect(() => {
     fetchConversations();
+
+    // Subscribe to new private messages in realtime
+    const channel = supabase
+      .channel('dashboard-messages')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'private_messages'
+        },
+        () => {
+          // Refresh conversations when a new message arrives
+          fetchConversations();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'private_messages'
+        },
+        () => {
+          // Refresh when message is marked as read
+          fetchConversations();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [fetchConversations]);
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
 
