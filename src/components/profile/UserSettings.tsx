@@ -32,7 +32,7 @@ const UserSettings = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="px-6">
+    <section className="px-6 mt-4">
       <div className="bg-card/50 rounded-xl border border-border/20 overflow-hidden">
         <h3 className="text-sm font-medium text-muted-foreground px-4 py-3 uppercase tracking-wider border-b border-border/10">
           Paramètres
