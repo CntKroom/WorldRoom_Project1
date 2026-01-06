@@ -780,7 +780,13 @@ const CreatorDashboard = () => {
         />
 
         {/* Inbox Modal */}
-        <Dialog open={showInbox} onOpenChange={setShowInbox}>
+        <Dialog open={showInbox} onOpenChange={(open) => {
+          setShowInbox(open);
+          if (!open) {
+            // Refresh conversations when closing to update unread count
+            fetchConversations();
+          }
+        }}>
           <DialogContent className="max-w-lg max-h-[80vh] overflow-hidden p-0">
             <div className="px-6 py-6 overflow-y-auto max-h-[calc(80vh-20px)]">
               <CreatorInbox />
