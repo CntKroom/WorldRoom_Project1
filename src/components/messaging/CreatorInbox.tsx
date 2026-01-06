@@ -102,7 +102,7 @@ export const CreatorInbox = () => {
     showNewBadge?: boolean;
   }) => (
     <div
-      className="flex items-start gap-3 p-3 rounded-lg border border-crimson/40 hover:border-crimson hover:bg-muted/50 cursor-pointer transition-colors"
+      className="flex items-start gap-3 p-3 rounded-lg border border-rose/40 hover:border-rose hover:bg-muted/50 cursor-pointer transition-colors"
       onClick={() => handleSelectConversation(conv)}
     >
       <Avatar className="h-10 w-10">
