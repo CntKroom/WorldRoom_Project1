@@ -9,6 +9,7 @@ import { MessageCircle, Sparkles, Loader2, Inbox, MessagesSquare } from "lucide-
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 export const CreatorInbox = () => {
   const {
@@ -25,8 +26,29 @@ export const CreatorInbox = () => {
     useState<Conversation | null>(null);
   const [isSending, setIsSending] = useState(false);
 
+  // Fetch conversations on mount and listen for realtime updates
   useEffect(() => {
     fetchConversations();
+
+    // Subscribe to new private messages in realtime
+    const channel = supabase
+      .channel('inbox-messages')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'private_messages'
+        },
+        () => {
+          fetchConversations();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [fetchConversations]);
 
   // Update selected conversation when conversations change
