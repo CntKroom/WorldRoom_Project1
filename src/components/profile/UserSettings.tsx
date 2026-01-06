@@ -185,8 +185,11 @@ const UserSettings = () => {
   const handleLogout = async () => {
     try {
       await signOut();
-      navigate("/auth");
-      toast({ title: "Déconnexion réussie" });
+      toast({
+        title: "Déconnexion réussie",
+        description: "À bientôt !",
+      });
+      navigate("/");
     } catch (error) {
       toast({ title: "Erreur lors de la déconnexion", variant: "destructive" });
     }
