@@ -172,12 +172,12 @@ export const UserConversations = () => {
                     <p className="text-xs text-muted-foreground truncate mt-0.5">
                       {conv.lastMessage}
                     </p>
-                    {conv.hasCreatorReplied && (
+                    {conv.hasCreatorReplied && conv.unreadCount > 0 && (
                       <Badge
                         variant="secondary"
                         className="text-[10px] mt-1 px-1.5 py-0"
                       >
-                        Réponse du créateur
+                        Message reçu
                       </Badge>
                     )}
                   </div>
