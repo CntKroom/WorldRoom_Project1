@@ -1,9 +1,10 @@
-import { Heart, Plus, User, Loader2 } from "lucide-react";
+import { Heart, Plus, User, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 
 interface FavoriteCreator {
   id: string;
@@ -20,6 +21,7 @@ const UserFavorites = () => {
   const { user } = useAuth();
   const [favorites, setFavorites] = useState<FavoriteCreator[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -28,7 +30,6 @@ const UserFavorites = () => {
     }
 
     const fetchFavorites = async () => {
-      // Use public_profiles view to avoid RLS issues with profiles table
       const { data, error } = await supabase
         .from("user_favorites")
         .select(`
@@ -48,41 +49,71 @@ const UserFavorites = () => {
     fetchFavorites();
   }, [user]);
 
+  const handleRemoveFavorite = async (e: React.MouseEvent, favoriteId: string, creatorName: string) => {
+    e.stopPropagation();
+    if (!user || removingId) return;
+
+    setRemovingId(favoriteId);
+    
+    const { error } = await supabase
+      .from("user_favorites")
+      .delete()
+      .eq("id", favoriteId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de retirer ce favori",
+        variant: "destructive",
+      });
+    } else {
+      setFavorites(prev => prev.filter(f => f.id !== favoriteId));
+      toast({
+        title: "Favori retiré",
+        description: `${creatorName} a été retiré de vos favoris`,
+      });
+    }
+    setRemovingId(null);
+  };
+
   return (
     <section className="px-6 mb-6">
-      <div className="bg-card/30 backdrop-blur-sm border border-border/30 rounded-2xl p-4">
+      <div className="bg-card/30 backdrop-blur-sm border border-border/30 rounded-2xl p-3">
         {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          <div className="flex items-center justify-center py-4">
+            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
           </div>
         ) : favorites.length === 0 ? (
-          <div className="text-center py-6">
-            <div className="w-14 h-14 rounded-full bg-rose/10 flex items-center justify-center mx-auto mb-3">
-              <Heart className="w-7 h-7 text-rose" />
+          <div className="text-center py-4">
+            <div className="w-10 h-10 rounded-full bg-rose/10 flex items-center justify-center mx-auto mb-2">
+              <Heart className="w-5 h-5 text-rose" />
             </div>
-            <p className="text-sm text-muted-foreground mb-3">
+            <p className="text-xs text-muted-foreground mb-2">
               Aucun créateur favori
             </p>
             <Button
               size="sm"
               variant="outline"
               onClick={() => navigate("/")}
-              className="border-primary/30 text-primary hover:bg-primary/10"
+              className="border-primary/30 text-primary hover:bg-primary/10 h-7 text-xs"
             >
-              <Plus className="w-4 h-4 mr-2" />
-              Découvrir des créateurs
+              <Plus className="w-3 h-3 mr-1" />
+              Découvrir
             </Button>
           </div>
         ) : (
-          <>
-            <div className="grid grid-cols-3 gap-3 mb-3">
-              {favorites.map((fav) => (
+          <div className="flex items-center gap-3 overflow-x-auto hide-scrollbar py-1">
+            {favorites.map((fav) => (
+              <div
+                key={fav.id}
+                className="relative flex-shrink-0 group"
+              >
                 <button
-                  key={fav.id}
                   onClick={() => navigate(`/creator/${fav.creator_id}`)}
-                  className="flex flex-col items-center p-2 rounded-xl hover:bg-card/50 transition-colors"
+                  className="flex flex-col items-center"
                 >
-                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-rose/30 mb-2">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-rose/30">
                     {fav.creator?.avatar_url ? (
                       <img
                         src={fav.creator.avatar_url}
@@ -91,28 +122,34 @@ const UserFavorites = () => {
                       />
                     ) : (
                       <div className="w-full h-full bg-muted flex items-center justify-center">
-                        <User className="w-6 h-6 text-muted-foreground" />
+                        <User className="w-5 h-5 text-muted-foreground" />
                       </div>
                     )}
                   </div>
-                  <span className="text-xs text-foreground truncate max-w-full">
+                  <span className="text-[10px] text-foreground truncate max-w-[60px] mt-1">
                     {fav.creator?.username || "Créateur"}
                   </span>
                 </button>
-              ))}
-            </div>
-            {favorites.length > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/search")}
-                className="w-full text-xs text-muted-foreground hover:text-foreground"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Ajouter un créateur
-              </Button>
-            )}
-          </>
+                <button
+                  onClick={(e) => handleRemoveFavorite(e, fav.id, fav.creator?.username || "Créateur")}
+                  disabled={removingId === fav.id}
+                  className="absolute -top-1 -right-1 w-5 h-5 bg-destructive/90 hover:bg-destructive rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                >
+                  {removingId === fav.id ? (
+                    <Loader2 className="w-3 h-3 text-destructive-foreground animate-spin" />
+                  ) : (
+                    <X className="w-3 h-3 text-destructive-foreground" />
+                  )}
+                </button>
+              </div>
+            ))}
+            <button
+              onClick={() => navigate("/search")}
+              className="flex-shrink-0 w-12 h-12 rounded-full border-2 border-dashed border-border/50 flex items-center justify-center hover:border-primary/50 hover:bg-primary/5 transition-colors"
+            >
+              <Plus className="w-5 h-5 text-muted-foreground" />
+            </button>
+          </div>
         )}
       </div>
     </section>
