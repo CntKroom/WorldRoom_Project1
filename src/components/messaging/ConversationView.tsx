@@ -1,9 +1,8 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { Conversation, PrivateMessage } from "@/hooks/usePrivateMessages";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Send, Coins, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
@@ -30,12 +29,6 @@ export const ConversationView = ({
   isSending = false,
 }: ConversationViewProps) => {
   const [newMessage, setNewMessage] = useState("");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // Display at bottom immediately
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "instant" });
-  }, [conversation.messages]);
 
   const handleSend = async () => {
     if (!newMessage.trim() || isSending) return;
@@ -84,8 +77,8 @@ export const ConversationView = ({
       </div>
 
       {/* Messages */}
-      <ScrollArea className="flex-1 p-4">
-        <div className="space-y-4">
+      <div className="flex-1 overflow-y-auto flex flex-col-reverse p-4">
+        <div className="space-y-4 flex flex-col">
           {conversation.messages.map((msg) => {
             const isFromCreator = msg.is_creator_reply;
             const isMyMessage = isCreator ? isFromCreator : !isFromCreator;
@@ -130,9 +123,8 @@ export const ConversationView = ({
               </div>
             );
           })}
-          <div ref={messagesEndRef} />
         </div>
-      </ScrollArea>
+      </div>
 
       {/* Input */}
       <div className="p-4 border-t border-border/50">
