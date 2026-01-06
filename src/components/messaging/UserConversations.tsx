@@ -106,20 +106,7 @@ export const UserConversations = () => {
 
   return (
     <Card className="bg-card/30 backdrop-blur-sm border-primary/20">
-      <CardHeader className="pb-4">
-        <CardTitle className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-base">
-            <MessagesSquare className="h-5 w-5" />
-            Mes conversations
-          </div>
-          {totalUnread > 0 && (
-            <Badge variant="destructive" className="text-xs">
-              {totalUnread} non lu{totalUnread > 1 ? "s" : ""}
-            </Badge>
-          )}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+      <CardContent className="py-4">
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
