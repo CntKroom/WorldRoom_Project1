@@ -657,7 +657,9 @@ const CreatorDashboard = () => {
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
 
-                  <Separator className="my-2" />
+                  <div className="py-2 px-4">
+                    <Separator />
+                  </div>
 
                   <button 
                     onClick={() => navigate("/settings/account")}
