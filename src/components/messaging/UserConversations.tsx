@@ -88,7 +88,7 @@ export const UserConversations = () => {
   // If a conversation is selected, show the conversation view
   if (selectedConversation) {
     return (
-      <Card className="bg-card/30 backdrop-blur-sm border-rose/40">
+      <Card className="bg-card/30 backdrop-blur-sm border-primary/20">
         <CardContent className="p-0 h-[500px]">
           <ConversationView
             conversation={selectedConversation}
@@ -105,7 +105,7 @@ export const UserConversations = () => {
   }
 
   return (
-    <Card className="bg-card/30 backdrop-blur-sm border-rose/40">
+    <Card className="bg-card/30 backdrop-blur-sm border-primary/20">
       <CardHeader className="pb-4">
         <CardTitle className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-base">
