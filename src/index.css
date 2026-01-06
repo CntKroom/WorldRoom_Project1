@@ -45,6 +45,7 @@
     --gold-soft: 45 50% 70%;
     --gold-bright: 45 80% 60%;
     --rose: 340 40% 50%;
+    --rose-light: 340 50% 65%;
     --velvet: 300 20% 12%;
   }
 
@@ -85,6 +86,7 @@
     --gold-soft: 45 50% 70%;
     --gold-bright: 45 80% 60%;
     --rose: 340 40% 50%;
+    --rose-light: 340 50% 65%;
     --velvet: 300 20% 12%;
   }
 }
