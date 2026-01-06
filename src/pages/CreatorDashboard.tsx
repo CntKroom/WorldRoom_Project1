@@ -607,7 +607,7 @@ const CreatorDashboard = () => {
                     </div>
                   </div>
 
-                  <Separator className="my-2" />
+                  <Separator className="my-2 mx-auto w-2/3" />
 
                   <button className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-background/30 transition-colors">
                     <div className="flex items-center gap-3">
@@ -657,7 +657,7 @@ const CreatorDashboard = () => {
                     <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </button>
 
-                  <Separator className="my-2" />
+                  <Separator className="my-2 mx-auto w-2/3" />
 
                   <button 
                     onClick={() => navigate("/settings/account")}
