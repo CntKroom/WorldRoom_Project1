@@ -143,7 +143,7 @@ export const CreatorInbox = () => {
   const isEmpty = !isLoading && conversations.length === 0;
 
   return (
-    <div className={isEmpty ? "" : "h-[500px] flex flex-col"}>
+    <div className="flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-border/50">
         <div className="flex items-center gap-2">
@@ -167,7 +167,7 @@ export const CreatorInbox = () => {
           <p className="text-sm">Aucun message reçu</p>
         </div>
       ) : (
-        <Tabs defaultValue="new" className="flex-1 flex flex-col pt-4">
+        <Tabs defaultValue="new" className="flex flex-col pt-4">
           <TabsList className="grid w-full grid-cols-2 mb-4">
             <TabsTrigger value="new" className="gap-2">
               <Sparkles className="h-4 w-4" />
@@ -189,16 +189,16 @@ export const CreatorInbox = () => {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="new" className="flex-1 mt-0">
-            <ScrollArea className="h-[350px]">
-              {newMessages.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p className="text-sm">Aucun nouveau message</p>
-                  <p className="text-xs mt-1">
-                    Les premiers messages de nouveaux fans apparaîtront ici
-                  </p>
-                </div>
-              ) : (
+          <TabsContent value="new" className="mt-0">
+            {newMessages.length === 0 ? (
+              <div className="text-center py-4 text-muted-foreground">
+                <p className="text-sm">Aucun nouveau message</p>
+                <p className="text-xs mt-1">
+                  Les premiers messages de nouveaux fans apparaîtront ici
+                </p>
+              </div>
+            ) : (
+              <ScrollArea className="max-h-[350px]">
                 <div className="space-y-2 pr-4">
                   {newMessages.map((conv) => (
                     <ConversationItem
@@ -208,27 +208,27 @@ export const CreatorInbox = () => {
                     />
                   ))}
                 </div>
-              )}
-            </ScrollArea>
+              </ScrollArea>
+            )}
           </TabsContent>
 
-          <TabsContent value="conversations" className="flex-1 mt-0">
-            <ScrollArea className="h-[350px]">
-              {ongoingConversations.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p className="text-sm">Aucune conversation en cours</p>
-                  <p className="text-xs mt-1">
-                    Répondez à un nouveau message pour démarrer une conversation
-                  </p>
-                </div>
-              ) : (
+          <TabsContent value="conversations" className="mt-0">
+            {ongoingConversations.length === 0 ? (
+              <div className="text-center py-4 text-muted-foreground">
+                <p className="text-sm">Aucune conversation en cours</p>
+                <p className="text-xs mt-1">
+                  Répondez à un nouveau message pour démarrer une conversation
+                </p>
+              </div>
+            ) : (
+              <ScrollArea className="max-h-[350px]">
                 <div className="space-y-2 pr-4">
                   {ongoingConversations.map((conv) => (
                     <ConversationItem key={conv.partnerId} conv={conv} />
                   ))}
                 </div>
-              )}
-            </ScrollArea>
+              </ScrollArea>
+            )}
           </TabsContent>
         </Tabs>
       )}
