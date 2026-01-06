@@ -102,13 +102,13 @@ export const ConversationView = ({
               >
                 <div
                   className={cn(
-                    "rounded-2xl px-4 py-2",
+                    "rounded-2xl px-4 py-2 overflow-hidden",
                     isMyMessage
                       ? "bg-primary text-primary-foreground rounded-br-md"
                       : "bg-muted rounded-bl-md"
                   )}
                 >
-                  <p className="text-sm whitespace-pre-wrap break-words">
+                  <p className="text-sm whitespace-pre-wrap break-all">
                     {msg.message}
                   </p>
                 </div>
