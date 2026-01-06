@@ -68,22 +68,29 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
         return;
       }
 
+      // Check if this note should be visible to the current user
+      const shouldDisplay = isCreator || !next.is_private;
+
       setCurrentNote(next);
       setNoteQueue(rest);
-      setIsVisible(true);
+      
+      // Only show visually if allowed to see it
+      if (shouldDisplay) {
+        setIsVisible(true);
+      }
 
       // Clear any existing timer
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
 
-      // Hide after remaining time
+      // Hide after remaining time (even for hidden private notes, to keep sync)
       timerRef.current = setTimeout(() => {
         setIsVisible(false);
-        setTimeout(() => setCurrentNote(null), 300);
+        setTimeout(() => setCurrentNote(null), shouldDisplay ? 300 : 0);
       }, remainingTime);
     }
-  }, [noteQueue, currentNote, getRemainingTime]);
+  }, [noteQueue, currentNote, getRemainingTime, isCreator]);
 
   // Cleanup timer on unmount
   useEffect(() => {
@@ -101,6 +108,7 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     const fetchActiveTipNotes = async () => {
       const cutoffTime = new Date(Date.now() - DISPLAY_DURATION_MS).toISOString();
       
+      // Fetch ALL tip notes (including private) to maintain sync
       const { data } = await supabase
         .from("tip_notes")
         .select("*")
@@ -112,9 +120,6 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
         const validNotes: TipNote[] = [];
         
         for (const note of data) {
-          // Filter based on viewer/creator mode
-          if (!isCreator && note.is_private) continue;
-          
           const remainingTime = getRemainingTime(note.created_at);
           if (remainingTime > 300) {
             const enriched = await enrichTipNote(note as TipNote);
@@ -130,9 +135,9 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     };
 
     fetchActiveTipNotes();
-  }, [liveId, isCreator, getRemainingTime]);
+  }, [liveId, getRemainingTime]);
 
-  // Subscribe to new tip notes in real-time
+  // Subscribe to new tip notes in real-time (ALL notes, including private)
   useEffect(() => {
     if (!liveId) return;
 
@@ -152,9 +157,6 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
           // Skip if already processed (from initial fetch)
           if (processedIdsRef.current.has(note.id)) return;
           processedIdsRef.current.add(note.id);
-          
-          // Filter based on viewer/creator mode
-          if (!isCreator && note.is_private) return;
 
           const remainingTime = getRemainingTime(note.created_at);
           if (remainingTime <= 300) return;
@@ -168,9 +170,11 @@ const TipNoteDisplay = ({ liveId, creatorId, variant = "viewer" }: TipNoteDispla
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [liveId, isCreator, getRemainingTime]);
+  }, [liveId, getRemainingTime]);
 
+  // Don't render anything if no note or if current note is private for non-creators
   if (!currentNote) return null;
+  if (!isCreator && currentNote.is_private) return null;
 
   return (
     <div
