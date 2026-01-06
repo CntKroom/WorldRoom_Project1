@@ -199,6 +199,18 @@ const UserSubscriptions = ({ embedded = false }: { embedded?: boolean }) => {
                         </p>
                         {getStatusBadge(subscription)}
                       </div>
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
+                        <Calendar className="w-3 h-3" />
+                        {subscription.expires_at ? (
+                          subscription.status === "cancelled" ? (
+                            <span>Accès jusqu'au {formatLocalDate(subscription.expires_at, "d MMM yyyy")}</span>
+                          ) : (
+                            <span>Renouvellement le {formatLocalDate(subscription.expires_at, "d MMM yyyy")}</span>
+                          )
+                        ) : (
+                          <span>Depuis le {formatLocalDate(subscription.started_at, "d MMM yyyy")}</span>
+                        )}
+                      </div>
                     </div>
                   </button>
                   <div className="flex items-center gap-2">
