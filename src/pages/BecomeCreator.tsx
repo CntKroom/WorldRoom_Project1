@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Sparkles, Loader2, User, FileText, Users } from "lucide-react";
+import { ArrowLeft, Sparkles, Loader2, User, FileText, Users, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { allCountries } from "@/lib/countries";
 
 type CreatorGender = "female" | "male";
 
@@ -20,6 +21,7 @@ const BecomeCreator = () => {
     displayName: "",
     bio: "",
     gender: null as CreatorGender | null,
+    country: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,6 +66,7 @@ const BecomeCreator = () => {
         creator_tags: [],
         creator_activated_at: new Date().toISOString(),
         creator_gender: formData.gender,
+        creator_country: formData.country || null,
       })
       .eq("id", user.id);
 
@@ -215,6 +218,31 @@ const BecomeCreator = () => {
               </div>
               <p className="text-xs text-muted-foreground mt-1">
                 Ce choix ne pourra pas être modifié après validation
+              </p>
+            </div>
+
+            {/* Country Selection */}
+            <div className="animate-fade-in-up" style={{ animationDelay: "250ms" }}>
+              <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2">
+                <MapPin className="w-4 h-4 text-muted-foreground" />
+                Pays (optionnel)
+              </label>
+              <select
+                value={formData.country}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, country: e.target.value }))
+                }
+                className="w-full h-11 px-3 rounded-md border border-border/50 bg-card/50 text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              >
+                <option value="">Sélectionner un pays</option>
+                {allCountries.map((country) => (
+                  <option key={country.code} value={country.name}>
+                    {country.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground mt-1">
+                Affiché sur votre profil public
               </p>
             </div>
 

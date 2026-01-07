@@ -948,6 +948,7 @@ export type Database = {
           created_at: string
           creator_activated_at: string | null
           creator_bio: string | null
+          creator_country: string | null
           creator_description: string | null
           creator_gender: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags: string[] | null
@@ -980,6 +981,7 @@ export type Database = {
           created_at?: string
           creator_activated_at?: string | null
           creator_bio?: string | null
+          creator_country?: string | null
           creator_description?: string | null
           creator_gender?: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags?: string[] | null
@@ -1012,6 +1014,7 @@ export type Database = {
           created_at?: string
           creator_activated_at?: string | null
           creator_bio?: string | null
+          creator_country?: string | null
           creator_description?: string | null
           creator_gender?: Database["public"]["Enums"]["creator_gender"] | null
           creator_tags?: string[] | null
