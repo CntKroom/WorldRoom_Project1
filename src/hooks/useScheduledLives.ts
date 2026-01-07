@@ -287,6 +287,21 @@ function mapScheduledLiveData(data: any): ScheduledLive {
   };
 }
 
+// Mapper for public data only - excludes sensitive creator-only fields
+function mapPublicScheduledLiveData(data: any): ScheduledLive {
+  return {
+    id: data.id,
+    creatorId: data.creator_id,
+    title: data.title,
+    description: null, // Not exposed publicly
+    type: data.type,
+    tags: data.tags || [],
+    scheduledAt: data.scheduled_at,
+    estimatedDurationMinutes: null, // Not exposed publicly
+    createdAt: data.created_at,
+  };
+}
+
 // Helper hook to fetch public scheduled lives for a creator
 export const useCreatorScheduledLives = (creatorId: string) => {
   const [scheduledLives, setScheduledLives] = useState<ScheduledLive[]>([]);
@@ -294,16 +309,17 @@ export const useCreatorScheduledLives = (creatorId: string) => {
 
   useEffect(() => {
     const fetchScheduledLives = async () => {
+      // Only fetch publicly visible columns - exclude description and estimated_duration_minutes
       const { data, error } = await supabase
         .from("lives")
-        .select("*")
+        .select("id, creator_id, title, type, tags, scheduled_at, created_at")
         .eq("creator_id", creatorId)
         .eq("status", "scheduled")
         .gte("scheduled_at", new Date().toISOString())
         .order("scheduled_at", { ascending: true });
 
       if (!error && data) {
-        setScheduledLives(data.map(mapScheduledLiveData));
+        setScheduledLives(data.map(mapPublicScheduledLiveData));
       }
       setIsLoading(false);
     };
