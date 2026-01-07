@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileText, Check, ChevronDown } from "lucide-react";
+import { allCountries } from "@/lib/countries";
 import type { LegalInfo } from "@/hooks/useCreatorPayout";
 
 interface LegalInfoFormProps {
@@ -12,45 +13,6 @@ interface LegalInfoFormProps {
   onSubmit: (data: Omit<LegalInfo, "id" | "is_verified">) => Promise<{ success: boolean }>;
   isSubmitting: boolean;
 }
-
-const countries = [
-  { code: "FR", name: "France" },
-  { code: "BE", name: "Belgique" },
-  { code: "CH", name: "Suisse" },
-  { code: "LU", name: "Luxembourg" },
-  { code: "MC", name: "Monaco" },
-  { code: "CA", name: "Canada" },
-  { code: "DE", name: "Allemagne" },
-  { code: "AT", name: "Autriche" },
-  { code: "ES", name: "Espagne" },
-  { code: "IT", name: "Italie" },
-  { code: "PT", name: "Portugal" },
-  { code: "NL", name: "Pays-Bas" },
-  { code: "GB", name: "Royaume-Uni" },
-  { code: "IE", name: "Irlande" },
-  { code: "PL", name: "Pologne" },
-  { code: "CZ", name: "République tchèque" },
-  { code: "SK", name: "Slovaquie" },
-  { code: "HU", name: "Hongrie" },
-  { code: "RO", name: "Roumanie" },
-  { code: "BG", name: "Bulgarie" },
-  { code: "HR", name: "Croatie" },
-  { code: "SI", name: "Slovénie" },
-  { code: "GR", name: "Grèce" },
-  { code: "SE", name: "Suède" },
-  { code: "DK", name: "Danemark" },
-  { code: "FI", name: "Finlande" },
-  { code: "NO", name: "Norvège" },
-  { code: "MT", name: "Malte" },
-  { code: "CY", name: "Chypre" },
-  { code: "EE", name: "Estonie" },
-  { code: "LV", name: "Lettonie" },
-  { code: "LT", name: "Lituanie" },
-  { code: "MA", name: "Maroc" },
-  { code: "TN", name: "Tunisie" },
-  { code: "SN", name: "Sénégal" },
-  { code: "CI", name: "Côte d'Ivoire" },
-].sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
 const statusOptions = [
   { value: "individual", label: "Particulier" },
@@ -191,7 +153,7 @@ export const LegalInfoForm = ({ initialData, onSubmit, isSubmitting }: LegalInfo
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
                 className="w-full h-9 px-3 rounded-md border border-input bg-background text-sm appearance-none"
               >
-                {countries.map((c) => (
+                {allCountries.map((c) => (
                   <option key={c.code} value={c.code}>
                     {c.name}
                   </option>
@@ -244,7 +206,7 @@ export const LegalInfoForm = ({ initialData, onSubmit, isSubmitting }: LegalInfo
             <div className="relative">
               <select
                 value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value as any })}
+                onChange={(e) => setForm({ ...form, status: e.target.value as "individual" | "self_employed" | "company" })}
                 className="w-full h-9 px-3 rounded-md border border-input bg-background text-sm appearance-none"
               >
                 {statusOptions.map((s) => (
