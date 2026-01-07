@@ -59,6 +59,7 @@ export interface CreatorLongTermStats {
   
   // Community
   totalFollowers: number;
+  totalSubscribers: number;
   newFollowersInPeriod: number;
   followerTrend: FollowerTrend[];
   loyalViewersCount: number;
@@ -188,6 +189,13 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
 
       const { data: newFollowersData, count: newFollowersCount } = await followersQuery;
       const newFollowersInPeriod = newFollowersCount || 0;
+
+      // Fetch paid subscribers count
+      const { count: totalSubscribers } = await supabase
+        .from("creator_subscriptions")
+        .select("*", { count: "exact", head: true })
+        .eq("creator_id", user.id)
+        .eq("is_active", true);
 
       // Build follower trend (group by day)
       const followersByDay = new Map<string, number>();
@@ -355,7 +363,7 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
       if (followerTrend.length > 1 && newFollowersInPeriod > 0) {
         insights.push({
           type: "success",
-          message: `+${newFollowersInPeriod} nouveaux abonnés sur la période`,
+          message: `+${newFollowersInPeriod} nouveaux followers sur la période`,
           metric: filter === "all" ? "Total" : `${filter === "today" ? "Aujourd'hui" : filter}`,
         });
       }
@@ -389,6 +397,7 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
         biggestDonationAllTime,
         topLives,
         totalFollowers: totalFollowers || 0,
+        totalSubscribers: totalSubscribers || 0,
         newFollowersInPeriod,
         followerTrend,
         loyalViewersCount,

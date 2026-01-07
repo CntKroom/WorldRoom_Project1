@@ -511,9 +511,9 @@ const CreatorLongTermStats = () => {
 
           {expandedSections.community && (
             <div className="mt-4 space-y-4">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <StatCard
-                  label="Total abonnés"
+                  label="Followers"
                   value={formatNumber(stats.totalFollowers)}
                   icon={Heart}
                   color="text-rose"
@@ -525,6 +525,15 @@ const CreatorLongTermStats = () => {
                   color="text-green-500"
                 />
                 <StatCard
+                  label="Abonnés"
+                  value={formatNumber(stats.totalSubscribers || 0)}
+                  icon={Crown}
+                  color="text-gold"
+                  subValue="payants"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <StatCard
                   label="Viewers fidèles"
                   value={stats.loyalViewersCount}
                   icon={Star}
@@ -534,7 +543,7 @@ const CreatorLongTermStats = () => {
                 <StatCard
                   label="Taux fidélité"
                   value={`${stats.loyalViewersPercentage}%`}
-                  icon={Crown}
+                  icon={TrendingUp}
                   color={stats.loyalViewersPercentage > 20 ? "text-gold" : "text-muted-foreground"}
                 />
               </div>
@@ -542,7 +551,7 @@ const CreatorLongTermStats = () => {
               {/* Follower Trend Chart */}
               {stats.followerTrend.length > 1 && (
                 <div className="mt-4">
-                  <p className="text-xs text-muted-foreground mb-2">Évolution des abonnés</p>
+                  <p className="text-xs text-muted-foreground mb-2">Évolution des followers</p>
                   <div className="h-32">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={stats.followerTrend}>
@@ -557,7 +566,7 @@ const CreatorLongTermStats = () => {
                         <Line
                           type="monotone"
                           dataKey="count"
-                          name="Nouveaux abonnés"
+                          name="Nouveaux followers"
                           stroke="hsl(var(--rose))"
                           strokeWidth={2}
                           dot={false}
