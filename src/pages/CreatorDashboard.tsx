@@ -83,6 +83,7 @@ interface CreatorProfile {
   total_coins_received: number;
   total_xp: number;
   created_at: string;
+  creator_country: string | null;
 }
 
 
@@ -140,7 +141,6 @@ const CreatorDashboard = () => {
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
   const [favoriteCount, setFavoriteCount] = useState(0);
   const [livesCount, setLivesCount] = useState(0);
-  const [creatorCountry, setCreatorCountry] = useState<string | null>(null);
 
   // Live flow state
   const [liveStep, setLiveStep] = useState<LiveFlowStep>("dashboard");
@@ -200,7 +200,7 @@ const CreatorDashboard = () => {
       const { data } = await supabase
         .from("profiles")
         .select(
-          "username, avatar_url, koi_coins, koi_credits, is_creator, total_coins_received, total_xp, created_at"
+          "username, avatar_url, koi_coins, koi_credits, is_creator, total_coins_received, total_xp, created_at, creator_country"
         )
         .eq("id", user.id)
         .maybeSingle();
@@ -237,15 +237,6 @@ const CreatorDashboard = () => {
         .gt("duration_seconds", 300);
 
       setLivesCount(lives || 0);
-
-      // Fetch creator country from legal info
-      const { data: legalInfo } = await supabase
-        .from("creator_legal_info")
-        .select("country")
-        .eq("creator_id", user.id)
-        .maybeSingle();
-
-      setCreatorCountry(legalInfo?.country || null);
     };
 
     fetchProfile();
@@ -497,9 +488,9 @@ const CreatorDashboard = () => {
               {/* 1. Identity & Status Header */}
               <Card className="border-border/50 bg-card/50 backdrop-blur-sm overflow-hidden">
                 <CardContent className="p-6">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+                  <div className="flex items-start gap-6">
                     {/* Avatar */}
-                    <div className="relative">
+                    <div className="relative shrink-0">
                       <Avatar className="w-20 h-20 sm:w-24 sm:h-24 border-2 border-gold/30">
                         <AvatarImage src={profile?.avatar_url || undefined} />
                         <AvatarFallback className="bg-plum text-foreground text-2xl font-serif">
@@ -517,9 +508,40 @@ const CreatorDashboard = () => {
                       </div>
                     </div>
 
-                    {/* Info */}
-                    <div className="flex-1 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
+                    {/* Stats column - right of avatar */}
+                    <div className="flex flex-col gap-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Heart className="w-4 h-4 text-crimson" />
+                        <span className="font-medium text-foreground">{favoriteCount}</span>
+                        <span className="text-muted-foreground">followers</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Video className="w-4 h-4 text-gold" />
+                        <span className="font-medium text-foreground">{livesCount}</span>
+                        <span className="text-muted-foreground">lives</span>
+                      </div>
+                      {profile?.creator_country && (
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-plum-light" />
+                          <span className="text-muted-foreground">{profile.creator_country}</span>
+                        </div>
+                      )}
+                      {profile?.created_at && (
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-rose" />
+                          <span className="text-muted-foreground">
+                            {formatDistanceToNow(new Date(profile.created_at), { addSuffix: false, locale: fr })}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Spacer */}
+                    <div className="flex-1" />
+
+                    {/* Name & Badge + CTA */}
+                    <div className="hidden sm:flex flex-col items-end gap-3">
+                      <div className="flex items-center gap-2">
                         <h2 className="text-2xl font-serif text-foreground">
                           {profile?.username || "Créateur"}
                         </h2>
@@ -529,37 +551,6 @@ const CreatorDashboard = () => {
                           size="md"
                         />
                       </div>
-                      {/* Stats row */}
-                      <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1.5">
-                          <Heart className="w-4 h-4 text-crimson" />
-                          <span className="font-medium text-foreground">{favoriteCount}</span>
-                          <span>followers</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Video className="w-4 h-4 text-gold" />
-                          <span className="font-medium text-foreground">{livesCount}</span>
-                          <span>lives</span>
-                        </div>
-                        {creatorCountry && (
-                          <div className="flex items-center gap-1.5">
-                            <MapPin className="w-4 h-4 text-plum-light" />
-                            <span>{creatorCountry}</span>
-                          </div>
-                        )}
-                        {profile?.created_at && (
-                          <div className="flex items-center gap-1.5">
-                            <Calendar className="w-4 h-4 text-rose" />
-                            <span>
-                              {formatDistanceToNow(new Date(profile.created_at), { addSuffix: false, locale: fr })}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* CTA Button - Desktop */}
-                    <div className="hidden sm:block">
                       <Button
                         onClick={handleStartLiveFlow}
                         disabled={hasActiveLive}
@@ -574,6 +565,18 @@ const CreatorDashboard = () => {
                         Lancer un live
                       </Button>
                     </div>
+                  </div>
+
+                  {/* Mobile: Name & Badge below */}
+                  <div className="sm:hidden mt-4 flex items-center gap-2">
+                    <h2 className="text-xl font-serif text-foreground">
+                      {profile?.username || "Créateur"}
+                    </h2>
+                    <CreatorLevelBadge
+                      tier={creatorProgression.currentTier.tier}
+                      level={creatorProgression.currentTier}
+                      size="sm"
+                    />
                   </div>
                 </CardContent>
               </Card>
