@@ -44,12 +44,13 @@ const CreatorDescription = ({
 
       setFavoriteCount(favorites || 0);
 
-      // Fetch completed lives count
+      // Fetch completed lives count (only lives > 5 minutes)
       const { count: lives } = await supabase
         .from("lives")
         .select("*", { count: "exact", head: true })
         .eq("creator_id", creatorId)
-        .eq("status", "ended");
+        .eq("status", "ended")
+        .gt("duration_seconds", 300);
 
       setLivesCount(lives || 0);
     };
