@@ -530,12 +530,12 @@ const CreatorLongTermStats = () => {
                 <div className="text-center p-3 rounded-lg bg-rose/10 border border-rose/20">
                   <TrendingUp className="w-5 h-5 mx-auto mb-1 text-rose" />
                   <p className="text-lg font-semibold text-foreground">+{stats.newFollowersInPeriod}</p>
-                  <p className="text-xs text-rose">Nouveaux followers</p>
+                  <p className="text-xs text-rose">Followers nouveaux</p>
                 </div>
                 <div className="text-center p-3 rounded-lg bg-gold/10 border border-gold/20">
                   <TrendingUp className="w-5 h-5 mx-auto mb-1 text-gold" />
                   <p className="text-lg font-semibold text-foreground">+{stats.newSubscribersInPeriod}</p>
-                  <p className="text-xs text-gold">Nouveaux abonnés</p>
+                  <p className="text-xs text-gold">Abonnés nouveaux</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
