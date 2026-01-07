@@ -27,6 +27,7 @@ export interface LiveTrend {
   date: string;
   lives: number;
   coins: number;
+  credits: number;
   viewers: number;
 }
 
@@ -190,7 +191,13 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
         .sort((a, b) => a.date.localeCompare(b.date));
 
       // Build live trend (group by day/week depending on filter)
-      const livesByPeriod = new Map<string, { lives: number; coins: number; viewers: number }>();
+      // Create a map of live_id to credits from summaries
+      const creditsByLiveId = new Map<string, number>();
+      summaries.forEach(s => {
+        creditsByLiveId.set(s.live_id, s.total_credits_earned || 0);
+      });
+
+      const livesByPeriod = new Map<string, { lives: number; coins: number; credits: number; viewers: number }>();
       lives.forEach(l => {
         const date = new Date(l.started_at || l.created_at);
         let periodKey: string;
@@ -206,10 +213,12 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
           periodKey = weekStart.toISOString().split("T")[0];
         }
 
-        const existing = livesByPeriod.get(periodKey) || { lives: 0, coins: 0, viewers: 0 };
+        const liveCredits = creditsByLiveId.get(l.id) || 0;
+        const existing = livesByPeriod.get(periodKey) || { lives: 0, coins: 0, credits: 0, viewers: 0 };
         livesByPeriod.set(periodKey, {
           lives: existing.lives + 1,
           coins: existing.coins + (l.total_coins_received || 0),
+          credits: existing.credits + liveCredits,
           viewers: existing.viewers + (l.peak_viewers || 0),
         });
       });

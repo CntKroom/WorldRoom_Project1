@@ -262,6 +262,7 @@ const CreatorLongTermStats = () => {
     return stats.liveTrend.map((t) => ({
       date: t.date,
       coins: t.coins,
+      credits: t.credits,
       viewers: t.viewers,
       lives: t.lives,
     }));
@@ -451,7 +452,7 @@ const CreatorLongTermStats = () => {
                         />
                         <YAxis tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
                         <Tooltip content={<CustomTooltip />} />
-                        <Bar dataKey="coins" name="Coins" fill="hsl(var(--gold))" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="credits" name="Koi Credits" fill="hsl(var(--gold))" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
