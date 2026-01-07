@@ -1,11 +1,9 @@
-import { useState, useEffect } from "react";
-import { Edit3, Check, X, Loader2, Heart, Video, Calendar } from "lucide-react";
+import { useState } from "react";
+import { Edit3, Check, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { formatDistanceToNow } from "date-fns";
-import { fr } from "date-fns/locale";
 
 interface CreatorDescriptionProps {
   creatorId: string;
@@ -26,41 +24,10 @@ const CreatorDescription = ({
   isOwner,
   isEditMode,
   onUpdate,
-  createdAt,
 }: CreatorDescriptionProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editedDescription, setEditedDescription] = useState(description || "");
   const [isSaving, setIsSaving] = useState(false);
-  const [favoriteCount, setFavoriteCount] = useState(0);
-  const [livesCount, setLivesCount] = useState(0);
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      // Fetch favorite count
-      const { count: favorites } = await supabase
-        .from("user_favorites")
-        .select("*", { count: "exact", head: true })
-        .eq("creator_id", creatorId);
-
-      setFavoriteCount(favorites || 0);
-
-      // Fetch completed lives count (only lives > 5 minutes)
-      const { count: lives } = await supabase
-        .from("lives")
-        .select("*", { count: "exact", head: true })
-        .eq("creator_id", creatorId)
-        .eq("status", "ended")
-        .gt("duration_seconds", 300);
-
-      setLivesCount(lives || 0);
-    };
-
-    fetchStats();
-  }, [creatorId]);
-
-  const memberSince = createdAt
-    ? formatDistanceToNow(new Date(createdAt), { addSuffix: false, locale: fr })
-    : null;
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -109,24 +76,6 @@ const CreatorDescription = ({
               Modifier
             </Button>
           )}
-        </div>
-
-        {/* Stats compactes */}
-        <div className="flex items-center justify-center gap-6 py-3 mb-4 border-b border-border/20">
-          <div className="flex items-center gap-2 text-sm">
-            <Heart className="w-4 h-4 text-rose" />
-            <span className="font-medium text-foreground">{favoriteCount.toLocaleString()}</span>
-            <span className="text-muted-foreground">lui font un bisou</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Video className="w-4 h-4 text-crimson" />
-            <span className="font-medium text-foreground">{livesCount.toLocaleString()}</span>
-            <span className="text-muted-foreground">lives</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Calendar className="w-4 h-4 text-gold" />
-            <span className="font-medium text-foreground">{memberSince || "—"}</span>
-          </div>
         </div>
 
         {isEditing ? (
