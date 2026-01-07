@@ -24,8 +24,8 @@ export function CreatorProgressCard({ progression, koiCredits = 0, className }: 
   const { currentTier, nextTier, totalCoinsReceived, progressToNext, coinsToNextTier, isMaxTier } = progression;
   const [showPayoutModal, setShowPayoutModal] = useState(false);
 
-  // Convert credits to euros (100 credits = 1€)
-  const creditsInEuros = koiCredits / 100;
+  // Convert credits to euros (1 credit = 0.05€, so 20 credits = 1€)
+  const creditsInEuros = koiCredits * 0.05;
 
   return (
     <>

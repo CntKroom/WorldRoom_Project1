@@ -14,8 +14,8 @@ interface WithdrawalFormProps {
   isSubmitting: boolean;
 }
 
-const MIN_WITHDRAWAL_CREDITS = 5000; // 50€
-const CREDITS_TO_EURO = 100; // 100 credits = 1€
+const MIN_WITHDRAWAL_CREDITS = 1000; // 50€ (1000 * 0.05 = 50€)
+const CREDITS_TO_EURO = 20; // 20 credits = 1€ (1 credit = 0.05€)
 
 export const WithdrawalForm = ({
   balance,
