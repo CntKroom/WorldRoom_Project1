@@ -139,10 +139,10 @@ const ScheduleLiveForm = ({
 
         {/* Description */}
         <div className="space-y-2">
-          <Label htmlFor="schedule-description">Description courte</Label>
+          <Label htmlFor="schedule-description">Notes à vous-même</Label>
           <Textarea
             id="schedule-description"
-            placeholder="Décrivez l'ambiance de votre live..."
+            placeholder="Vos notes personnelles pour ce live..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className="bg-background/50 border-border/50 resize-none"
@@ -223,7 +223,7 @@ const ScheduleLiveForm = ({
 
         {/* Duration */}
         <div className="space-y-2">
-          <Label>Durée estimée (optionnel)</Label>
+          <Label>Durée estimée (optionnel & pour vous)</Label>
           <div className="flex flex-wrap gap-2">
             {DURATION_OPTIONS.map((option) => (
               <button
