@@ -61,6 +61,7 @@ export interface CreatorLongTermStats {
   totalFollowers: number;
   totalSubscribers: number;
   newFollowersInPeriod: number;
+  newSubscribersInPeriod: number;
   followerTrend: FollowerTrend[];
   loyalViewersCount: number;
   loyalViewersPercentage: number;
@@ -190,12 +191,25 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
       const { data: newFollowersData, count: newFollowersCount } = await followersQuery;
       const newFollowersInPeriod = newFollowersCount || 0;
 
-      // Fetch paid subscribers count
+      // Fetch paid subscribers count (total)
       const { count: totalSubscribers } = await supabase
         .from("creator_subscriptions")
         .select("*", { count: "exact", head: true })
         .eq("creator_id", user.id)
         .eq("is_active", true);
+
+      // Fetch new paid subscribers in period
+      let newSubscribersQuery = supabase
+        .from("creator_subscriptions")
+        .select("*", { count: "exact", head: true })
+        .eq("creator_id", user.id)
+        .eq("is_active", true);
+
+      if (startDateStr) {
+        newSubscribersQuery = newSubscribersQuery.gte("started_at", startDateStr);
+      }
+
+      const { count: newSubscribersInPeriod } = await newSubscribersQuery;
 
       // Build follower trend (group by day)
       const followersByDay = new Map<string, number>();
@@ -399,6 +413,7 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
         totalFollowers: totalFollowers || 0,
         totalSubscribers: totalSubscribers || 0,
         newFollowersInPeriod,
+        newSubscribersInPeriod: newSubscribersInPeriod || 0,
         followerTrend,
         loyalViewersCount,
         loyalViewersPercentage,
