@@ -246,11 +246,11 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 const CreatorLongTermStats = () => {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("30days");
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
-    performance: true,
-    monetization: true,
+    performance: false,
+    monetization: false,
     community: false,
     engagement: false,
-    insights: true,
+    insights: false,
   });
 
   const { stats, isLoading, error } = useCreatorStats(timeFilter);
