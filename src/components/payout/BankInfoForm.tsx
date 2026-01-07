@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Landmark, Check, ChevronDown, Eye, EyeOff } from "lucide-react";
+import { allCountries } from "@/lib/countries";
 import type { BankInfo } from "@/hooks/useCreatorPayout";
 
 interface BankInfoFormProps {
@@ -16,31 +17,6 @@ interface BankInfoFormProps {
   }) => Promise<{ success: boolean }>;
   isSubmitting: boolean;
 }
-
-const bankCountries = [
-  { code: "FR", name: "France" },
-  { code: "BE", name: "Belgique" },
-  { code: "CH", name: "Suisse" },
-  { code: "LU", name: "Luxembourg" },
-  { code: "MC", name: "Monaco" },
-  { code: "DE", name: "Allemagne" },
-  { code: "AT", name: "Autriche" },
-  { code: "ES", name: "Espagne" },
-  { code: "IT", name: "Italie" },
-  { code: "PT", name: "Portugal" },
-  { code: "NL", name: "Pays-Bas" },
-  { code: "GB", name: "Royaume-Uni" },
-  { code: "IE", name: "Irlande" },
-  { code: "PL", name: "Pologne" },
-  { code: "CZ", name: "République tchèque" },
-  { code: "GR", name: "Grèce" },
-  { code: "SE", name: "Suède" },
-  { code: "DK", name: "Danemark" },
-  { code: "FI", name: "Finlande" },
-  { code: "NO", name: "Norvège" },
-  { code: "MT", name: "Malte" },
-  { code: "CY", name: "Chypre" },
-].sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
 export const BankInfoForm = ({ initialData, onSubmit, isSubmitting }: BankInfoFormProps) => {
   const [isEditing, setIsEditing] = useState(!initialData?.is_verified);
@@ -56,7 +32,7 @@ export const BankInfoForm = ({ initialData, onSubmit, isSubmitting }: BankInfoFo
     if (initialData) {
       setForm({
         account_holder_name: initialData.account_holder_name,
-        iban: "", // Don't prefill IBAN for security
+        iban: "",
         bic_swift: initialData.bic_swift,
         bank_country: initialData.bank_country,
       });
@@ -78,7 +54,6 @@ export const BankInfoForm = ({ initialData, onSubmit, isSubmitting }: BankInfoFo
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Basic IBAN validation
     if (form.iban.length < 15 || form.iban.length > 34) {
       return;
     }
@@ -186,7 +161,7 @@ export const BankInfoForm = ({ initialData, onSubmit, isSubmitting }: BankInfoFo
                   onChange={(e) => setForm({ ...form, bank_country: e.target.value })}
                   className="w-full h-9 px-3 rounded-md border border-input bg-background text-sm appearance-none"
                 >
-                  {bankCountries.map((c) => (
+                  {allCountries.map((c) => (
                     <option key={c.code} value={c.code}>
                       {c.name}
                     </option>
