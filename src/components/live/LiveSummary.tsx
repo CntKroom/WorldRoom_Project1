@@ -281,20 +281,12 @@ const LiveSummary = ({ summary, onClose, creatorTotalCoins }: LiveSummaryProps) 
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <StatCard 
-                  label="Nouveaux abonnés" 
-                  value={summary.newFollowers} 
-                  icon={Heart}
-                  color="text-crimson"
-                />
-                <StatCard 
-                  label="Koi Coins reçus" 
-                  value={`+${coinsFromThisLive.toLocaleString()}`} 
-                  icon={Fish}
-                  color="text-gold"
-                />
-              </div>
+              <StatCard 
+                label="Nouveaux abonnés" 
+                value={summary.newFollowers} 
+                icon={Heart}
+                color="text-crimson"
+              />
             </div>
           )}
         </CardContent>
