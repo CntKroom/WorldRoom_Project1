@@ -14,7 +14,6 @@ import {
   CreatorDescription,
   CreatorActions,
   CreatorGallery,
-  CreatorStats,
   CreatorLiveSection,
 } from "./creator";
 import { SendMessageModal } from "@/components/messaging";
@@ -283,6 +282,7 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             isOwner={isOwner}
             isEditMode={isEditMode}
             onUpdate={fetchProfile}
+            createdAt={profile.created_at}
           />
 
           {/* Live Section */}
@@ -298,12 +298,6 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
             creatorId={profile.id}
             isOwner={isOwner}
             isEditMode={isEditMode}
-          />
-
-          {/* Stats */}
-          <CreatorStats
-            creatorId={profile.id}
-            createdAt={profile.created_at}
           />
 
           {/* Moderator Option - visible only to creators during their live */}
