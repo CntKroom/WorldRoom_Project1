@@ -49,7 +49,7 @@ import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import BottomNav from "@/components/BottomNav";
 import RulesModal from "@/components/RulesModal";
-import { CreatorLevelBadge, CreatorProgressCard } from "@/components/creator";
+import { CreatorLevelBadge, CreatorProgressCard, CreatorLongTermStats } from "@/components/creator";
 import { useCreatorLevel } from "@/hooks/useCreatorLevel";
 import { useLive, LiveConfig, LiveStats } from "@/hooks/useLive";
 import { useLiveSummary, LiveSummaryData } from "@/hooks/useLiveSummary";
@@ -81,11 +81,6 @@ interface CreatorProfile {
   total_xp: number;
 }
 
-interface CreatorStats {
-  followers: number;
-  totalLives: number;
-  avgEngagement: number;
-}
 
 type LiveFlowStep = "dashboard" | "setup" | "check" | "live" | "summary" | "schedule";
 
@@ -174,12 +169,6 @@ const CreatorDashboard = () => {
     launchScheduledLive,
   } = useScheduledLives();
 
-  // Stats (mock data for now)
-  const [stats] = useState<CreatorStats>({
-    followers: 1247,
-    totalLives: 42,
-    avgEngagement: 78,
-  });
 
   // Creator level progression
   const creatorProgression = useCreatorLevel(profile?.total_coins_received || 0);
@@ -585,41 +574,8 @@ const CreatorDashboard = () => {
                 koiCredits={profile?.koi_credits || 0}
               />
 
-              {/* 4. Personal Statistics */}
-              <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="font-serif text-lg">Statistiques</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="text-center p-4 rounded-lg bg-background/30">
-                      <Users className="w-6 h-6 text-gold mx-auto mb-2" />
-                      <p className="text-2xl font-semibold text-foreground">
-                        {stats.followers.toLocaleString()}
-                      </p>
-                      <p className="text-xs text-muted-foreground">Followers</p>
-                    </div>
-                    <div className="text-center p-4 rounded-lg bg-background/30">
-                      <Video className="w-6 h-6 text-crimson mx-auto mb-2" />
-                      <p className="text-2xl font-semibold text-foreground">
-                        {stats.totalLives}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Lives réalisés
-                      </p>
-                    </div>
-                    <div className="text-center p-4 rounded-lg bg-background/30">
-                      <Heart className="w-6 h-6 text-rose mx-auto mb-2" />
-                      <p className="text-2xl font-semibold text-foreground">
-                        {stats.avgEngagement}%
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Engagement moyen
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              {/* 4. Long-Term Statistics */}
+              <CreatorLongTermStats />
 
               {/* 5. Subscription & Tip Note Settings & Messaging */}
               <SubscriptionSettings />
