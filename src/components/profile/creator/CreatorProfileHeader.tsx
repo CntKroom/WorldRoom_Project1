@@ -114,9 +114,9 @@ const CreatorProfileHeader = ({
   };
 
   return (
-    <section className="relative pt-14">
+    <section className="relative pt-12">
       {/* Cover Photo */}
-      <div className="relative h-28 md:h-36 w-full overflow-hidden">
+      <div className="relative h-16 md:h-20 w-full overflow-hidden">
         {profile.cover_photo_url ? (
           <img
             src={profile.cover_photo_url}
