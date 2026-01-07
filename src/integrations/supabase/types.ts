@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      creator_bank_info: {
+        Row: {
+          account_holder_name: string
+          bank_country: string
+          bic_swift: string
+          created_at: string
+          creator_id: string
+          iban_encrypted: string
+          iban_last4: string
+          id: string
+          is_verified: boolean | null
+          updated_at: string
+          verified_at: string | null
+        }
+        Insert: {
+          account_holder_name: string
+          bank_country: string
+          bic_swift: string
+          created_at?: string
+          creator_id: string
+          iban_encrypted: string
+          iban_last4: string
+          id?: string
+          is_verified?: boolean | null
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          account_holder_name?: string
+          bank_country?: string
+          bic_swift?: string
+          created_at?: string
+          creator_id?: string
+          iban_encrypted?: string
+          iban_last4?: string
+          id?: string
+          is_verified?: boolean | null
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_bank_info_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_bank_info_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       creator_forbidden_words: {
         Row: {
           created_at: string
@@ -90,6 +147,78 @@ export type Database = {
             foreignKeyName: "creator_gallery_photos_creator_id_fkey"
             columns: ["creator_id"]
             isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creator_legal_info: {
+        Row: {
+          address_line1: string
+          address_line2: string | null
+          city: string
+          country: string
+          created_at: string
+          creator_id: string
+          date_of_birth: string
+          first_name: string
+          id: string
+          is_verified: boolean | null
+          last_name: string
+          postal_code: string
+          status: string
+          tax_number: string | null
+          updated_at: string
+          verified_at: string | null
+        }
+        Insert: {
+          address_line1: string
+          address_line2?: string | null
+          city: string
+          country: string
+          created_at?: string
+          creator_id: string
+          date_of_birth: string
+          first_name: string
+          id?: string
+          is_verified?: boolean | null
+          last_name: string
+          postal_code: string
+          status: string
+          tax_number?: string | null
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          address_line1?: string
+          address_line2?: string | null
+          city?: string
+          country?: string
+          created_at?: string
+          creator_id?: string
+          date_of_birth?: string
+          first_name?: string
+          id?: string
+          is_verified?: boolean | null
+          last_name?: string
+          postal_code?: string
+          status?: string
+          tax_number?: string | null
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_legal_info_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "creator_legal_info_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: true
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
@@ -1087,6 +1216,60 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_requests: {
+        Row: {
+          amount_credits: number
+          amount_euros: number
+          created_at: string
+          creator_id: string
+          id: string
+          paid_at: string | null
+          processed_at: string | null
+          rejection_reason: string | null
+          requested_at: string
+          status: string
+        }
+        Insert: {
+          amount_credits: number
+          amount_euros: number
+          created_at?: string
+          creator_id: string
+          id?: string
+          paid_at?: string | null
+          processed_at?: string | null
+          rejection_reason?: string | null
+          requested_at?: string
+          status?: string
+        }
+        Update: {
+          amount_credits?: number
+          amount_euros?: number
+          created_at?: string
+          creator_id?: string
+          id?: string
+          paid_at?: string | null
+          processed_at?: string | null
+          rejection_reason?: string | null
+          requested_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawal_requests_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "withdrawal_requests_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       public_profiles: {
@@ -1212,6 +1395,13 @@ export type Database = {
         Returns: boolean
       }
       is_subscribed_to: { Args: { creator: string }; Returns: boolean }
+      request_withdrawal: {
+        Args: { p_amount_credits: number }
+        Returns: {
+          amount_euros: number
+          withdrawal_id: string
+        }[]
+      }
       send_paid_message: {
         Args: { p_creator_id: string; p_message: string }
         Returns: {
