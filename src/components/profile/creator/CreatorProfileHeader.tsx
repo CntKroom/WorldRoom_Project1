@@ -269,7 +269,7 @@ const CreatorProfileHeader = ({
               <span className="text-muted-foreground text-xs">bisous</span>
             </div>
             <div className="flex items-center gap-1.5 text-sm">
-              <Video className="w-4 h-4 text-crimson" />
+              <Video className="w-4 h-4 text-red-500" />
               <span className="font-medium text-foreground">{livesCount.toLocaleString()}</span>
               <span className="text-muted-foreground text-xs">lives</span>
             </div>
