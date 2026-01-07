@@ -418,8 +418,8 @@ const CreatorLongTermStats = () => {
                   color="text-gold"
                 />
                 <StatCard
-                  label="Moy. Coins/live"
-                  value={formatNumber(stats.avgCoinsPerLive)}
+                  label="Moy. Credits/live"
+                  value={formatNumber(stats.avgCreditsPerLive || 0)}
                   icon={BarChart3}
                   color="text-plum"
                 />

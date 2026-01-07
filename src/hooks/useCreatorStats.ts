@@ -48,6 +48,7 @@ export interface CreatorLongTermStats {
   totalCoinsReceived: number;
   totalCreditsEarned: number;
   avgCoinsPerLive: number;
+  avgCreditsPerLive: number;
   biggestDonationAllTime: number;
   topLives: TopLive[];
   
@@ -144,7 +145,9 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
       const totalCoinsFromSummaries = summaries.reduce((sum, s) => sum + (s.total_coins_received || 0), 0);
       const totalCoinsFromLives = lives.reduce((sum, l) => sum + (l.total_coins_received || 0), 0);
       const totalCoinsReceived = Math.max(totalCoinsFromSummaries, totalCoinsFromLives);
+      const totalCreditsFromSummaries = summaries.reduce((sum, s) => sum + (s.total_credits_earned || 0), 0);
       const avgCoinsPerLive = totalLives > 0 ? Math.round(totalCoinsReceived / totalLives) : 0;
+      const avgCreditsPerLive = totalLives > 0 ? Math.round(totalCreditsFromSummaries / totalLives) : 0;
       const biggestDonationAllTime = Math.max(...summaries.map(s => s.biggest_donation || 0), 0);
 
       // Top 5 lives by coins
@@ -332,8 +335,9 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
         avgViewersPerLive,
         peakViewersAllTime,
         totalCoinsReceived,
-        totalCreditsEarned: totalCoinsReceived,
+        totalCreditsEarned: totalCreditsFromSummaries,
         avgCoinsPerLive,
+        avgCreditsPerLive,
         biggestDonationAllTime,
         topLives,
         totalFollowers: totalFollowers || 0,
