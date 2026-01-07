@@ -178,45 +178,37 @@ const PublicCreatorProfile = ({ profile: initialProfile }: PublicCreatorProfileP
       </Helmet>
 
       <main className="min-h-screen bg-background">
-        {/* Fixed Header */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-background/95 to-transparent backdrop-blur-sm">
+        {/* Floating Back Button */}
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => {
+            if (window.history.length > 1) {
+              navigate(-1);
+            } else {
+              navigate("/");
+            }
+          }}
+          className="fixed top-4 left-4 z-50 text-foreground/80 hover:text-foreground bg-background/50 backdrop-blur-sm rounded-full shadow-lg"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </Button>
+
+        {/* Floating Edit Button (Owner only) */}
+        {isOwner && (
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => {
-              if (window.history.length > 1) {
-                navigate(-1);
-              } else {
-                navigate("/");
-              }
-            }}
-            className="text-foreground/80 hover:text-foreground bg-background/50 backdrop-blur-sm"
+            onClick={() => setIsEditMode(!isEditMode)}
+            className={`fixed top-4 right-4 z-50 rounded-full shadow-lg ${
+              isEditMode 
+                ? "bg-gold text-background hover:bg-gold/90" 
+                : "bg-background/50 backdrop-blur-sm text-foreground/80 hover:text-foreground"
+            }`}
           >
-            <ArrowLeft className="w-5 h-5" />
+            {isEditMode ? <Eye className="w-5 h-5" /> : <Edit3 className="w-5 h-5" />}
           </Button>
-
-          {/* Edit Mode Toggle (Owner only) */}
-          {isOwner && (
-            <Button
-              variant={isEditMode ? "default" : "outline"}
-              size="sm"
-              onClick={() => setIsEditMode(!isEditMode)}
-              className={isEditMode ? "bg-gold text-background hover:bg-gold/90" : "bg-background/50 backdrop-blur-sm"}
-            >
-              {isEditMode ? (
-                <>
-                  <Eye className="w-4 h-4 mr-2" />
-                  Aperçu
-                </>
-              ) : (
-                <>
-                  <Edit3 className="w-4 h-4 mr-2" />
-                  Modifier
-                </>
-              )}
-            </Button>
-          )}
-        </header>
+        )}
 
         {/* Edit Mode Banner */}
         {isOwner && isEditMode && (
