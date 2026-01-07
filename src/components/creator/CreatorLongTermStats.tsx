@@ -360,9 +360,9 @@ const CreatorLongTermStats = () => {
               </div>
 
               {/* Trend Chart */}
-              {chartData.length > 1 && (
-                <div className="mt-4">
-                  <p className="text-xs text-muted-foreground mb-2">Évolution des viewers</p>
+              <div className="mt-4">
+                <p className="text-xs text-muted-foreground mb-2">Évolution des viewers</p>
+                {chartData.length > 0 ? (
                   <div className="h-32">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={chartData}>
@@ -385,8 +385,12 @@ const CreatorLongTermStats = () => {
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="h-32 flex items-center justify-center border border-dashed border-border/50 rounded-lg bg-background/20">
+                    <p className="text-sm text-muted-foreground">Aucun live terminé sur cette période</p>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </CardContent>
@@ -433,9 +437,9 @@ const CreatorLongTermStats = () => {
               </div>
 
               {/* Coins Trend Chart */}
-              {chartData.length > 1 && (
-                <div className="mt-4">
-                  <p className="text-xs text-muted-foreground mb-2">Évolution des revenus</p>
+              <div className="mt-4">
+                <p className="text-xs text-muted-foreground mb-2">Évolution des revenus (Koi Credits)</p>
+                {chartData.length > 0 ? (
                   <div className="h-32">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={chartData}>
@@ -451,8 +455,12 @@ const CreatorLongTermStats = () => {
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="h-32 flex items-center justify-center border border-dashed border-border/50 rounded-lg bg-background/20">
+                    <p className="text-sm text-muted-foreground">Aucun live terminé sur cette période</p>
+                  </div>
+                )}
+              </div>
 
               {/* Top Lives */}
               {stats.topLives.length > 0 && (
