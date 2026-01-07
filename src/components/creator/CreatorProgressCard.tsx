@@ -31,9 +31,9 @@ export function CreatorProgressCard({ progression, koiCredits = 0, className }: 
     <>
       <Card className={cn("border-border/50 bg-card/50 backdrop-blur-sm overflow-hidden", className)}>
         <CardHeader className="pb-3">
-          <CardTitle className="font-serif text-lg flex items-center gap-2">
+        <CardTitle className="font-serif text-lg flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-gold" />
-            Niveau & Portefeuille
+            Portefeuille & Progression
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

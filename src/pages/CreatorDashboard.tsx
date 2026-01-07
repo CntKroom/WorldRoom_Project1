@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
+import { formatDistanceToNow } from "date-fns";
+import { fr } from "date-fns/locale";
 import {
   Video,
   Calendar,
@@ -26,6 +28,7 @@ import {
   Inbox,
   HelpCircle,
   MessageSquareOff,
+  MapPin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -79,6 +82,7 @@ interface CreatorProfile {
   koi_credits: number;
   total_coins_received: number;
   total_xp: number;
+  created_at: string;
 }
 
 
@@ -134,6 +138,9 @@ const CreatorDashboard = () => {
     };
   }, [fetchConversations]);
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
+  const [favoriteCount, setFavoriteCount] = useState(0);
+  const [livesCount, setLivesCount] = useState(0);
+  const [creatorCountry, setCreatorCountry] = useState<string | null>(null);
 
   // Live flow state
   const [liveStep, setLiveStep] = useState<LiveFlowStep>("dashboard");
@@ -193,7 +200,7 @@ const CreatorDashboard = () => {
       const { data } = await supabase
         .from("profiles")
         .select(
-          "username, avatar_url, koi_coins, koi_credits, is_creator, total_coins_received, total_xp"
+          "username, avatar_url, koi_coins, koi_credits, is_creator, total_coins_received, total_xp, created_at"
         )
         .eq("id", user.id)
         .maybeSingle();
@@ -212,7 +219,37 @@ const CreatorDashboard = () => {
       }
     };
 
+    const fetchStats = async () => {
+      // Fetch favorite count
+      const { count: favorites } = await supabase
+        .from("user_favorites")
+        .select("*", { count: "exact", head: true })
+        .eq("creator_id", user.id);
+
+      setFavoriteCount(favorites || 0);
+
+      // Fetch completed lives count (duration > 5 minutes = 300 seconds)
+      const { count: lives } = await supabase
+        .from("lives")
+        .select("*", { count: "exact", head: true })
+        .eq("creator_id", user.id)
+        .eq("status", "ended")
+        .gt("duration_seconds", 300);
+
+      setLivesCount(lives || 0);
+
+      // Fetch creator country from legal info
+      const { data: legalInfo } = await supabase
+        .from("creator_legal_info")
+        .select("country")
+        .eq("creator_id", user.id)
+        .maybeSingle();
+
+      setCreatorCountry(legalInfo?.country || null);
+    };
+
     fetchProfile();
+    fetchStats();
   }, [user, navigate]);
 
   // Redirect if not authenticated
@@ -481,7 +518,7 @@ const CreatorDashboard = () => {
                     </div>
 
                     {/* Info */}
-                    <div className="flex-1 space-y-2">
+                    <div className="flex-1 space-y-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-2xl font-serif text-foreground">
                           {profile?.username || "Créateur"}
@@ -491,6 +528,33 @@ const CreatorDashboard = () => {
                           level={creatorProgression.currentTier}
                           size="md"
                         />
+                      </div>
+                      {/* Stats row */}
+                      <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-1.5">
+                          <Heart className="w-4 h-4 text-crimson" />
+                          <span className="font-medium text-foreground">{favoriteCount}</span>
+                          <span>followers</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Video className="w-4 h-4 text-gold" />
+                          <span className="font-medium text-foreground">{livesCount}</span>
+                          <span>lives</span>
+                        </div>
+                        {creatorCountry && (
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="w-4 h-4 text-plum-light" />
+                            <span>{creatorCountry}</span>
+                          </div>
+                        )}
+                        {profile?.created_at && (
+                          <div className="flex items-center gap-1.5">
+                            <Calendar className="w-4 h-4 text-rose" />
+                            <span>
+                              {formatDistanceToNow(new Date(profile.created_at), { addSuffix: false, locale: fr })}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
