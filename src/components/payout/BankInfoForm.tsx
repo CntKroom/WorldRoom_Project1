@@ -21,11 +21,26 @@ const bankCountries = [
   { code: "FR", name: "France" },
   { code: "BE", name: "Belgique" },
   { code: "CH", name: "Suisse" },
+  { code: "LU", name: "Luxembourg" },
+  { code: "MC", name: "Monaco" },
   { code: "DE", name: "Allemagne" },
+  { code: "AT", name: "Autriche" },
   { code: "ES", name: "Espagne" },
   { code: "IT", name: "Italie" },
-  { code: "LU", name: "Luxembourg" },
-];
+  { code: "PT", name: "Portugal" },
+  { code: "NL", name: "Pays-Bas" },
+  { code: "GB", name: "Royaume-Uni" },
+  { code: "IE", name: "Irlande" },
+  { code: "PL", name: "Pologne" },
+  { code: "CZ", name: "République tchèque" },
+  { code: "GR", name: "Grèce" },
+  { code: "SE", name: "Suède" },
+  { code: "DK", name: "Danemark" },
+  { code: "FI", name: "Finlande" },
+  { code: "NO", name: "Norvège" },
+  { code: "MT", name: "Malte" },
+  { code: "CY", name: "Chypre" },
+].sort((a, b) => a.name.localeCompare(b.name, "fr"));
 
 export const BankInfoForm = ({ initialData, onSubmit, isSubmitting }: BankInfoFormProps) => {
   const [isEditing, setIsEditing] = useState(!initialData?.is_verified);
