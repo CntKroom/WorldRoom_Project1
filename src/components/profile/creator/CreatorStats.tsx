@@ -53,7 +53,7 @@ const CreatorStats = ({ creatorId, createdAt }: CreatorStatsProps) => {
             <p className="text-xl font-semibold text-foreground">
               {favoriteCount.toLocaleString()}
             </p>
-            <p className="text-xs text-muted-foreground">Abonnés</p>
+            <p className="text-xs text-muted-foreground">Followers</p>
           </div>
 
           <div className="text-center p-3 rounded-xl bg-background/30">

@@ -282,7 +282,7 @@ const LiveSummary = ({ summary, onClose, creatorTotalCoins }: LiveSummaryProps) 
               )}
 
               <StatCard 
-                label="Nouveaux abonnés" 
+                label="Nouveaux followers" 
                 value={summary.newFollowers} 
                 icon={Heart}
                 color="text-crimson"
