@@ -72,10 +72,18 @@ const ScheduleLiveForm = ({
     initialData?.tags || []
   );
 
+  const MAX_TAGS = 3;
+
   const toggleTag = (tag: string) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
+    setSelectedTags((prev) => {
+      if (prev.includes(tag)) {
+        return prev.filter((t) => t !== tag);
+      }
+      if (prev.length >= MAX_TAGS) {
+        return prev;
+      }
+      return [...prev, tag];
+    });
   };
 
   const getScheduledDateTime = (): Date | null => {
