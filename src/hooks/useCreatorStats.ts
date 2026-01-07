@@ -44,6 +44,11 @@ export interface CreatorLongTermStats {
   avgViewersPerLive: number;
   peakViewersAllTime: number;
   
+  // Viewer stats
+  totalViews: number;
+  totalWatchTimeSeconds: number;
+  avgWatchTimeSeconds: number;
+  
   // Monetization
   totalCoinsReceived: number;
   totalCreditsEarned: number;
@@ -56,6 +61,8 @@ export interface CreatorLongTermStats {
   totalFollowers: number;
   newFollowersInPeriod: number;
   followerTrend: FollowerTrend[];
+  loyalViewersCount: number;
+  loyalViewersPercentage: number;
   
   // Engagement
   totalMessages: number;
@@ -230,12 +237,50 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
         .map(([date, data]) => ({ date, ...data }))
         .sort((a, b) => a.date.localeCompare(b.date));
 
+      // Viewer stats from summaries
+      const totalUniqueViewers = summaries.reduce((sum, s) => sum + (s.unique_viewers || 0), 0);
+      const totalAvgWatchTime = summaries.reduce((sum, s) => sum + (s.avg_watch_time_seconds || 0), 0);
+      const avgWatchTimeSeconds = summaries.length > 0 ? Math.round(totalAvgWatchTime / summaries.length) : 0;
+      const totalWatchTimeSeconds = summaries.reduce((sum, s) => {
+        const viewers = s.unique_viewers || 0;
+        const avgWatch = s.avg_watch_time_seconds || 0;
+        return sum + (viewers * avgWatch);
+      }, 0);
+
+      // Fetch loyal viewers (users who watched multiple lives)
+      const liveIds = lives.map(l => l.id);
+      let loyalViewersCount = 0;
+      let loyalViewersPercentage = 0;
+
+      if (liveIds.length > 1) {
+        const { data: viewerData } = await supabase
+          .from("live_viewers")
+          .select("user_id")
+          .in("live_id", liveIds)
+          .not("user_id", "is", null);
+
+        if (viewerData && viewerData.length > 0) {
+          const viewerCounts = new Map<string, number>();
+          viewerData.forEach(v => {
+            if (v.user_id) {
+              viewerCounts.set(v.user_id, (viewerCounts.get(v.user_id) || 0) + 1);
+            }
+          });
+          
+          const uniqueViewerIds = new Set(viewerData.map(v => v.user_id).filter(Boolean));
+          const loyalViewers = Array.from(viewerCounts.entries()).filter(([_, count]) => count >= 2);
+          loyalViewersCount = loyalViewers.length;
+          loyalViewersPercentage = uniqueViewerIds.size > 0 
+            ? Math.round((loyalViewersCount / uniqueViewerIds.size) * 100)
+            : 0;
+        }
+      }
+
       // Engagement stats from summaries
       const totalMessages = summaries.reduce((sum, s) => sum + (s.total_messages || 0), 0);
       const avgMessagesPerLive = totalLives > 0 ? Math.round(totalMessages / totalLives) : 0;
       const totalDonations = summaries.reduce((sum, s) => sum + (s.total_donations_count || 0), 0);
       const avgDonationsPerLive = totalLives > 0 ? Math.round(totalDonations / totalLives) : 0;
-      const totalUniqueViewers = summaries.reduce((sum, s) => sum + (s.unique_viewers || 0), 0);
       const engagementRate = totalUniqueViewers > 0
         ? Math.round(((totalMessages + totalDonations) / totalUniqueViewers) * 100)
         : 0;
@@ -334,6 +379,9 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
         totalDurationSeconds,
         avgViewersPerLive,
         peakViewersAllTime,
+        totalViews: totalUniqueViewers,
+        totalWatchTimeSeconds,
+        avgWatchTimeSeconds,
         totalCoinsReceived,
         totalCreditsEarned: totalCreditsFromSummaries,
         avgCoinsPerLive,
@@ -343,6 +391,8 @@ export const useCreatorStats = (filter: TimeFilter = "30days") => {
         totalFollowers: totalFollowers || 0,
         newFollowersInPeriod,
         followerTrend,
+        loyalViewersCount,
+        loyalViewersPercentage,
         totalMessages,
         avgMessagesPerLive,
         totalDonations,

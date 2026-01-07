@@ -23,6 +23,9 @@ import {
   ChevronDown,
   ChevronUp,
   Flame,
+  Eye,
+  Timer,
+  Star,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -360,6 +363,28 @@ const CreatorLongTermStats = () => {
                 />
               </div>
 
+              {/* Viewer Stats */}
+              <div className="grid grid-cols-3 gap-3">
+                <StatCard
+                  label="Vues cumulées"
+                  value={formatNumber(stats.totalViews)}
+                  icon={Eye}
+                  color="text-plum"
+                />
+                <StatCard
+                  label="Durée moy. vue"
+                  value={formatDuration(stats.avgWatchTimeSeconds)}
+                  icon={Timer}
+                  color="text-gold"
+                />
+                <StatCard
+                  label="Temps total vu"
+                  value={formatDuration(stats.totalWatchTimeSeconds)}
+                  icon={Clock}
+                  color="text-crimson"
+                />
+              </div>
+
               {/* Trend Chart */}
               <div className="mt-4">
                 <p className="text-xs text-muted-foreground mb-2">Évolution des viewers</p>
@@ -486,7 +511,7 @@ const CreatorLongTermStats = () => {
 
           {expandedSections.community && (
             <div className="mt-4 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <StatCard
                   label="Total abonnés"
                   value={formatNumber(stats.totalFollowers)}
@@ -498,6 +523,19 @@ const CreatorLongTermStats = () => {
                   value={`+${stats.newFollowersInPeriod}`}
                   icon={TrendingUp}
                   color="text-green-500"
+                />
+                <StatCard
+                  label="Viewers fidèles"
+                  value={stats.loyalViewersCount}
+                  icon={Star}
+                  color="text-gold"
+                  subValue={`${stats.loyalViewersPercentage}% du total`}
+                />
+                <StatCard
+                  label="Taux fidélité"
+                  value={`${stats.loyalViewersPercentage}%`}
+                  icon={Crown}
+                  color={stats.loyalViewersPercentage > 20 ? "text-gold" : "text-muted-foreground"}
                 />
               </div>
 
