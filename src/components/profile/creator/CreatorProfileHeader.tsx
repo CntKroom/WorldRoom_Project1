@@ -1,11 +1,12 @@
-import { useState, useRef } from "react";
-import { User, Camera, Edit3, Loader2, Radio } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { User, Camera, Edit3, Loader2, Radio, Heart, Video, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { CreatorLevelBadge } from "@/components/creator";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { formatDistanceToNow } from "date-fns";
+import { fr } from "date-fns/locale";
 
 interface CreatorProfileHeaderProps {
   profile: {
@@ -14,6 +15,7 @@ interface CreatorProfileHeaderProps {
     avatar_url: string | null;
     cover_photo_url?: string | null;
     total_coins_received?: number;
+    created_at?: string;
   };
   creatorProgression: any;
   isLive: boolean;
@@ -113,10 +115,36 @@ const CreatorProfileHeader = ({
     }
   };
 
+  const [favoriteCount, setFavoriteCount] = useState(0);
+  const [livesCount, setLivesCount] = useState(0);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      const { count: favorites } = await supabase
+        .from("user_favorites")
+        .select("*", { count: "exact", head: true })
+        .eq("creator_id", profile.id);
+      setFavoriteCount(favorites || 0);
+
+      const { count: lives } = await supabase
+        .from("lives")
+        .select("*", { count: "exact", head: true })
+        .eq("creator_id", profile.id)
+        .eq("status", "ended")
+        .gt("duration_seconds", 300);
+      setLivesCount(lives || 0);
+    };
+    fetchStats();
+  }, [profile.id]);
+
+  const memberSince = profile.created_at
+    ? formatDistanceToNow(new Date(profile.created_at), { addSuffix: false, locale: fr })
+    : null;
+
   return (
     <section className="relative">
       {/* Cover Photo */}
-      <div className="relative h-16 md:h-20 w-full overflow-hidden">
+      <div className="relative h-32 md:h-40 w-full overflow-hidden">
         {profile.cover_photo_url ? (
           <img
             src={profile.cover_photo_url}
@@ -232,6 +260,24 @@ const CreatorProfileHeader = ({
             level={creatorProgression.currentTier}
             size="lg"
           />
+
+          {/* Stats compactes */}
+          <div className="flex items-center justify-center gap-4 mt-4 flex-wrap">
+            <div className="flex items-center gap-1.5 text-sm">
+              <Heart className="w-4 h-4 text-rose" />
+              <span className="font-medium text-foreground">{favoriteCount.toLocaleString()}</span>
+              <span className="text-muted-foreground text-xs">bisous</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-sm">
+              <Video className="w-4 h-4 text-crimson" />
+              <span className="font-medium text-foreground">{livesCount.toLocaleString()}</span>
+              <span className="text-muted-foreground text-xs">lives</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-sm">
+              <Calendar className="w-4 h-4 text-gold" />
+              <span className="font-medium text-foreground">{memberSince || "—"}</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
