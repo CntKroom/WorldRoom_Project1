@@ -410,13 +410,7 @@ const CreatorLongTermStats = () => {
 
           {expandedSections.monetization && (
             <div className="mt-4 space-y-4">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <StatCard
-                  label="Koi Coins reçus"
-                  value={formatNumber(stats.totalCoinsReceived)}
-                  icon={Fish}
-                  color="text-gold"
-                />
+              <div className="grid grid-cols-3 gap-3">
                 <StatCard
                   label="Koi Credits"
                   value={formatNumber(stats.totalCreditsEarned)}
@@ -424,7 +418,7 @@ const CreatorLongTermStats = () => {
                   color="text-gold"
                 />
                 <StatCard
-                  label="Moy. par live"
+                  label="Moy. Coins/live"
                   value={formatNumber(stats.avgCoinsPerLive)}
                   icon={BarChart3}
                   color="text-plum"
