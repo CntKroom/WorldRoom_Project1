@@ -574,8 +574,12 @@ const CreatorDashboard = () => {
                 koiCredits={profile?.koi_credits || 0}
               />
 
+              <Separator className="my-2" />
+
               {/* 4. Long-Term Statistics */}
               <CreatorLongTermStats />
+
+              <Separator className="my-2" />
 
               {/* 5. Subscription & Tip Note Settings & Messaging */}
               <SubscriptionSettings />
@@ -610,7 +614,9 @@ const CreatorDashboard = () => {
                     </CollapsibleContent>
                   </Collapsible>
 
-                  <Separator className="mx-4" />
+                  <div className="px-4">
+                    <Separator />
+                  </div>
 
                   {/* Blocked users subsection */}
                   <Collapsible>
@@ -626,7 +632,9 @@ const CreatorDashboard = () => {
                     </CollapsibleContent>
                   </Collapsible>
 
-                  <Separator className="mx-4" />
+                  <div className="px-4">
+                    <Separator />
+                  </div>
 
                   {/* Forbidden words subsection */}
                   <Collapsible>
