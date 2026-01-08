@@ -390,10 +390,10 @@ const CreatorDashboard = () => {
   return (
     <>
       <Helmet>
-        <title>Tableau de bord créateur - Velours</title>
+        <title>Dashboard - KoiRoom</title>
         <meta
           name="description"
-          content="Gérez votre profil, préparez et lancez vos lives sur Velours."
+          content="Gérez votre profil, préparez et lancez vos lives sur KoiRoom."
         />
       </Helmet>
 
