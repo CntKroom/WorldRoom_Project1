@@ -151,8 +151,8 @@ const Search = () => {
   return (
     <>
       <Helmet>
-        <title>Recherche | Velours</title>
-        <meta name="description" content="Recherchez des créateurs et des ambiances sur Velours" />
+        <title>Recherche - KoiRoom</title>
+        <meta name="description" content="Recherchez des créateurs et des ambiances sur KoiRoom" />
       </Helmet>
 
       <main className="min-h-screen bg-background pb-24">
