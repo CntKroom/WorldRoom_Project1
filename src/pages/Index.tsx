@@ -390,8 +390,8 @@ const Index = () => {
   return (
     <>
       <Helmet>
-        <title>Velours - Lives intimistes et élégants</title>
-        <meta name="description" content="Découvrez des lives intimistes dans une atmosphère élégante et respectueuse. Navigation fluide, ambiance coquine et suggestive." />
+        <title>KoiRoom - Lives</title>
+        <meta name="description" content="Découvrez des lives sur KoiRoom. Navigation fluide et expérience immersive." />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
         <meta name="theme-color" content="#0d0d0d" />
       </Helmet>
